@@ -555,16 +555,30 @@ $('#form').addEventListener('submit',async e=>{
   const txt = `Olá, Treevo! Quero um orçamento.\n\nNome: ${v('nome')}${em?`\nE-mail: ${v('cmail')}`:''}${v('fone')?`\n${em?'Telefone':'WhatsApp'}: ${v('fone')}`:''}\nServiço: ${$('#serv').value}${v('qtd')?`\nQuantidade: ${v('qtd')}`:''}\n\n${v('msg')}`;
   if(!em){ showDone('Ficha pronta!','Toque no botão para abrir o WhatsApp com a sua mensagem e é só enviar.',txt,wa(txt),'Abrir WhatsApp'); return; }
   const btn=$('#sendBtn'); btn.disabled=true; btn.textContent='Enviando…';
+  const dados = {nome:v('nome'),email:v('cmail'),telefone:v('fone'),servico:$('#serv').value,quantidade:v('qtd'),mensagem:v('msg'),site:v('site')};
+  let enviado = false;
+  // 1º caminho: o Worker do próprio site (Resend)
   try{
-    const r = await fetch('api/orcamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:v('nome'),email:v('cmail'),telefone:v('fone'),servico:$('#serv').value,quantidade:v('qtd'),mensagem:v('msg'),site:v('site')})});
+    const r = await fetch('api/orcamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});
     const j = await r.json().catch(()=>({}));
-    if(!r.ok || !j.ok) throw new Error(j.erro||'falha');
-    showDone('Pedido enviado!',`Recebemos a sua ficha. Vamos responder no e-mail ${v('cmail')}.`,txt,'','');
+    enviado = r.ok && j.ok === true;
+  }catch{}
+  // 2º caminho: FormSubmit, direto para o e-mail de pedidos
+  const destino = cfg.emailPedidos || cfg.email || '';
+  if(!enviado && destino && !dados.site){
+    try{
+      const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(destino),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
+        _subject:`Orçamento pelo site: ${dados.nome}${dados.servico?' - '+dados.servico:''}`, _template:'table', _captcha:'false', _replyto:dados.email,
+        Nome:dados.nome, email:dados.email, Telefone:dados.telefone||'-', 'Serviço':dados.servico, Quantidade:dados.quantidade||'-', Mensagem:dados.mensagem, _honey:''})});
+      const j = await r.json().catch(()=>({}));
+      enviado = r.ok && String(j.success) === 'true';
+    }catch{}
+  }
+  if(enviado || dados.site){
+    showDone('Pedido enviado!',`Recebemos a sua ficha. Vamos responder no e-mail ${dados.email}.`,txt,'','');
     $('#form').reset(); $('#viaE').checked=true;
-  }catch(err){
-    const to = cfg.emailPedidos || cfg.email || '';
-    const mail = to ? `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Orçamento - '+v('nome'))}&body=${encodeURIComponent(txt)}` : '';
-    showDone('Quase lá!', to ? 'Não conseguimos enviar direto daqui. Toque no botão para mandar pelo seu aplicativo de e-mail.' : 'Não conseguimos enviar agora. Copie a mensagem abaixo e tente de novo mais tarde.', txt, mail, 'Abrir meu e-mail');
+  } else {
+    $('#err').textContent = 'Não conseguimos enviar agora. Tente de novo em alguns minutos ou fale com a gente pelo WhatsApp.';
   }
   btn.disabled=false; btn.textContent='Enviar por e-mail';
 });

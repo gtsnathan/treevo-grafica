@@ -65,7 +65,14 @@ O envio usa o **Resend**, que é grátis até 100 e-mails por dia:
 
 Sem domínio próprio, o Resend só entrega no e-mail da sua conta. Como os pedidos são para você, isso funciona. Se um dia você tiver um domínio (como treevo.com.br), verifique-o no Resend e crie o secret `EMAIL_REMETENTE`, por exemplo `Site Treevo <site@treevo.com.br>`.
 
-Se o envio falhar ou ainda não estiver configurado, o site oferece ao cliente um botão para mandar pelo próprio aplicativo de e-mail, usando o e-mail do `dados.json`.
+O cliente **nunca precisa abrir o e-mail dele**: o site envia sozinho.
+
+1. Primeiro tenta pelo Worker (Resend), se os secrets acima estiverem configurados.
+2. Se não der, envia pelo **FormSubmit** (formsubmit.co, grátis e sem chave) para o `emailPedidos` do `dados.json`, ou para o `email` se o `emailPedidos` estiver vazio.
+
+**Ativação do FormSubmit (uma vez só):** no primeiro pedido, o FormSubmit manda para o e-mail de pedidos uma mensagem pedindo confirmação. Toque em **Activate Form**. Os pedidos começam a chegar a partir daí.
+
+Se os dois caminhos falharem, o cliente vê um aviso para tentar de novo ou chamar no WhatsApp.
 
 ## Quem pode mudar o site
 
