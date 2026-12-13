@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treevo Gráfica</title>
+<meta name="description" content="Treevo Gráfica: cadernos personalizados, papelaria, comunicação visual e materiais para festas e eventos. Peça seu orçamento pelo WhatsApp.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07150c);--soft:light-dark(#f3f6f1,#0d1f13);--ink:light-dark(#0a1f12,#ecf3ee);--mut:light-dark(#53665a,#a2b8a9);--line:light-dark(#dfe7e0,#1f3527);--forest:#0a2414;--mat:#14532d;--green:#1fa83a;--lime:#b4e31a;--c:#00aeef;--m:#ec008c;--y:#ffe600;--paper:#ffffff;--pink:#0a1f12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:.98;margin:0;letter-spacing:.005em;text-transform:uppercase}
+h2{font-size:clamp(44px,7vw,96px)}
+a{color:inherit}img{max-width:100%;display:block}
+.w{max-width:1240px;margin:0 auto;padding:0 22px}
+.hand{font-family:Caveat,cursive;font-weight:700;text-transform:none;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border-radius:999px;border:0;font:700 16px Inter,sans-serif;cursor:pointer;text-decoration:none;background:var(--forest);color:#fff;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--m)}
+.btn.lime{background:var(--lime);color:var(--forest)}
+.btn.lime:hover{box-shadow:5px 5px 0 var(--c)}
+.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.line:hover{box-shadow:inset 0 0 0 2px currentColor,5px 5px 0 var(--y)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--m);outline-offset:3px}
+.rv{opacity:0;transform:translateY(30px) rotate(-1deg);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s}
+header.solid{background:rgba(10,36,20,.94);backdrop-filter:blur(10px)}
+header .w{display:flex;align-items:center;gap:20px;min-height:80px}
+.brand{display:flex;align-items:center;background:#fff;border-radius:14px;padding:4px 10px;transform:rotate(-3deg);transition:transform .3s;box-shadow:4px 4px 0 var(--lime)}
+.brand:hover{transform:rotate(2deg) scale(1.05)}
+.brand img{height:52px;width:auto}
+nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+nav a{text-decoration:none;padding:10px 14px;font-weight:600;color:#e3efe6;border-radius:999px}
+nav a:hover{color:var(--forest);background:var(--lime)}
+nav .btn{margin-left:8px;min-height:46px;padding:0 22px}
+@media(max-width:820px){nav a:not(.btn){display:none}}
+</style>
+<header id="top">
+  <div class="w">
+    <a class="brand" href="#inicio" aria-label="Treevo Gráfica, início"><img src="img/logo.png" alt="Treevo Gráfica" width="68" height="52"></a>
+    <nav>
+      <a href="#servicos">Serviços</a>
+      <a href="#trabalhos">Trabalhos</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a class="btn lime" href="#contato">Orçamento</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;background:var(--forest);color:#fff;overflow:hidden;isolation:isolate}
+#dots{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;min-height:min(860px,100vh);padding-top:120px;padding-bottom:90px}
+.hero h1{font-size:clamp(64px,11vw,168px);line-height:.88}
+.hero h1 span{display:block;animation:reg 1.6s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 span:nth-child(2){animation-delay:.15s}
+.hero h1 span:nth-child(3){animation-delay:.3s;color:var(--lime)}
+@keyframes reg{0%{opacity:0;clip-path:inset(0 100% 0 0);text-shadow:-14px 0 var(--c),14px 4px var(--m),4px -8px var(--y)}55%{opacity:1;clip-path:inset(0 0 0 0);text-shadow:-6px 0 var(--c),6px 2px var(--m),2px -4px var(--y)}100%{clip-path:inset(0 0 0 0);text-shadow:0 0 var(--c),0 0 var(--m),0 0 var(--y)}}
+.hero h1:hover span{text-shadow:-4px 0 var(--c),4px 2px var(--m),2px -3px var(--y);transition:text-shadow .2s}
+.hero .sub{font-size:clamp(17px,1.5vw,20px);color:#c8dccd;max-width:31em;margin:28px 0 34px}
+.hero .sub b{color:#fff}
+.acts{display:flex;gap:14px;flex-wrap:wrap}
+.hero .line{color:#fff}
+.sheet{position:relative;justify-self:center;width:100%;max-width:460px;transform:rotate(4deg);animation:feed 1.4s .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes feed{from{transform:translateY(-60px) rotate(-6deg);opacity:0}}
+.sheet .pp{background:#fff;padding:14px 14px 54px;box-shadow:0 40px 80px rgba(0,0,0,.45)}
+.sheet img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.sheet .note{position:absolute;left:18px;bottom:10px;color:var(--forest);font-size:28px}
+.tape{position:absolute;width:120px;height:34px;background:rgba(180,227,26,.75);top:-16px;left:50%;translate:-50% 0;rotate:-4deg;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.crop{position:absolute;inset:-26px;pointer-events:none;background:
+ linear-gradient(#fff,#fff) 0 18px/14px 1px no-repeat,linear-gradient(#fff,#fff) 18px 0/1px 14px no-repeat,
+ linear-gradient(#fff,#fff) 100% 18px/14px 1px no-repeat,linear-gradient(#fff,#fff) calc(100% - 18px) 0/1px 14px no-repeat,
+ linear-gradient(#fff,#fff) 0 calc(100% - 18px)/14px 1px no-repeat,linear-gradient(#fff,#fff) 18px 100%/1px 14px no-repeat,
+ linear-gradient(#fff,#fff) 100% calc(100% - 18px)/14px 1px no-repeat,linear-gradient(#fff,#fff) calc(100% - 18px) 100%/1px 14px no-repeat;opacity:.7}
+.seal{position:absolute;right:-34px;bottom:-40px;width:150px;height:150px;rotate:-4deg}
+.seal svg{width:100%;height:100%}
+.seal .ring{transform-origin:75px 75px;animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.regm{position:absolute;width:34px;height:34px;border:1.5px solid rgba(255,255,255,.5);border-radius:50%;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) center/1.5px 100% no-repeat,linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) center/100% 1.5px no-repeat}
+.regm.a{left:22px;top:50%}.regm.b{right:22px;top:50%}
+@media(max-width:900px){.hero .w{grid-template-columns:minmax(0,1fr);gap:64px;padding-bottom:110px}.sheet{max-width:min(360px,78%)}.seal{width:120px;height:120px;right:-26px}.regm{display:none}}
+</style>
+<section class="hero" id="inicio">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <span class="regm a" aria-hidden="true"></span><span class="regm b" aria-hidden="true"></span>
+  <div class="w">
+    <div>
+      <h1 aria-label="Imprima a sua sorte"><span aria-hidden="true">Imprima</span><span aria-hidden="true">a sua</span><span aria-hidden="true">sorte.</span></h1>
+      <p class="sub"><b>Treevo Gráfica:</b> cadernos personalizados, papelaria, comunicação visual e festas. Do arquivo ao acabamento, com aquele capricho que faz todo mundo perguntar onde você mandou fazer.</p>
+      <div class="acts">
+        <a class="btn lime" href="#contato">Quero um orçamento</a>
+        <a class="btn line" href="#servicos">Ver o que a gente faz</a>
+      </div>
+    </div>
+    <div class="sheet">
+      <span class="crop" aria-hidden="true"></span>
+      <div class="pp"><img id="heroImg" src="img/caderno.jpg" alt="Caderno personalizado com capa da Treevo Gráfica" width="900" height="900"></div>
+      <span class="tape" aria-hidden="true"></span>
+      <span class="note hand" aria-hidden="true">saiu do forno ✿</span>
+      <div class="seal" aria-hidden="true"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="72" fill="#ec008c"/><g class="ring"><path id="cp" d="M75 75 m-52 0 a52 52 0 1 1 104 0 a52 52 0 1 1 -104 0" fill="none"/><text font-family="Anton" font-size="15" fill="#fff"><textPath href="#cp" textLength="318" lengthAdjust="spacingAndGlyphs">FEITO COM CAPRICHO • TREEVO GRÁFICA • </textPath></text></g><g fill="#b4e31a" transform="translate(75 72)"><circle cx="-8" cy="-6" r="9"/><circle cx="8" cy="-6" r="9"/><circle cx="0" cy="7" r="9"/><rect x="-1.5" y="8" width="3" height="16" rx="1.5"/></g></svg></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cbar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:22px}
+.cbar i{display:block}
+.marq{background:var(--lime);color:var(--forest);overflow:hidden;padding:14px 0;border-block:3px solid var(--forest)}
+.marq div{display:flex;width:max-content;animation:mq 38s linear infinite}
+.marq span{font:400 clamp(30px,4.4vw,56px)/1 Anton,sans-serif;text-transform:uppercase;white-space:nowrap;padding-right:34px;display:flex;align-items:center;gap:34px}
+.marq span:nth-child(even){color:transparent;-webkit-text-stroke:1.5px var(--forest)}
+.marq span::after{content:"✦";color:var(--m);-webkit-text-stroke:0;font-size:.6em}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="cbar" aria-hidden="true"><i style="background:#00aeef"></i><i style="background:#ec008c"></i><i style="background:#ffe600"></i><i style="background:#0a1f12"></i><i style="background:#14532d"></i><i style="background:#1fa83a"></i><i style="background:#b4e31a"></i><i style="background:#7fd0f0"></i><i style="background:#f39ac9"></i><i style="background:#fff59a"></i><i style="background:#6b7c70"></i><i style="background:#ffffff"></i></div>
+<div class="marq" aria-hidden="true"><div id="mq"></div></div>
+
+<style>
+.mat{position:relative;background:
+ linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px) 0 0/200px 200px,
+ linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px) 0 0/200px 200px,var(--mat);
+ color:#fff;padding:110px 0 120px}
+.mat::before{content:"";position:absolute;left:0;right:0;top:0;height:26px;background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 10px) 0 0/100% 10px no-repeat,
+ repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 1.5px,transparent 1.5px 50px) 0 0/100% 20px no-repeat,#0f4424}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+.shead h2{color:#fff}
+.shead h2 em{font-style:normal;color:var(--lime)}
+.shead p{color:#cfe3d4;max-width:26em;margin:0}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:6px 4px 18px;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 18px;border:2px solid rgba(255,255,255,.5);border-radius:6px;background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;transition:transform .2s}
+.tabs button:hover{transform:rotate(-2deg)}
+.tabs button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--forest);transform:rotate(-2deg)}
+.feat{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;color:#0a1f12;margin:30px 0 40px;box-shadow:0 30px 60px rgba(0,0,0,.35);transform:rotate(-.8deg)}
+.feat .ph{min-height:380px;overflow:hidden}
+.feat .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;transition:transform .8s}
+.feat:hover .ph img{transform:scale(1.06) rotate(1deg)}
+.feat .tx{padding:clamp(26px,5vw,60px);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.feat .lbl{align-self:flex-start;background:var(--m);color:#fff;font:700 13px Inter;padding:6px 12px;transform:rotate(-3deg)}
+.feat h3{font-size:clamp(40px,5.4vw,72px);color:#0a1f12}
+.feat p{color:#4a5d51;margin:0;max-width:28em}
+.feat a{align-self:flex-start}
+.feat .tape{top:-14px;left:28%}
+.feat .tape.b{left:auto;right:12%;rotate:6deg;background:rgba(0,174,239,.6)}
+.feat .hint2{position:absolute;right:20px;top:-58px;color:var(--lime);font-size:30px;rotate:4deg}
+.feat[hidden]{display:none}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 26px}
+.it{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;color:#0a1f12;padding:26px 24px 22px;text-decoration:none;box-shadow:0 14px 28px rgba(0,0,0,.28);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.it:nth-child(3n+1){transform:rotate(-1.6deg)}.it:nth-child(3n+2){transform:rotate(1.2deg) translateY(10px)}.it:nth-child(3n){transform:rotate(-.6deg)}
+.it:hover{transform:rotate(0) translateY(-8px) scale(1.02);box-shadow:0 26px 40px rgba(0,0,0,.35);z-index:2}
+.it::before,.it::after{content:"";position:absolute;width:18px;height:18px;border:1.5px solid #0a1f12;opacity:.35}
+.it::before{top:-9px;left:-9px;border-width:0 1.5px 1.5px 0}
+.it::after{bottom:-9px;right:-9px;border-width:1.5px 0 0 1.5px}
+.it svg{width:56px;height:56px;color:var(--green)!important}
+.it .c{align-self:flex-start;font-size:12px;font-weight:700;color:#0a1f12;background:var(--lime);padding:3px 10px;border-radius:4px}
+.it:nth-child(4n+2) .c{background:#9fdcf3}.it:nth-child(4n+3) .c{background:#f7b3d6}.it:nth-child(4n) .c{background:#fff38a}
+.it h3{font-size:30px}
+.it p{margin:0;color:#4a5d51;font-size:15.5px;flex:1}
+.it .go{align-self:flex-end;font:700 14px Inter;display:flex;gap:6px;align-items:center;min-height:32px}
+.it .go::before{content:"Pedir orçamento"}
+.it[hidden]{display:none}
+@media(max-width:980px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.feat{grid-template-columns:minmax(0,1fr)}.feat .ph{min-height:0;aspect-ratio:4/3}.feat .hint2{display:none}}
+@media(max-width:560px){.list{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="mat" id="servicos">
+  <div class="w">
+    <div class="shead rv">
+      <h2>O que sai da<br><em>nossa máquina</em></h2>
+      <p>Escolha um serviço, toque nele e peça o seu orçamento. Sem compromisso.</p>
+    </div>
+    <div class="tabs" id="tabs" role="toolbar" aria-label="Filtrar serviços"></div>
+    <div class="feat rv" id="feat">
+      <span class="hint2 hand" aria-hidden="true">o queridinho da casa ↓</span>
+      <div class="ph"><img id="featImg" src="img/caderno.jpg" alt="" loading="lazy" width="900" height="900"></div>
+      <div class="tx">
+        <span class="lbl">Nosso destaque</span>
+        <h3 id="featName"></h3>
+        <p id="featDesc"></p>
+        <a class="btn" href="#contato" id="featLink">Pedir orçamento →</a>
+      </div>
+      <span class="tape" aria-hidden="true"></span><span class="tape b" aria-hidden="true"></span>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<style>
+.gal{padding:120px 0;background:var(--bg)}
+.gal[hidden]{display:none}
+.gal h2 em{font-style:normal;color:var(--m)}
+.grid{columns:3 260px;column-gap:28px;margin-top:56px}
+.grid figure{position:relative;break-inside:avoid;margin:0 0 34px;background:#fff;padding:12px 12px 44px;box-shadow:0 14px 30px rgba(10,31,18,.18);cursor:zoom-in;transition:transform .35s}
+.grid figure:nth-child(odd){transform:rotate(-2deg)}.grid figure:nth-child(even){transform:rotate(1.8deg)}
+.grid figure:hover{transform:rotate(0) scale(1.03);z-index:2}
+.grid figure::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:26px;translate:-50% 0;rotate:-3deg;background:rgba(180,227,26,.7)}
+.grid figure:nth-child(3n+2)::before{background:rgba(236,0,140,.45)}.grid figure:nth-child(3n)::before{background:rgba(0,174,239,.45)}
+.grid img{width:100%;height:auto}
+.grid figcaption{position:absolute;left:14px;right:14px;bottom:8px;font:700 22px/1.1 Caveat,cursive;color:#0a1f12}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(10,36,20,.94);display:grid;place-items:center;padding:20px}
+.lb[hidden]{display:none}
+.lb img{max-width:min(1100px,100%);max-height:84vh}
+.lb p{color:#fff;text-align:center;margin:14px 0 0;font:700 26px Caveat,cursive}
+.lb button{position:absolute;top:16px;right:16px;width:50px;height:50px;border-radius:50%;border:0;background:var(--lime);color:var(--forest);font-size:24px;cursor:pointer}
+</style>
+<section class="gal" id="trabalhos" hidden>
+  <div class="w">
+    <div class="rv in"><h2>Direto da <em>impressora</em></h2><p class="hand" style="font-size:28px;color:var(--mut);margin:10px 0 0">alguns trabalhos que já saíram daqui</p></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada"><button type="button" id="lbX" aria-label="Fechar">×</button><figure style="margin:0"><img id="lbImg" alt=""><p id="lbCap"></p></figure></div>
+
+<style>
+.about{padding:120px 0;background:var(--soft);overflow:hidden}
+.about .w:first-child{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:center}
+.disc{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
+.disc .rt{position:absolute;inset:0;animation:spin 30s linear infinite}
+.disc .rt text{font:400 21px Anton,sans-serif;fill:var(--ink)}
+.disc .core{position:absolute;inset:16%;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:10px 10px 0 var(--lime)}
+.disc .core img{width:74%;height:auto}
+.about h2 em{font-style:normal;color:var(--green)}
+.about p{color:var(--mut);margin:22px 0 0;max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.chips span{padding:12px 18px;font-weight:700;font-size:15px;border:2px solid var(--ink);border-radius:999px;transition:transform .2s,background .2s}
+.chips span:nth-child(1){rotate:-3deg}.chips span:nth-child(2){rotate:2deg;background:var(--lime);color:#0a1f12;border-color:var(--lime)}.chips span:nth-child(3){rotate:-1deg}.chips span:nth-child(4){rotate:3deg;background:#0a1f12;color:#fff;border-color:#0a1f12}
+.chips span:hover{transform:scale(1.08) rotate(-4deg)}
+.tix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:96px}
+.tk{position:relative;padding:26px 24px;background:#fff;color:#0a1f12;border-radius:14px;box-shadow:0 10px 24px rgba(10,31,18,.1);-webkit-mask:radial-gradient(circle 12px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+.tk:nth-child(1){background:var(--lime)}.tk:nth-child(2){background:#9fdcf3}.tk:nth-child(3){background:#f7b3d6}.tk:nth-child(4){background:#fff38a}
+.tk:nth-child(odd){rotate:-1.5deg}.tk:nth-child(even){rotate:1.5deg;translate:0 14px}
+.tk .n{font:700 26px Caveat,cursive}
+.tk h3{font-size:34px;margin:4px 0 10px}
+.tk p{margin:0;font-size:15.5px;color:#1f3527}
+.tk::after{content:"";position:absolute;left:14px;right:14px;top:50%;border-top:2px dashed rgba(10,31,18,.18);display:none}
+@media(max-width:900px){.about .w:first-child{grid-template-columns:minmax(0,1fr);gap:56px}.disc{max-width:320px}.tix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tix{grid-template-columns:minmax(0,1fr)}.tk:nth-child(even){translate:0}}
+</style>
+<section class="about" id="sobre">
+  <div class="w">
+    <div class="disc rv">
+      <svg class="rt" viewBox="0 0 400 400" aria-hidden="true"><path id="ring" d="M200 200 m-178 0 a178 178 0 1 1 356 0 a178 178 0 1 1 -356 0" fill="none"/><text textLength="1100" lengthAdjust="spacingAndGlyphs"><textPath href="#ring" textLength="1100" lengthAdjust="spacingAndGlyphs">IMPRESSOS COM SORTE ✦ TREEVO GRÁFICA ✦ IMPRESSOS COM SORTE ✦ TREEVO GRÁFICA ✦</textPath></text></svg>
+      <div class="core"><img src="img/logo.png" alt="Logo da Treevo Gráfica" width="460" height="354" loading="lazy"></div>
+    </div>
+    <div class="rv">
+      <h2>Cada peça feita como se fosse <em>nossa</em></h2>
+      <p>A Treevo nasceu para transformar ideias em impressos que chamam atenção. A gente acompanha o seu pedido de perto, da primeira conversa até a entrega, seja um caderno com a sua marca, o convite de uma festa ou o banner da fachada.</p>
+      <div class="chips"><span>Capricho no acabamento</span><span>Do seu jeito</span><span>Prova antes de imprimir</span><span>Papo direto no WhatsApp</span></div>
+    </div>
+  </div>
+  <div class="w">
+    <div class="tix rv" id="processo">
+      <div class="tk"><span class="n">primeiro</span><h3>Conversa</h3><p>Você conta o que precisa: peça, quantidade, prazo e ideia.</p></div>
+      <div class="tk"><span class="n">depois</span><h3>Arte e prova</h3><p>Montamos a arte e mandamos a prova para você aprovar.</p></div>
+      <div class="tk"><span class="n">então</span><h3>Produção</h3><p>Impressão e acabamento com cuidado em cada detalhe.</p></div>
+      <div class="tk"><span class="n">e pronto!</span><h3>Entrega</h3><p>Avisamos quando estiver pronto para retirar ou combinar a entrega.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{padding:120px 0}
+.faq .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.faq h2 em{font-style:normal;color:var(--c)}
+.faq .intro p{color:var(--mut);margin:18px 0 0}
+details{border:2px solid var(--ink);border-radius:16px;margin-bottom:12px;background:var(--bg);transition:box-shadow .2s,transform .2s}
+details:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--lime)}
+details[open]{box-shadow:6px 6px 0 var(--m)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 22px;font:700 18px/1.3 Inter,sans-serif;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:#0a1f12;font:700 22px Inter;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg);background:var(--m);color:#fff}
+details p{margin:0;padding:0 22px 22px;color:var(--mut)}
+@media(max-width:860px){.faq .w{grid-template-columns:minmax(0,1fr);gap:36px}}
+</style>
+<section class="faq" id="duvidas">
+  <div class="w">
+    <div class="intro rv"><h2>Ficou alguma <em>dúvida?</em></h2><p>Não achou a sua aqui? Chama a gente no WhatsApp.</p></div>
+    <div class="rv" id="faq"></div>
+  </div>
+</section>
+
+<style>
+.contact{background:var(--lime);color:#0a1f12;padding:120px 0;position:relative;overflow:hidden}
+.contact::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(10,36,20,.14) 1.6px,transparent 2px) 0 0/18px 18px;-webkit-mask:linear-gradient(120deg,#000,transparent 60%);mask:linear-gradient(120deg,#000,transparent 60%)}
+.contact .w{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.contact h2{font-size:clamp(56px,9vw,128px);color:#0a1f12}
+.contact .lead{margin:20px 0 36px;max-width:26em;font-size:18px;color:#1f3527}
+.ch{display:grid;gap:10px}
+.ch a,.ch div{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 20px;border-radius:14px;background:#0a1f12;color:#fff;text-decoration:none;min-height:44px;transition:transform .2s,box-shadow .2s}
+.ch a:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #fff}
+.ch small{color:var(--lime);font-size:14px;font-weight:600}
+.ch b{font-weight:600;text-align:end;overflow-wrap:anywhere}
+.sample{font-size:13px;color:#2c4535;margin-top:14px}
+.slip{position:relative;background:#fff;color:#0a1f12;padding:clamp(24px,4vw,44px);box-shadow:14px 14px 0 #0a1f12;transform:rotate(1deg)}
+.slip::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:radial-gradient(circle at 8px 10px,#fff 6px,transparent 6.5px) 0 0/16px 10px repeat-x}
+.slip .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid #0a1f12;padding-bottom:12px;margin-bottom:24px;flex-wrap:wrap}
+.slip h3{font-size:clamp(30px,3.4vw,42px);color:#0a1f12}
+.slip .no{font:700 24px Caveat,cursive;color:var(--m)}
+.f{margin-bottom:18px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:4px;color:#2c4535}
+input,select,textarea{width:100%;font:500 17px Inter,sans-serif;min-height:48px;padding:10px 2px;border:0;border-bottom:2px dashed #9bb0a2;border-radius:0;background:transparent;color:#0a1f12}
+input:focus,select:focus,textarea:focus{border-bottom:2px solid var(--green);outline:0}
+select option{color:#0a1f12}
+textarea{min-height:110px;resize:vertical}
+.stamp{width:100%;background:var(--m)!important;color:#fff!important;font-size:18px!important;min-height:60px!important;text-transform:uppercase;letter-spacing:.04em;font-family:Anton,sans-serif!important;font-weight:400!important}
+.err{color:#c0392b;font-size:14px;min-height:22px;margin:10px 0 0}
+.done{display:none}.done.on{display:block}
+.done h3{margin-bottom:12px;color:#0a1f12}
+.done p{color:#4a5d51;margin:0 0 18px}
+.done pre{white-space:pre-wrap;background:#f3f6f1;padding:16px;font:500 15px/1.6 Inter,sans-serif;margin:0 0 20px;border-left:4px solid var(--lime)}
+@media(max-width:900px){.contact .w{grid-template-columns:minmax(0,1fr);gap:56px}.slip{transform:none}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr);gap:0}}
+</style>
+<section class="contact" id="contato">
+  <div class="w">
+    <div class="rv">
+      <h2>Bora imprimir?</h2>
+      <p class="lead">Conte o que você imagina e a gente responde com o orçamento, rapidinho e sem compromisso.</p>
+      <div class="ch" id="ch"></div>
+      <p class="sample" id="sample">Contatos e horários de exemplo. Troque na área do admin.</p>
+    </div>
+    <div class="slip rv">
+      <form id="form" novalidate>
+        <div class="hd"><h3>Ficha de orçamento</h3><span class="no">pedido nº ___</span></div>
+        <div class="row">
+          <div class="f"><label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
+          <div class="f"><label for="fone">WhatsApp</label><input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 9 0000-0000"></div>
+        </div>
+        <div class="row">
+          <div class="f"><label for="serv">Serviço</label><select id="serv"></select></div>
+          <div class="f"><label for="qtd">Quantidade</label><input id="qtd" inputmode="numeric" placeholder="Ex.: 50"></div>
+        </div>
+        <div class="f"><label for="msg">Como você imagina?</label><textarea id="msg" placeholder="Ex.: cadernos com a logo da minha empresa na capa, para o fim do mês"></textarea></div>
+        <button class="btn stamp" type="submit">Enviar pelo WhatsApp</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+      <div class="done" id="done" aria-live="polite">
+        <h3>Ficha pronta!</h3>
+        <p>Toque no botão para abrir o WhatsApp com a sua mensagem e é só enviar.</p>
+        <pre id="prev"></pre>
+        <div class="acts">
+          <a class="btn" id="go" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <button class="btn line" id="back" type="button">Editar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--forest);color:#b9cfbf;padding:56px 0 36px;overflow:hidden}
+footer .big{font:400 clamp(64px,15vw,220px)/.85 Anton,sans-serif;text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(180,227,26,.55);white-space:nowrap;margin-bottom:36px;letter-spacing:.02em}
+footer .w.bt{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.12);padding-top:28px}
+footer .lg{background:#fff;border-radius:12px;padding:3px 8px;rotate:-3deg}
+footer img{height:50px;width:auto}
+footer nav{gap:4px}
+footer nav a{color:#d7e6da}
+footer p{margin:0;font-size:14px}
+.fab{position:fixed;right:20px;bottom:20px;z-index:50;width:62px;height:62px;border-radius:50%;background:#1fa83a;display:grid;place-items:center;box-shadow:4px 4px 0 var(--forest),0 10px 24px rgba(0,0,0,.25);transition:transform .2s}
+.fab:hover{transform:rotate(-10deg) scale(1.08)}
+.fab svg{width:30px;height:30px}
+</style>
+<footer>
+  <div class="w"><div class="big" aria-hidden="true">Treevo ✦ Gráfica</div></div>
+  <div class="w bt">
+    <a class="lg" href="#inicio" aria-label="Voltar ao início"><img src="img/logo.png" alt="Treevo Gráfica" width="65" height="50" loading="lazy"></a>
+    <nav><a href="#servicos">Serviços</a><a href="#trabalhos">Trabalhos</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav>
+    <p>© Treevo Gráfica</p>
+  </div>
+</footer>
+<a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm6.4 17.7c-.3.8-1.6 1.5-2.2 1.5-.6.1-1.3.1-3.8-1-3.3-1.4-5.4-4.8-5.6-5-.2-.2-1.3-1.8-1.3-3.4s.8-2.4 1.1-2.7c.3-.3.6-.4.9-.4h.6c.2 0 .5 0 .8.6l1.1 2.5c.1.2.1.4 0 .6l-.4.6-.5.6c-.2.2-.4.4-.2.8.3.4 1.1 1.7 2.3 2.8 1.5 1.3 2.8 1.7 3.2 1.9.4.2.6.1.8-.1l1.2-1.4c.2-.4.5-.3.8-.2l2.4 1.1c.3.2.6.2.6.4.1.1.1.9-.2 1.7z" fill="#fff"/></svg></a>
+
+<script>
+{
+// Retícula interativa da abertura
+const cv=document.getElementById('dots'), hero=document.getElementById('inicio');
+const ctx=cv.getContext('2d'); let W=0,H=0,mx=-999,my=-999,t=0,vis=true,raf=0,lastMove=0;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const r=hero.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);if(still)draw()}
+function draw(){
+  ctx.clearRect(0,0,W,H); const g=24;
+  const auto = performance.now()-lastMove>2500;
+  const ax = auto ? W*(.55+.3*Math.sin(t*.6)) : mx, ay = auto ? H*(.5+.3*Math.cos(t*.8)) : my;
+  for(let y=g/2;y<H;y+=g)for(let x=g/2;x<W;x+=g){
+    const d=Math.hypot(x-ax,y-ay); const k=Math.max(0,1-d/230);
+    const r=1.1+k*k*8+ (still?0:Math.sin(x*.02+y*.015+t*1.4)*.5+.5)*.9;
+    ctx.fillStyle = k>.35 ? `rgba(180,227,26,${.25+k*.7})` : 'rgba(180,227,26,.16)';
+    ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
+  }
+}
+function loop(){t+=.016;draw();raf=vis?requestAnimationFrame(loop):0}
+addEventListener('resize',size); size();
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;lastMove=performance.now()});
+if(!still){ const ob=new IntersectionObserver(es=>{vis=es[0].isIntersecting; if(vis&&!raf) loop();}); ob.observe(hero); }
+else draw();
+}
+</script>
+<script>
+{
+// ===== Dados padrão (usados até o admin cadastrar os dele) =====
+const DEF_CFG = {whatsapp:'', whatsappTexto:'(51) 90000-0000', email:'contato@treevo.com.br', telefone:'', endereco:'', horario:'Seg a sex, 8h às 18h · Sáb, 8h às 12h', instagram:'treevografica', facebook:'', tiktok:'', youtube:'', heroAsset:'', exemplo:true};
+const st = 'stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const ICONS = {
+  caderno:['Caderno',`<rect x="10" y="5" width="22" height="30" rx="2" ${st}/><path d="M7 10h6M7 16h6M7 22h6M7 28h6M18 13h9M18 18h7" ${st}/>`],
+  agenda:['Agenda',`<rect x="10" y="7" width="20" height="27" rx="2" ${st}/><path d="M10 14h20M15 4v6M25 4v6M15 20h5M15 25h9" ${st}/>`],
+  cartao:['Cartão',`<rect x="4" y="11" width="32" height="19" rx="2" ${st}/><circle cx="13" cy="20.5" r="3.5" ${st}/><path d="M21 18h10M21 23h7" ${st}/>`],
+  panfleto:['Panfleto',`<path d="M5 9l10 3v21L5 30zM15 12l10-3v21l-10 3zM25 9l10 3v21l-10-3" ${st}/>`],
+  banner:['Banner',`<path d="M7 6h26M10 6v25l10-5 10 5V6" ${st}/><path d="M15 14h10M15 19h7" ${st}/>`],
+  adesivo:['Adesivo',`<path d="M7 7h26v15L22 33H7z" ${st}/><path d="M22 33V22h11" ${st}/>`],
+  convite:['Convite',`<rect x="5" y="12" width="30" height="21" rx="2" ${st}/><path d="M5 14l15 11 15-11" ${st}/><path d="M20 3l1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z" ${st}/>`],
+  etiqueta:['Etiqueta',`<path d="M21 5h13v13L19 33 6 20z" ${st}/><circle cx="28" cy="11" r="2.5" ${st}/>`],
+  bloco:['Bloco',`<rect x="8" y="5" width="24" height="30" rx="2" ${st}/><path d="M8 11h24M13 18h14M13 23h14M13 28h8" ${st}/>`],
+  cardapio:['Cardápio',`<path d="M6 7h13v27H6zM21 7h13v27H21z" ${st}/><path d="M10 14h5M10 19h5M25 14h5M25 19h5" ${st}/>`],
+  ima:['Ímã',`<path d="M9 6h7v13a4 4 0 0 0 8 0V6h7v13a11 11 0 0 1-22 0z" ${st}/><path d="M9 12h7M24 12h7" ${st}/>`],
+  caneca:['Caneca',`<path d="M8 11h20v18a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" ${st}/><path d="M28 15h3a4 4 0 0 1 0 8h-3" ${st}/>`],
+  camiseta:['Camiseta',`<path d="M14 6l-8 5 3 6 4-2v19h14V15l4 2 3-6-8-5a6 6 0 0 1-12 0z" ${st}/>`],
+  estrela:['Outro',`<path d="M20 5l4.3 9 9.7 1.2-7.1 6.7 1.8 9.6L20 26.8l-8.7 4.7 1.8-9.6L6 15.2l9.7-1.2z" ${st}/>`]
+};
+const DEF_SV = [
+  {n:'Cadernos personalizados',c:'Papelaria',i:'caderno',dest:true,d:'Capa com a sua arte, logo ou foto, miolo pautado ou liso e encadernação em espiral. Para empresas, escolas, eventos e presentes.'},
+  {n:'Agendas e planners',c:'Papelaria',i:'agenda',d:'Agendas datadas ou permanentes e planners com capa e páginas do seu jeito.'},
+  {n:'Cartões de visita',c:'Empresas',i:'cartao',d:'Diversos papéis e acabamentos, como verniz localizado e laminação fosca.'},
+  {n:'Panfletos e folders',c:'Empresas',i:'panfleto',d:'Divulgação com cor viva e boa definição, em vários formatos e dobras.'},
+  {n:'Banners e lonas',c:'Comunicação visual',i:'banner',d:'Para fachadas, eventos e pontos de venda, em vários tamanhos.'},
+  {n:'Adesivos e rótulos',c:'Comunicação visual',i:'adesivo',d:'Adesivos em vinil e rótulos para produtos, com recorte no formato que você quiser.'},
+  {n:'Convites e papelaria de festa',c:'Festas e eventos',i:'convite',d:'Convites, tags, toppers e lembrancinhas para aniversários, casamentos e chás.'},
+  {n:'Etiquetas e tags',c:'Festas e eventos',i:'etiqueta',d:'Etiquetas para roupas, embalagens e presentes, com furo e cordão.'},
+  {n:'Papelaria comercial',c:'Empresas',i:'bloco',d:'Blocos de pedido, receituários, papel timbrado e envelopes com a sua marca.'},
+  {n:'Cardápios',c:'Empresas',i:'cardapio',d:'Para restaurantes, lanchonetes e cafés, com papel resistente e laminação.'},
+  {n:'Ímãs personalizados',c:'Festas e eventos',i:'ima',d:'Ímãs de geladeira com a sua marca, para divulgação e lembrancinhas.'}
+].map((s,k)=>({...s,id:'d'+k,ordem:k}));
+const FAQ = [
+  ['Vocês criam a arte ou preciso mandar pronta?','Os dois. Se você já tem a arte, é só enviar. Se não tem, criamos ou ajustamos a partir da sua ideia, da sua logo ou de uma referência.'],
+  ['Em que formato envio o meu arquivo?','O ideal é PDF em alta resolução, mas também recebemos PNG, JPG, CDR e AI. Na dúvida, envie o que tiver que avaliamos.'],
+  ['Vejo como vai ficar antes de imprimir?','Sim. Antes da produção você recebe a prova digital, e só imprimimos depois da sua aprovação.'],
+  ['Fazem pequenas quantidades?','Depende do serviço. Informe a quantidade no orçamento que indicamos a melhor opção.'],
+  ['Qual é o prazo de produção?','Varia conforme o serviço e a quantidade. O prazo vem junto com o orçamento, antes de você fechar o pedido.'],
+  ['Como faço o orçamento?','Preencha o formulário abaixo ou chame no WhatsApp. É rápido e sem compromisso.']
+];
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blob = p => p ? encodeURI(p).replace(/'/g,'%27') : '';
+const httpsOk = u => /^https:\/\//i.test(u||'');
+const digits = s => String(s||'').replace(/\D/g,'');
+const icon = k => `<svg viewBox="0 0 40 40" aria-hidden="true" style="color:var(--green)">${(ICONS[k]||ICONS.estrela)[1]}</svg>`;
+
+let cfg = {...DEF_CFG}, sv = DEF_SV.slice(), fotos = [], cat = 'Todos';
+
+// ===== Site público =====
+function wa(t){return `https://wa.me/${digits(cfg.whatsapp)}${t?`?text=${encodeURIComponent(t)}`:''}`}
+function renderCfg(){
+  const rows = [];
+  rows.push(`<a href="${esc(wa('Olá, Treevo! Quero fazer um orçamento.'))}" target="_blank" rel="noopener"><small>WhatsApp</small><b>${esc(cfg.whatsappTexto||cfg.whatsapp)}</b></a>`);
+  if(cfg.telefone) rows.push(`<a href="tel:${esc(digits(cfg.telefone))}"><small>Telefone</small><b>${esc(cfg.telefone)}</b></a>`);
+  if(cfg.instagram) rows.push(`<a href="https://instagram.com/${esc(encodeURIComponent(cfg.instagram.replace(/^@/,'')))}" target="_blank" rel="noopener"><small>Instagram</small><b>@${esc(cfg.instagram.replace(/^@/,''))}</b></a>`);
+  if(httpsOk(cfg.facebook)) rows.push(`<a href="${esc(cfg.facebook)}" target="_blank" rel="noopener"><small>Facebook</small><b>${esc(cfg.facebook.replace(/^https:\/\/(www\.)?/i,''))}</b></a>`);
+  if(cfg.tiktok) rows.push(`<a href="https://www.tiktok.com/@${esc(encodeURIComponent(cfg.tiktok.replace(/^@/,'')))}" target="_blank" rel="noopener"><small>TikTok</small><b>@${esc(cfg.tiktok.replace(/^@/,''))}</b></a>`);
+  if(httpsOk(cfg.youtube)) rows.push(`<a href="${esc(cfg.youtube)}" target="_blank" rel="noopener"><small>YouTube</small><b>${esc(cfg.youtube.replace(/^https:\/\/(www\.)?/i,''))}</b></a>`);
+  if(cfg.email) rows.push(`<a href="mailto:${esc(cfg.email)}"><small>E-mail</small><b>${esc(cfg.email)}</b></a>`);
+  if(cfg.endereco) rows.push(`<div><small>Endereço</small><b>${esc(cfg.endereco)}</b></div>`);
+  if(cfg.horario) rows.push(`<div><small>Atendimento</small><b>${esc(cfg.horario)}</b></div>`);
+  $('#ch').innerHTML = rows.join('');
+  $('#sample').hidden = !cfg.exemplo;
+  $('#fab').href = wa('Olá, Treevo! Quero fazer um orçamento.');
+  $('#heroImg').src = cfg.heroAsset ? blob(cfg.heroAsset) : 'img/caderno.jpg';
+}
+function renderSv(){
+  const cats = ['Todos', ...new Set(sv.map(s=>s.c).filter(Boolean))];
+  if(!cats.includes(cat)) cat='Todos';
+  $('#tabs').innerHTML = cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+  $$('#tabs button').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;renderSv()}));
+  const show = s => cat==='Todos' || s.c===cat;
+  const f = sv.find(s=>s.dest);
+  if(f && show(f)){
+    $('#feat').hidden=false;
+    $('#featName').textContent=f.n; $('#featDesc').textContent=f.d||'';
+    $('#featImg').src = f.img ? blob(f.img) : 'img/caderno.jpg'; $('#featImg').alt=f.n;
+    $('#featLink').dataset.n=f.n;
+  } else $('#feat').hidden=true;
+  $('#list').innerHTML = sv.filter(s=>s!==f && show(s)).map(s=>
+    `<a class="it" href="#contato" data-n="${esc(s.n)}">${s.img?`<img src="${esc(blob(s.img))}" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover;margin-top:4px">`:icon(s.i)}<div><span class="c">${esc(s.c)}</span><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p></div><span class="go" aria-hidden="true">→</span></a>`).join('');
+  const cur = $('#serv').value;
+  $('#serv').innerHTML = sv.map(s=>`<option>${esc(s.n)}</option>`).join('') + '<option>Outro serviço</option>';
+  if([...$('#serv').options].some(o=>o.value===cur)) $('#serv').value=cur;
+  const mqh = sv.map(s=>`<span>${esc(s.n)}</span>`).join(''); const mq=$('#mq'); if(mq) mq.innerHTML = mqh+mqh;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-n]');if(a&&a.dataset.n)$('#serv').value=a.dataset.n});
+function renderFotos(){
+  $('#trabalhos').hidden = !fotos.length;
+  $('#grid').innerHTML = fotos.map((f,k)=>`<figure data-k="${k}"><img src="${esc(blob(f.asset))}" alt="${esc(f.legenda||'Trabalho da Treevo')}" loading="lazy">${f.legenda?`<figcaption>${esc(f.legenda)}</figcaption>`:''}</figure>`).join('');
+}
+$('#grid').addEventListener('click',e=>{const fg=e.target.closest('figure');if(!fg)return;const f=fotos[+fg.dataset.k];$('#lbImg').src=blob(f.asset);$('#lbImg').alt=f.legenda||'';$('#lbCap').textContent=f.legenda||'';$('#lb').hidden=false;$('#lbX').focus()});
+$('#lbX').addEventListener('click',()=>$('#lb').hidden=true);
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').hidden=true});
+
+$('#faq').innerHTML = FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v = id => $('#'+id).value.trim();
+  if(!v('nome')){$('#err').textContent='Escreva o seu nome.';$('#nome').focus();return}
+  if(!v('msg')){$('#err').textContent='Conte um pouco do que você precisa.';$('#msg').focus();return}
+  $('#err').textContent='';
+  const txt = `Olá, Treevo! Quero um orçamento.\n\nNome: ${v('nome')}${v('fone')?`\nWhatsApp: ${v('fone')}`:''}\nServiço: ${$('#serv').value}${v('qtd')?`\nQuantidade: ${v('qtd')}`:''}\n\n${v('msg')}`;
+  $('#prev').textContent = txt; $('#go').href = wa(txt);
+  $('#form').style.display='none'; $('#done').classList.add('on'); $('#go').focus();
+});
+$('#back').addEventListener('click',()=>{$('#done').classList.remove('on');$('#form').style.display='';$('#msg').focus()});
+
+const hd = $('#top');
+const onScroll = () => hd.classList.toggle('solid', scrollY > 10);
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+const io = new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.1});
+$$('.rv').forEach(el=>io.observe(el));
+
+renderCfg(); renderSv(); renderFotos();
+
+// ===== Dados do site (arquivo dados.json) =====
+const okPath = p => typeof p==='string' && p && (/^https:\/\//i.test(p) || !/[:\\]/.test(p)) ? p : '';
+fetch('dados.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(D=>{
+  const c = D.contatos || {}, r = D.redes || {};
+  cfg = {whatsapp:c.whatsapp||'', whatsappTexto:c.whatsappComoAparece||'', email:c.email||'', telefone:c.telefone||'', endereco:c.endereco||'', horario:c.horario||'',
+    instagram:r.instagram||'', facebook:r.facebook||'', tiktok:r.tiktok||'', youtube:r.youtube||'', heroAsset:okPath(D.fotoCapa||''), exemplo:!c.whatsapp};
+  if(Array.isArray(D.servicos) && D.servicos.length) sv = D.servicos.map((s,k)=>({n:String(s.nome||''), c:String(s.categoria||'Outros'), d:String(s.descricao||''), i:String(s.icone||'estrela'), img:okPath(s.foto||''), dest:!!s.destaque, id:'s'+k, ordem:k})).filter(s=>s.n);
+  fotos = Array.isArray(D.fotos) ? D.fotos.map(f=>({asset:okPath(f.arquivo||''), legenda:String(f.legenda||'')})).filter(f=>f.asset) : [];
+  renderCfg(); renderSv(); renderFotos();
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>

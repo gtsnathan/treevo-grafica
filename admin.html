@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Treevo Gráfica</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a1f12;--mut:#53665a;--line:#dfe7e0;--soft:#f3f6f1;--forest:#0a2414;--lime:#b4e31a;--m:#ec008c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;margin:0;line-height:1}
+.top{background:var(--forest);color:#fff;position:sticky;top:0;z-index:5}
+.top .w{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap}
+.top h1{font-size:28px}
+.top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.w{max-width:900px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:0;font:700 15px Inter;cursor:pointer;background:var(--forest);color:#fff;text-decoration:none}
+.btn.lime{background:var(--lime);color:var(--forest)}
+.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.steps{background:var(--soft);border-radius:18px;padding:20px 24px;margin:24px 0}
+.steps ol{margin:8px 0 0;padding-left:20px}
+.steps li{margin:4px 0}
+.card{border:1.5px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px}
+.card h2{font-size:28px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.f{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+input,select,textarea{width:100%;font:16px Inter;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row b{font-weight:600}.row small{display:block;color:var(--mut)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sb{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 14px Inter;cursor:pointer;color:var(--ink)}
+.sb.del{color:#c0392b}
+.sb:disabled{opacity:.35}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;color:var(--ink);font-weight:500}
+.chk input{width:20px;min-height:20px}
+.msg{font-weight:600;color:#1f9a3a;min-height:22px}
+.msg.bad{color:#c0392b}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1.5px solid var(--line);padding:14px 0}
+.foot .w{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top"><div class="w"><h1>Admin Treevo</h1><div class="sp"><a class="btn line" href="./">Ver o site</a></div></div></div>
+<main class="w">
+  <div class="steps">
+    <b>Como atualizar o site</b>
+    <ol>
+      <li>Edite os dados abaixo (eles já vêm carregados do site).</li>
+      <li>Toque em <b>Baixar dados.json</b> no fim da página.</li>
+      <li>No GitHub, abra o repositório, toque em <b>Add file → Upload files</b> e envie o <b>dados.json</b> baixado (ele substitui o antigo). Fotos novas vão na pasta <b>fotos</b>.</li>
+      <li>Em 1 ou 2 minutos o site já mostra as mudanças.</li>
+    </ol>
+    <p class="hint">Esta página não muda nada sozinha: só quem tem acesso ao repositório no GitHub consegue publicar.</p>
+    <p class="msg" id="load" role="status"></p>
+  </div>
+
+  <form class="card" id="fC" novalidate onsubmit="return false">
+    <h2>Contatos</h2>
+    <div class="g2">
+      <div class="f"><label for="whatsapp">WhatsApp (só números, com 55 e DDD)</label><input id="whatsapp" inputmode="numeric" placeholder="5551999999999"></div>
+      <div class="f"><label for="whatsappComoAparece">WhatsApp como aparece no site</label><input id="whatsappComoAparece" placeholder="(51) 99999-9999"></div>
+      <div class="f"><label for="email">E-mail</label><input id="email" type="email"></div>
+      <div class="f"><label for="telefone">Telefone fixo (opcional)</label><input id="telefone"></div>
+    </div>
+    <div class="f"><label for="endereco">Endereço (opcional)</label><input id="endereco"></div>
+    <div class="f"><label for="horario">Horário de atendimento</label><input id="horario"></div>
+    <h2 style="margin-top:10px">Redes sociais</h2>
+    <div class="g2">
+      <div class="f"><label for="instagram">Instagram (usuário, sem @)</label><input id="instagram"></div>
+      <div class="f"><label for="facebook">Facebook (link começando com https://)</label><input id="facebook"></div>
+      <div class="f"><label for="tiktok">TikTok (usuário, sem @)</label><input id="tiktok"></div>
+      <div class="f"><label for="youtube">YouTube (link começando com https://)</label><input id="youtube"></div>
+    </div>
+    <h2 style="margin-top:10px">Foto da capa</h2>
+    <div class="f"><label for="fotoCapa">Caminho da foto</label><input id="fotoCapa" placeholder="img/caderno.jpg"><p class="hint">Envie a foto para a pasta fotos no GitHub e escreva aqui, por exemplo: fotos/capa.jpg</p></div>
+  </form>
+
+  <form class="card" id="fS" novalidate>
+    <h2 id="sT">Novo serviço</h2>
+    <div class="g2">
+      <div class="f"><label for="sN">Nome</label><input id="sN"></div>
+      <div class="f"><label for="sC">Categoria</label><input id="sC" list="cats" placeholder="Ex.: Papelaria"><datalist id="cats"></datalist></div>
+    </div>
+    <div class="f"><label for="sD">Descrição</label><textarea id="sD"></textarea></div>
+    <div class="g2">
+      <div class="f"><label for="sI">Ícone</label><select id="sI"></select></div>
+      <div class="f"><label for="sF">Foto (opcional, substitui o ícone)</label><input id="sF" placeholder="fotos/nome-da-foto.jpg"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="sDest"> Serviço em destaque</label>
+    <div class="acts" style="margin-top:8px"><button class="btn" type="submit" id="sSave">Adicionar serviço</button><button class="btn line" type="button" id="sCancel" hidden>Cancelar edição</button></div>
+    <p class="msg" id="mS" role="status"></p>
+    <h2 style="margin-top:18px">Serviços no site</h2>
+    <div id="sList"></div>
+  </form>
+
+  <form class="card" id="fF" novalidate>
+    <h2>Fotos de trabalhos</h2>
+    <p class="hint" style="margin:0 0 12px">Primeiro envie a foto para a pasta fotos no GitHub. Depois adicione aqui com o mesmo nome.</p>
+    <div class="g2">
+      <div class="f"><label for="fA">Arquivo</label><input id="fA" placeholder="fotos/cadernos-escola.jpg"></div>
+      <div class="f"><label for="fL">Legenda (opcional)</label><input id="fL"></div>
+    </div>
+    <button class="btn" type="submit">Adicionar foto</button>
+    <p class="msg" id="mF" role="status"></p>
+    <div id="fList"></div>
+  </form>
+</main>
+<div class="foot"><div class="w"><button class="btn lime" type="button" id="dl">Baixar dados.json</button><button class="btn line" type="button" id="cp">Copiar conteúdo</button><span class="msg" id="mD" role="status"></span></div></div>
+
+<script>
+{
+const ICONS={caderno:'Caderno',agenda:'Agenda',cartao:'Cartão',panfleto:'Panfleto',banner:'Banner',adesivo:'Adesivo',convite:'Convite',etiqueta:'Etiqueta',bloco:'Bloco',cardapio:'Cardápio',ima:'Ímã',caneca:'Caneca',camiseta:'Camiseta',estrela:'Outro'};
+const C=['whatsapp','whatsappComoAparece','email','telefone','endereco','horario'], R=['instagram','facebook','tiktok','youtube'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D={contatos:{},redes:{},fotoCapa:'',servicos:[],fotos:[]}, edit=-1;
+const say=(el,t,bad)=>{const m=$(el);m.textContent=t;m.classList.toggle('bad',!!bad)};
+$('#sI').innerHTML=Object.entries(ICONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+
+function fill(){
+  C.forEach(k=>$('#'+k).value=D.contatos?.[k]||''); R.forEach(k=>$('#'+k).value=D.redes?.[k]||'');
+  $('#fotoCapa').value=D.fotoCapa||''; renderS(); renderF();
+}
+function renderS(){
+  const s=D.servicos;
+  $('#cats').innerHTML=[...new Set(s.map(x=>x.categoria).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  $('#sList').innerHTML=s.length?s.map((x,k)=>`<div class="row"><div><b>${esc(x.nome)}${x.destaque?' · destaque':''}</b><small>${esc(x.categoria)}</small></div><div class="acts"><button class="sb" type="button" data-a="up" data-k="${k}" ${k?'':'disabled'} aria-label="Subir">↑</button><button class="sb" type="button" data-a="dn" data-k="${k}" ${k<s.length-1?'':'disabled'} aria-label="Descer">↓</button><button class="sb" type="button" data-a="ed" data-k="${k}">Editar</button><button class="sb del" type="button" data-a="rm" data-k="${k}">Excluir</button></div></div>`).join(''):'<p class="hint">Nenhum serviço.</p>';
+}
+function renderF(){
+  $('#fList').innerHTML=D.fotos.map((f,k)=>`<div class="row"><div><b>${esc(f.arquivo)}</b><small>${esc(f.legenda||'sem legenda')}</small></div><div class="acts"><button class="sb del" type="button" data-k="${k}">Excluir</button></div></div>`).join('');
+}
+function resetS(){edit=-1;$('#fS').reset();$('#sT').textContent='Novo serviço';$('#sSave').textContent='Adicionar serviço';$('#sCancel').hidden=true}
+$('#sCancel').addEventListener('click',resetS);
+$('#fS').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nome=$('#sN').value.trim(); if(!nome) return say('#mS','Dê um nome ao serviço.',true);
+  const o={nome,categoria:$('#sC').value.trim()||'Outros',icone:$('#sI').value,destaque:$('#sDest').checked,foto:$('#sF').value.trim(),descricao:$('#sD').value.trim()};
+  if(o.destaque) D.servicos.forEach(x=>x.destaque=false);
+  if(edit>=0) D.servicos[edit]=o; else D.servicos.push(o);
+  say('#mS',edit>=0?'Serviço atualizado. Lembre de baixar o dados.json.':'Serviço adicionado. Lembre de baixar o dados.json.'); resetS(); renderS();
+});
+$('#sList').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const k=+b.dataset.k, s=D.servicos;
+  if(b.dataset.a==='ed'){const x=s[k];edit=k;$('#sN').value=x.nome||'';$('#sC').value=x.categoria||'';$('#sD').value=x.descricao||'';$('#sI').value=ICONS[x.icone]?x.icone:'estrela';$('#sF').value=x.foto||'';$('#sDest').checked=!!x.destaque;$('#sT').textContent='Editar serviço';$('#sSave').textContent='Salvar alterações';$('#sCancel').hidden=false;$('#fS').scrollIntoView({block:'start'});$('#sN').focus();return}
+  if(b.dataset.a==='rm'){ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar?';return} s.splice(k,1); if(edit===k) resetS(); }
+  if(b.dataset.a==='up') [s[k-1],s[k]]=[s[k],s[k-1]];
+  if(b.dataset.a==='dn') [s[k+1],s[k]]=[s[k],s[k+1]];
+  renderS();
+});
+$('#fF').addEventListener('submit',e=>{
+  e.preventDefault(); const a=$('#fA').value.trim(); if(!a) return say('#mF','Escreva o caminho da foto, ex.: fotos/trabalho1.jpg',true);
+  D.fotos.push({arquivo:a,legenda:$('#fL').value.trim()}); $('#fF').reset(); say('#mF','Foto adicionada. Lembre de baixar o dados.json.'); renderF();
+});
+$('#fList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar?';return}D.fotos.splice(+b.dataset.k,1);renderF()});
+
+function collect(){
+  const c={},r={}; C.forEach(k=>c[k]=$('#'+k).value.trim()); R.forEach(k=>r[k]=$('#'+k).value.trim().replace(k==='instagram'||k==='tiktok'?/^@/:/$^/,''));
+  c.whatsapp=c.whatsapp.replace(/\D/g,'');
+  for(const k of ['facebook','youtube']) if(r[k] && !/^https:\/\//i.test(r[k])) throw new Error(`O link do ${k==='facebook'?'Facebook':'YouTube'} precisa começar com https://`);
+  if(c.whatsapp && c.whatsapp.length<12) throw new Error('Coloque o WhatsApp com 55 e DDD, ex.: 5551999999999');
+  return JSON.stringify({_ajuda:'Edite este arquivo no GitHub ou use a página admin.html para gerar um novo. Fotos vão na pasta fotos/.',contatos:c,redes:r,fotoCapa:$('#fotoCapa').value.trim(),servicos:D.servicos,fotos:D.fotos},null,2);
+}
+$('#dl').addEventListener('click',()=>{
+  try{ const t=collect(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'application/json'})); a.download='dados.json'; document.body.appendChild(a); a.click(); a.remove(); say('#mD','Baixado! Agora envie o dados.json para o GitHub.'); }
+  catch(err){ say('#mD',err.message,true); }
+});
+$('#cp').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(collect()); say('#mD','Copiado! Cole no dados.json do GitHub.'); }
+  catch(err){ say('#mD',err.message||'Não foi possível copiar.',true); }
+});
+
+fetch('dados.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+  D={contatos:j.contatos||{},redes:j.redes||{},fotoCapa:j.fotoCapa||'',servicos:Array.isArray(j.servicos)?j.servicos:[],fotos:Array.isArray(j.fotos)?j.fotos:[]};
+  fill(); say('#load','Dados atuais do site carregados.');
+}).catch(()=>{ fill(); say('#load','Não consegui carregar o dados.json. Abra esta página pelo endereço do site no GitHub Pages.',true); });
+}
+</script>
+</body>
+</html>

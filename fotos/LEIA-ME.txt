@@ -1,0 +1,3 @@
+Coloque aqui as fotos dos trabalhos (JPG, PNG ou WebP).
+Depois liste cada uma em "fotos" no dados.json, por exemplo: {"arquivo": "fotos/caderno-empresa.jpg", "legenda": "Cadernos para a Empresa X"}
+Use nomes sem espaços e sem acentos.

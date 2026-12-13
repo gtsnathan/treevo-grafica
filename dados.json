@@ -1,0 +1,109 @@
+{
+  "_ajuda": "Edite este arquivo no GitHub ou use a página admin.html para gerar um novo. Fotos vão na pasta fotos/.",
+  "contatos": {
+    "whatsapp": "",
+    "whatsappComoAparece": "(51) 90000-0000",
+    "telefone": "",
+    "email": "contato@treevo.com.br",
+    "endereco": "",
+    "horario": "Seg a sex, 8h às 18h · Sáb, 8h às 12h"
+  },
+  "redes": {
+    "instagram": "treevografica",
+    "facebook": "",
+    "tiktok": "",
+    "youtube": ""
+  },
+  "fotoCapa": "img/caderno.jpg",
+  "servicos": [
+    {
+      "nome": "Cadernos personalizados",
+      "categoria": "Papelaria",
+      "icone": "caderno",
+      "destaque": true,
+      "foto": "img/caderno.jpg",
+      "descricao": "Capa com a sua arte, logo ou foto, miolo pautado ou liso e encadernação em espiral. Para empresas, escolas, eventos e presentes."
+    },
+    {
+      "nome": "Agendas e planners",
+      "categoria": "Papelaria",
+      "icone": "agenda",
+      "descricao": "Agendas datadas ou permanentes e planners com capa e páginas do seu jeito.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Cartões de visita",
+      "categoria": "Empresas",
+      "icone": "cartao",
+      "descricao": "Diversos papéis e acabamentos, como verniz localizado e laminação fosca.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Panfletos e folders",
+      "categoria": "Empresas",
+      "icone": "panfleto",
+      "descricao": "Divulgação com cor viva e boa definição, em vários formatos e dobras.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Banners e lonas",
+      "categoria": "Comunicação visual",
+      "icone": "banner",
+      "descricao": "Para fachadas, eventos e pontos de venda, em vários tamanhos.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Adesivos e rótulos",
+      "categoria": "Comunicação visual",
+      "icone": "adesivo",
+      "descricao": "Adesivos em vinil e rótulos para produtos, com recorte no formato que você quiser.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Convites e papelaria de festa",
+      "categoria": "Festas e eventos",
+      "icone": "convite",
+      "descricao": "Convites, tags, toppers e lembrancinhas para aniversários, casamentos e chás.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Etiquetas e tags",
+      "categoria": "Festas e eventos",
+      "icone": "etiqueta",
+      "descricao": "Etiquetas para roupas, embalagens e presentes, com furo e cordão.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Papelaria comercial",
+      "categoria": "Empresas",
+      "icone": "bloco",
+      "descricao": "Blocos de pedido, receituários, papel timbrado e envelopes com a sua marca.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Cardápios",
+      "categoria": "Empresas",
+      "icone": "cardapio",
+      "descricao": "Para restaurantes, lanchonetes e cafés, com papel resistente e laminação.",
+      "foto": "",
+      "destaque": false
+    },
+    {
+      "nome": "Ímãs personalizados",
+      "categoria": "Festas e eventos",
+      "icone": "ima",
+      "descricao": "Ímãs de geladeira com a sua marca, para divulgação e lembrancinhas.",
+      "foto": "",
+      "destaque": false
+    }
+  ],
+  "fotos": []
+}
