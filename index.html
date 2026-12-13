@@ -304,6 +304,8 @@ details p{margin:0;padding:0 22px 22px;color:var(--mut)}
 .ch a:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #fff}
 .ch small{color:var(--lime);font-size:14px;font-weight:600}
 .ch b{font-weight:600;text-align:end;overflow-wrap:anywhere}
+.ch small{white-space:nowrap}
+@media(max-width:520px){.ch a,.ch div{flex-direction:column;align-items:flex-start;gap:2px}.ch b{text-align:start}}
 .sample{font-size:13px;color:#2c4535;margin-top:14px}
 .slip{position:relative;background:#fff;color:#0a1f12;padding:clamp(24px,4vw,44px);box-shadow:14px 14px 0 #0a1f12;transform:rotate(1deg)}
 .slip::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:radial-gradient(circle at 8px 10px,#fff 6px,transparent 6.5px) 0 0/16px 10px repeat-x}
@@ -413,7 +415,7 @@ else draw();
 <script>
 {
 // ===== Dados padrão (usados até o admin cadastrar os dele) =====
-const DEF_CFG = {whatsapp:'', whatsappTexto:'(51) 90000-0000', email:'contato@treevo.com.br', telefone:'', endereco:'', horario:'Seg a sex, 8h às 18h · Sáb, 8h às 12h', instagram:'treevografica', facebook:'', tiktok:'', youtube:'', heroAsset:'', exemplo:true};
+const DEF_CFG = {whatsapp:'', whatsappTexto:'(51) 90000-0000', email:'contato@graficatreevo.com.br', emailPedidos:'pedidos@graficatreevo.com.br', emailFinanceiro:'financeiro@graficatreevo.com.br', telefone:'', endereco:'', horario:'Seg a sex, 8h às 18h · Sáb, 8h às 12h', instagram:'treevografica', facebook:'', tiktok:'', youtube:'', heroAsset:'', exemplo:true};
 const st = 'stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
 const ICONS = {
   caderno:['Caderno',`<rect x="10" y="5" width="22" height="30" rx="2" ${st}/><path d="M7 10h6M7 16h6M7 22h6M7 28h6M18 13h9M18 18h7" ${st}/>`],
@@ -473,7 +475,9 @@ function renderCfg(){
   if(httpsOk(cfg.facebook)) rows.push(`<a href="${esc(cfg.facebook)}" target="_blank" rel="noopener"><small>Facebook</small><b>${esc(cfg.facebook.replace(/^https:\/\/(www\.)?/i,''))}</b></a>`);
   if(cfg.tiktok) rows.push(`<a href="https://www.tiktok.com/@${esc(encodeURIComponent(cfg.tiktok.replace(/^@/,'')))}" target="_blank" rel="noopener"><small>TikTok</small><b>@${esc(cfg.tiktok.replace(/^@/,''))}</b></a>`);
   if(httpsOk(cfg.youtube)) rows.push(`<a href="${esc(cfg.youtube)}" target="_blank" rel="noopener"><small>YouTube</small><b>${esc(cfg.youtube.replace(/^https:\/\/(www\.)?/i,''))}</b></a>`);
-  if(cfg.email) rows.push(`<a href="mailto:${esc(cfg.email)}"><small>E-mail</small><b>${esc(cfg.email)}</b></a>`);
+  if(cfg.email) rows.push(`<a href="mailto:${esc(cfg.email)}"><small>E-mail · Contato</small><b>${esc(cfg.email)}</b></a>`);
+  if(cfg.emailPedidos) rows.push(`<a href="mailto:${esc(cfg.emailPedidos)}"><small>E-mail · Pedidos</small><b>${esc(cfg.emailPedidos)}</b></a>`);
+  if(cfg.emailFinanceiro) rows.push(`<a href="mailto:${esc(cfg.emailFinanceiro)}"><small>E-mail · Financeiro</small><b>${esc(cfg.emailFinanceiro)}</b></a>`);
   if(cfg.endereco) rows.push(`<div><small>Endereço</small><b>${esc(cfg.endereco)}</b></div>`);
   if(cfg.horario) rows.push(`<div><small>Atendimento</small><b>${esc(cfg.horario)}</b></div>`);
   $('#ch').innerHTML = rows.join('');
@@ -536,7 +540,7 @@ renderCfg(); renderSv(); renderFotos();
 const okPath = p => typeof p==='string' && p && (/^https:\/\//i.test(p) || !/[:\\]/.test(p)) ? p : '';
 fetch('dados.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(D=>{
   const c = D.contatos || {}, r = D.redes || {};
-  cfg = {whatsapp:c.whatsapp||'', whatsappTexto:c.whatsappComoAparece||'', email:c.email||'', telefone:c.telefone||'', endereco:c.endereco||'', horario:c.horario||'',
+  cfg = {whatsapp:c.whatsapp||'', whatsappTexto:c.whatsappComoAparece||'', email:c.email||'', emailPedidos:c.emailPedidos||'', emailFinanceiro:c.emailFinanceiro||'', telefone:c.telefone||'', endereco:c.endereco||'', horario:c.horario||'',
     instagram:r.instagram||'', facebook:r.facebook||'', tiktok:r.tiktok||'', youtube:r.youtube||'', heroAsset:okPath(D.fotoCapa||''), exemplo:!c.whatsapp};
   if(Array.isArray(D.servicos) && D.servicos.length) sv = D.servicos.map((s,k)=>({n:String(s.nome||''), c:String(s.categoria||'Outros'), d:String(s.descricao||''), i:String(s.icone||'estrela'), img:okPath(s.foto||''), dest:!!s.destaque, id:'s'+k, ordem:k})).filter(s=>s.n);
   fotos = Array.isArray(D.fotos) ? D.fotos.map(f=>({asset:okPath(f.arquivo||''), legenda:String(f.legenda||'')})).filter(f=>f.asset) : [];

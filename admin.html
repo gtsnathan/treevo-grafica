@@ -66,7 +66,9 @@ textarea{min-height:80px;resize:vertical}
     <div class="g2">
       <div class="f"><label for="whatsapp">WhatsApp (só números, com 55 e DDD)</label><input id="whatsapp" inputmode="numeric" placeholder="5551999999999"></div>
       <div class="f"><label for="whatsappComoAparece">WhatsApp como aparece no site</label><input id="whatsappComoAparece" placeholder="(51) 99999-9999"></div>
-      <div class="f"><label for="email">E-mail</label><input id="email" type="email"></div>
+      <div class="f"><label for="email">E-mail de contato</label><input id="email" type="email"></div>
+      <div class="f"><label for="emailPedidos">E-mail de pedidos</label><input id="emailPedidos" type="email"></div>
+      <div class="f"><label for="emailFinanceiro">E-mail do financeiro</label><input id="emailFinanceiro" type="email"></div>
       <div class="f"><label for="telefone">Telefone fixo (opcional)</label><input id="telefone"></div>
     </div>
     <div class="f"><label for="endereco">Endereço (opcional)</label><input id="endereco"></div>
@@ -117,7 +119,7 @@ textarea{min-height:80px;resize:vertical}
 <script>
 {
 const ICONS={caderno:'Caderno',agenda:'Agenda',cartao:'Cartão',panfleto:'Panfleto',banner:'Banner',adesivo:'Adesivo',convite:'Convite',etiqueta:'Etiqueta',bloco:'Bloco',cardapio:'Cardápio',ima:'Ímã',caneca:'Caneca',camiseta:'Camiseta',estrela:'Outro'};
-const C=['whatsapp','whatsappComoAparece','email','telefone','endereco','horario'], R=['instagram','facebook','tiktok','youtube'];
+const C=['whatsapp','whatsappComoAparece','email','emailPedidos','emailFinanceiro','telefone','endereco','horario'], R=['instagram','facebook','tiktok','youtube'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D={contatos:{},redes:{},fotoCapa:'',servicos:[],fotos:[]}, edit=-1;
