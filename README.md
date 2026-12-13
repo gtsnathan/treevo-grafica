@@ -12,7 +12,7 @@ Site da Treevo Gráfica: serviços, trabalhos, dúvidas e orçamento pelo WhatsA
 | `admin.html` | Página de ajuda para editar o `dados.json` por formulário |
 | `img/` | Logo e foto do caderno |
 | `fotos/` | Fotos dos trabalhos |
-| `src/worker.js` e `wrangler.jsonc` | Senha da área do admin e envio de pedidos por e-mail no Cloudflare |
+| `src/worker.js`, `src/email-ia.js` e `wrangler.jsonc` | Senha da área do admin e envio de pedidos por e-mail no Cloudflare |
 | `.assetsignore` | Impede que o código e o guia fiquem públicos no site |
 
 ## Publicar no GitHub Pages
@@ -82,6 +82,29 @@ A ficha de orçamento pergunta **"Você já tem a arte?"** e mostra a **previsã
 - **E-mail:** o cliente pode anexar a arte (até 10 MB), que chega junto no seu e-mail. Ele também recebe na hora uma **resposta automática** que confirma o pedido, pede o arquivo da arte (ou referências, se ainda não tiver) e informa a previsão.
 
 A resposta automática sai pelo FormSubmit. Pelo Worker (Resend), ela só funciona depois de verificar o domínio e criar o secret `EMAIL_REMETENTE`.
+
+## Resposta automática com IA nos e-mails (pedidos@)
+
+Quando um cliente manda e-mail para **pedidos@graficatreevo.com.br**, o Worker:
+
+1. encaminha uma cópia para a sua caixa pessoal (`ENCAMINHAR_PARA`);
+2. lê o e-mail com a IA da Cloudflare (Workers AI, modelo Llama 3.3) e responde o cliente na mesma conversa:
+   - **se veio arquivo de arte** (PDF, PNG, JPG, CDR, AI e outros), confirma que recebeu;
+   - **se não veio**, pergunta se ele já tem a arte e pede para responder com o arquivo em anexo. Se ele não tiver, avisa que a equipe cria a arte;
+   - **sempre** informa a previsão de 10 dias úteis, com a data.
+
+A IA nunca fala de preço. Se a resposta dela sair fora das regras, vai um texto padrão no lugar. Respostas automáticas, newsletters, e-mails "no-reply" e os avisos do FormSubmit não recebem resposta, para não criar loop.
+
+**Ativar (uma vez só):**
+
+1. No Cloudflare, abra **graficatreevo.com.br → Email → Email Routing → Destination addresses** e confira se o seu e-mail pessoal está **verificado**.
+2. Em **Workers & Pages → treevo-grafica → Settings → Variables and Secrets**, crie o secret `ENCAMINHAR_PARA` com esse e-mail pessoal.
+3. Em **Email Routing → Routing rules**, edite a regra do `pedidos@` e troque a ação para **Send to a Worker → treevo-grafica**.
+4. Mande um e-mail de teste de outro endereço (um Gmail, por exemplo) para o pedidos@.
+
+**Pausar a IA:** crie a variável `RESPOSTA_IA` com o valor `desligada`. Os e-mails continuam sendo encaminhados para você.
+
+O cliente só recebe resposta se o e-mail dele passar na checagem de autenticidade (DMARC). Gmail, Outlook e Yahoo passam. Alguns provedores pequenos não passam, e aí o e-mail só é encaminhado para você.
 
 ## Quem pode mudar o site
 

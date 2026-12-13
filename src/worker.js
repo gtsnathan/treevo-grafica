@@ -8,9 +8,13 @@
 //   ADMIN_USUARIO, ADMIN_SENHA  → login da área do admin
 //   RESEND_API_KEY              → chave do Resend (resend.com → API Keys)
 //   EMAIL_DESTINO               → o e-mail da SUA conta no Resend, onde os pedidos chegam
+//   ENCAMINHAR_PARA             → seu e-mail pessoal (verificado no Email Routing), que recebe cópia de tudo
+//   RESPOSTA_IA (opcional)      → escreva "desligada" para pausar as respostas automáticas por e-mail
 //   EMAIL_REMETENTE (opcional)  → ex.: Site Treevo <site@graficatreevo.com.br>, depois de verificar o domínio no Resend;
 //                                 com ele o cliente também recebe a resposta automática
 // Sem os secrets do admin, a área do admin fica sempre bloqueada.
+
+import { tratarEmail, prazoTexto } from './email-ia.js';
 
 const enc = new TextEncoder();
 
@@ -36,22 +40,6 @@ function negar() {
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const limpa = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
-
-const PRAZO_DIAS = 10;
-// Feriados nacionais fixos + Sexta-feira Santa (não contam como dia útil)
-const FERIADOS = ['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'];
-function sextaSanta(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1; const p=new Date(Date.UTC(y,mes-1,dia-2)); return String(p.getUTCMonth()+1).padStart(2,'0')+'-'+String(p.getUTCDate()).padStart(2,'0'); }
-
-function prazoTexto() {
-  const d = new Date(Date.now() - 3 * 3600e3); // horário de Brasília
-  let k = 0;
-  while (k < PRAZO_DIAS) {
-    d.setUTCDate(d.getUTCDate() + 1);
-    const w = d.getUTCDay(), md = String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-    if (w !== 0 && w !== 6 && !FERIADOS.includes(md) && md !== sextaSanta(d.getUTCFullYear())) k++;
-  }
-  return `${PRAZO_DIAS} dias úteis (por volta de ${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')})`;
-}
 
 async function enviaResend(env, corpo) {
   const r = await fetch('https://api.resend.com/emails', {
@@ -137,6 +125,11 @@ async function orcamento(request, env) {
 }
 
 export default {
+  // E-mails que chegam no endereço ligado a este Worker (Email Routing): resposta automática com IA
+  async email(message, env, ctx) {
+    await tratarEmail(message, env);
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const ehAdmin = /^\/admin(\.html)?\/?$/i.test(url.pathname);

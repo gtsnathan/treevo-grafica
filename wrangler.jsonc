@@ -3,6 +3,8 @@
   "name": "treevo-grafica",
   "compatibility_date": "2026-12-01",
   "main": "src/worker.js",
+  // IA da Cloudflare (Workers AI) para responder os e-mails
+  "ai": { "binding": "AI" },
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
