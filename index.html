@@ -326,6 +326,11 @@ textarea{min-height:110px;resize:vertical}
 .via input:checked+label{background:#0a1f12;color:#fff}
 .via input:focus-visible+label{outline:3px solid var(--m);outline-offset:2px}
 .btn[hidden]{display:none}
+.dica{font-size:14px;color:#2c4535;margin:6px 0 16px}
+.dica[hidden]{display:none}
+.prazo{background:#f2fbd8;border-left:4px solid var(--lime);padding:12px 14px;margin:4px 0 18px;font-size:15px;color:#0a1f12}
+.prazo span{color:#2c4535}
+input[type=file]{border:2px dashed #9bb0a2;border-radius:10px;padding:12px;font-size:15px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .stamp{width:100%;background:var(--m)!important;color:#fff!important;font-size:18px!important;min-height:60px!important;text-transform:uppercase;letter-spacing:.04em;font-family:Anton,sans-serif!important;font-weight:400!important}
 .err{color:#c0392b;font-size:14px;min-height:22px;margin:10px 0 0}
@@ -363,7 +368,16 @@ textarea{min-height:110px;resize:vertical}
           <div class="f"><label for="serv">Serviço</label><select id="serv"></select></div>
           <div class="f"><label for="qtd">Quantidade</label><input id="qtd" inputmode="numeric" placeholder="Ex.: 50"></div>
         </div>
+        <div class="f"><span class="lb2" id="arteL">Você já tem a arte?</span>
+          <div class="via" role="radiogroup" aria-labelledby="arteL">
+            <input type="radio" name="arte" id="arteS" value="sim" checked><label for="arteS">Sim, já tenho a arte</label>
+            <input type="radio" name="arte" id="arteN" value="nao"><label for="arteN">Não, quero que vocês criem</label>
+          </div>
+        </div>
+        <div class="f" id="anexoBox" hidden><label for="anexo">Anexe a arte (PDF, PNG, JPG, CDR ou AI, até 10 MB)</label><input id="anexo" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.cdr,.ai,.psd,.svg,.zip"><p class="dica" id="anexoInfo"></p></div>
+        <p class="dica" id="anexoWa">Depois de abrir o WhatsApp, é só anexar o arquivo da arte na conversa (no clipe 📎).</p>
         <div class="f"><label for="msg">Como você imagina?</label><textarea id="msg" maxlength="3000" placeholder="Ex.: cadernos com a logo da minha empresa na capa, para o fim do mês"></textarea></div>
+        <p class="prazo"><b>Previsão de produção: 10 dias úteis</b> <span id="prazoData"></span></p>
         <button class="btn stamp" type="submit" id="sendBtn">Enviar pelo WhatsApp</button>
         <p class="err" id="err" role="alert"></p>
       </form>
@@ -533,54 +547,80 @@ $('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').hidden=true
 $('#faq').innerHTML = FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
 
 const via = () => document.querySelector('input[name=via]:checked').value;
-document.querySelectorAll('input[name=via]').forEach(r=>r.addEventListener('change',()=>{
-  const em = via()==='email';
+const temArte = () => document.querySelector('input[name=arte]:checked').value==='sim';
+const PRAZO_DIAS = 10;
+const FERIADOS = ['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'];
+function sextaSanta(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1; const p=new Date(Date.UTC(y,mes-1,dia-2)); return String(p.getUTCMonth()+1).padStart(2,'0')+'-'+String(p.getUTCDate()).padStart(2,'0'); }
+function diasUteis(n){ const d=new Date(); d.setHours(12,0,0,0); let k=0; while(k<n){ d.setDate(d.getDate()+1); const w=d.getDay(), md=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(w!==0&&w!==6&&!FERIADOS.includes(md)&&md!==sextaSanta(d.getFullYear())) k++; } return d; }
+const prazoTxt = () => diasUteis(PRAZO_DIAS).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
+$('#prazoData').textContent = `(por volta de ${prazoTxt()})`;
+function sync(){
+  const em = via()==='email', arte = temArte();
   $('#mailBox').hidden=!em; $('#foneBox').querySelector('label').textContent = em ? 'Telefone (opcional)' : 'WhatsApp';
   $('#sendBtn').textContent = em ? 'Enviar por e-mail' : 'Enviar pelo WhatsApp';
+  $('#anexoBox').hidden = !(em && arte); $('#anexoWa').hidden = !(!em && arte);
   $('#err').textContent='';
-}));
+}
+document.querySelectorAll('input[name=via],input[name=arte]').forEach(r=>r.addEventListener('change',sync)); sync();
+$('#anexo').addEventListener('change',()=>{
+  const f=$('#anexo').files[0];
+  if(f && f.size>10*1024*1024){ $('#anexo').value=''; $('#anexoInfo').textContent='O arquivo passou de 10 MB. Mande um menor ou envie depois respondendo o e-mail.'; return; }
+  $('#anexoInfo').textContent = f ? `Arquivo: ${f.name}` : '';
+});
 const showDone = (t,p,txt,link,linkTxt) => {
   $('#doneT').textContent=t; $('#doneP').textContent=p; $('#prev').textContent=txt;
   $('#go').hidden=!link; if(link){ $('#go').href=link; $('#go').textContent=linkTxt; }
   $('#form').style.display='none'; $('#done').classList.add('on'); ($('#go').hidden?$('#back'):$('#go')).focus();
 };
+const b64 = f => new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]||''); r.onerror=no; r.readAsDataURL(f); });
+
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const v = id => $('#'+id).value.trim();
-  const em = via()==='email';
+  const em = via()==='email', arte = temArte(), arq = em && arte ? $('#anexo').files[0] : null;
   if(!v('nome')){$('#err').textContent='Escreva o seu nome.';$('#nome').focus();return}
   if(em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('cmail'))){$('#err').textContent='Escreva um e-mail válido para a gente responder.';$('#cmail').focus();return}
   if(!v('msg')){$('#err').textContent='Conte um pouco do que você precisa.';$('#msg').focus();return}
   $('#err').textContent='';
-  const txt = `Olá, Treevo! Quero um orçamento.\n\nNome: ${v('nome')}${em?`\nE-mail: ${v('cmail')}`:''}${v('fone')?`\n${em?'Telefone':'WhatsApp'}: ${v('fone')}`:''}\nServiço: ${$('#serv').value}${v('qtd')?`\nQuantidade: ${v('qtd')}`:''}\n\n${v('msg')}`;
-  if(!em){ showDone('Ficha pronta!','Toque no botão para abrir o WhatsApp com a sua mensagem e é só enviar.',txt,wa(txt),'Abrir WhatsApp'); return; }
+  const prazo = `${PRAZO_DIAS} dias úteis (por volta de ${prazoTxt()})`;
+  const arteLinha = arte ? (em ? (arq ? `Já tenho a arte (anexo: ${arq.name})` : 'Já tenho a arte (vou enviar em anexo)') : 'Já tenho a arte, vou enviar em anexo aqui') : 'Não tenho a arte, quero que vocês criem';
+  const txt = `Olá, Treevo! Quero um orçamento.\n\nNome: ${v('nome')}${em?`\nE-mail: ${v('cmail')}`:''}${v('fone')?`\n${em?'Telefone':'WhatsApp'}: ${v('fone')}`:''}\nServiço: ${$('#serv').value}${v('qtd')?`\nQuantidade: ${v('qtd')}`:''}\nArte: ${arteLinha}\nPrevisão: ${prazo}\n\n${v('msg')}`;
+  if(!em){
+    showDone('Ficha pronta!', arte ? 'Toque no botão para abrir o WhatsApp e enviar a mensagem. Depois, anexe o arquivo da arte na conversa (no clipe 📎).' : 'Toque no botão para abrir o WhatsApp e enviar a mensagem. A nossa equipe cria a arte e manda a prova para você aprovar.', txt, wa(txt), 'Abrir WhatsApp');
+    return;
+  }
   const btn=$('#sendBtn'); btn.disabled=true; btn.textContent='Enviando…';
-  const dados = {nome:v('nome'),email:v('cmail'),telefone:v('fone'),servico:$('#serv').value,quantidade:v('qtd'),mensagem:v('msg'),site:v('site')};
+  const dados = {nome:v('nome'),email:v('cmail'),telefone:v('fone'),servico:$('#serv').value,quantidade:v('qtd'),mensagem:v('msg'),arte:arteLinha,prazo,site:v('site')};
+  const pedidos = cfg.emailPedidos || cfg.email || '';
+  const resposta = `Olá, ${dados.nome}! Recebemos o seu pedido de orçamento na Treevo Gráfica.\n\n`
+    + (arte ? (arq ? `Recebemos também o arquivo da sua arte (${arq.name}). ` : `Como você já tem a arte, responda este e-mail${pedidos?' ou escreva para '+pedidos:''} com o arquivo em anexo (PDF, PNG, JPG, CDR ou AI). `) : `Como você ainda não tem a arte, a nossa equipe vai criar e enviar a prova para você aprovar. Se tiver logo, fotos ou referências, responda este e-mail${pedidos?' ou escreva para '+pedidos:''} com os arquivos em anexo. `)
+    + `\n\nPrevisão de produção: ${prazo}.\n\nEm breve mandamos o orçamento. Obrigado!\nTreevo Gráfica`;
   let enviado = false;
-  // 1º caminho: o Worker do próprio site (Resend)
-  try{
-    const r = await fetch('api/orcamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});
-    const j = await r.json().catch(()=>({}));
-    enviado = r.ok && j.ok === true;
-  }catch{}
-  // 2º caminho: FormSubmit, direto para o e-mail de pedidos
-  const destino = cfg.emailPedidos || cfg.email || '';
-  if(!enviado && destino && !dados.site){
+  // 1º caminho: FormSubmit (avisa você e responde o cliente automaticamente)
+  if(pedidos && !dados.site){
+    const campos = {_subject:`Orçamento pelo site: ${dados.nome}${dados.servico?' - '+dados.servico:''}`, _template:'table', _captcha:'false', _replyto:dados.email, _autoresponse:resposta,
+      Nome:dados.nome, email:dados.email, Telefone:dados.telefone||'-', 'Serviço':dados.servico, Quantidade:dados.quantidade||'-', Arte:dados.arte, 'Previsão':prazo, Mensagem:dados.mensagem, _honey:''};
+    const url = 'https://formsubmit.co/ajax/' + encodeURIComponent(pedidos);
+    const tenta = async body => { try{ const r=await fetch(url,{method:'POST',headers: body instanceof FormData ? {'Accept':'application/json'} : {'Content-Type':'application/json','Accept':'application/json'},body}); const j=await r.json().catch(()=>({})); return r.ok && String(j.success)==='true'; }catch{ return false; } };
+    if(arq){ const fd=new FormData(); for(const [k,val] of Object.entries(campos)) fd.append(k,val); fd.append('attachment',arq,arq.name); enviado = await tenta(fd); }
+    if(!enviado) enviado = await tenta(JSON.stringify(arq ? {...campos, Arte: dados.arte + ' (o arquivo não foi junto, peça por e-mail)'} : campos));
+  }
+  // 2º caminho: o Worker do próprio site (Resend)
+  if(!enviado && !dados.site){
     try{
-      const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(destino),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
-        _subject:`Orçamento pelo site: ${dados.nome}${dados.servico?' - '+dados.servico:''}`, _template:'table', _captcha:'false', _replyto:dados.email,
-        Nome:dados.nome, email:dados.email, Telefone:dados.telefone||'-', 'Serviço':dados.servico, Quantidade:dados.quantidade||'-', Mensagem:dados.mensagem, _honey:''})});
+      const extra = arq && arq.size <= 10*1024*1024 ? {anexoNome:arq.name, anexoTipo:arq.type||'application/octet-stream', anexo:await b64(arq)} : {};
+      const r = await fetch('api/orcamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dados, resposta, ...extra})});
       const j = await r.json().catch(()=>({}));
-      enviado = r.ok && String(j.success) === 'true';
+      enviado = r.ok && j.ok === true;
     }catch{}
   }
   if(enviado || dados.site){
-    showDone('Pedido enviado!',`Recebemos a sua ficha. Vamos responder no e-mail ${dados.email}.`,txt,'','');
-    $('#form').reset(); $('#viaE').checked=true;
+    showDone('Pedido enviado!',`Recebemos a sua ficha e mandamos uma confirmação para ${dados.email}. Previsão de produção: ${prazo}.`,txt,'','');
+    $('#form').reset(); $('#viaE').checked=true; $('#anexoInfo').textContent=''; sync();
   } else {
     $('#err').textContent = 'Não conseguimos enviar agora. Tente de novo em alguns minutos ou fale com a gente pelo WhatsApp.';
   }
-  btn.disabled=false; btn.textContent='Enviar por e-mail';
+  btn.disabled=false; btn.textContent= via()==='email' ? 'Enviar por e-mail' : 'Enviar pelo WhatsApp';
 });
 $('#back').addEventListener('click',()=>{$('#done').classList.remove('on');$('#form').style.display='';$('#msg').focus()});
 
