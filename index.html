@@ -595,27 +595,28 @@ $('#form').addEventListener('submit',async e=>{
   const resposta = `Olá, ${dados.nome}! Recebemos o seu pedido de orçamento na Treevo Gráfica.\n\n`
     + (arte ? (arq ? `Recebemos também o arquivo da sua arte (${arq.name}). ` : `Como você já tem a arte, responda este e-mail${pedidos?' ou escreva para '+pedidos:''} com o arquivo em anexo (PDF, PNG, JPG, CDR ou AI). `) : `Como você ainda não tem a arte, a nossa equipe vai criar e enviar a prova para você aprovar. Se tiver logo, fotos ou referências, responda este e-mail${pedidos?' ou escreva para '+pedidos:''} com os arquivos em anexo. `)
     + `\n\nPrevisão de produção: ${prazo}.\n\nEm breve mandamos o orçamento. Obrigado!\nTreevo Gráfica`;
-  let enviado = false;
-  // 1º caminho: FormSubmit (avisa você e responde o cliente automaticamente)
-  if(pedidos && !dados.site){
+  let enviado = false, confirmado = false;
+  // 1º caminho: o Worker do próprio site (e-mail do Cloudflare)
+  if(!dados.site){
+    try{
+      const extra = arq && arq.size <= 10*1024*1024 ? {anexoNome:arq.name, anexoTipo:arq.type||'application/octet-stream', anexo:await b64(arq)} : {};
+      const r = await fetch('api/orcamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dados, resposta, ...extra})});
+      const j = await r.json().catch(()=>({}));
+      enviado = r.ok && j.ok === true; confirmado = j.confirmado === true;
+    }catch{}
+  }
+  // 2º caminho, se o Worker falhar: FormSubmit
+  if(!enviado && pedidos && !dados.site){
     const campos = {_subject:`Orçamento pelo site: ${dados.nome}${dados.servico?' - '+dados.servico:''}`, _template:'table', _captcha:'false', _replyto:dados.email, _autoresponse:resposta,
       Nome:dados.nome, email:dados.email, Telefone:dados.telefone||'-', 'Serviço':dados.servico, Quantidade:dados.quantidade||'-', Arte:dados.arte, 'Previsão':prazo, Mensagem:dados.mensagem, _honey:''};
     const url = 'https://formsubmit.co/ajax/' + encodeURIComponent(pedidos);
     const tenta = async body => { try{ const r=await fetch(url,{method:'POST',headers: body instanceof FormData ? {'Accept':'application/json'} : {'Content-Type':'application/json','Accept':'application/json'},body}); const j=await r.json().catch(()=>({})); return r.ok && String(j.success)==='true'; }catch{ return false; } };
     if(arq){ const fd=new FormData(); for(const [k,val] of Object.entries(campos)) fd.append(k,val); fd.append('attachment',arq,arq.name); enviado = await tenta(fd); }
     if(!enviado) enviado = await tenta(JSON.stringify(arq ? {...campos, Arte: dados.arte + ' (o arquivo não foi junto, peça por e-mail)'} : campos));
-  }
-  // 2º caminho: o Worker do próprio site (Resend)
-  if(!enviado && !dados.site){
-    try{
-      const extra = arq && arq.size <= 10*1024*1024 ? {anexoNome:arq.name, anexoTipo:arq.type||'application/octet-stream', anexo:await b64(arq)} : {};
-      const r = await fetch('api/orcamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dados, resposta, ...extra})});
-      const j = await r.json().catch(()=>({}));
-      enviado = r.ok && j.ok === true;
-    }catch{}
+    confirmado = enviado;
   }
   if(enviado || dados.site){
-    showDone('Pedido enviado!',`Recebemos a sua ficha e mandamos uma confirmação para ${dados.email}. Previsão de produção: ${prazo}.`,txt,'','');
+    showDone('Pedido enviado!', confirmado ? `Recebemos a sua ficha e mandamos uma confirmação para ${dados.email}. Previsão de produção: ${prazo}.` : `Recebemos a sua ficha! Vamos responder no e-mail ${dados.email}. Previsão de produção: ${prazo}.`,txt,'','');
     $('#form').reset(); $('#viaE').checked=true; $('#anexoInfo').textContent=''; sync();
   } else {
     $('#err').textContent = 'Não conseguimos enviar agora. Tente de novo em alguns minutos ou fale com a gente pelo WhatsApp.';

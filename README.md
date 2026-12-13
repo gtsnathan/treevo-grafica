@@ -52,27 +52,15 @@ A senha não fica no código nem no GitHub, só no Cloudflare.
 
 ## Receber pedidos por e-mail (para quem não tem WhatsApp)
 
-Na ficha de orçamento, o cliente pode escolher **"Não tenho WhatsApp, quero por e-mail"**. O pedido chega no seu e-mail, e é só tocar em **Responder** para falar com o cliente.
+Na ficha de orçamento, o cliente pode escolher **"Não tenho WhatsApp, quero por e-mail"**. O pedido chega no seu e-mail, com a arte anexada se ele mandar, e é só tocar em **Responder** para falar com o cliente. O cliente **nunca precisa abrir o e-mail dele**.
 
-O envio usa o **Resend**, que é grátis até 100 e-mails por dia:
+**Como o site envia:**
 
-1. Crie uma conta em **resend.com** usando o e-mail onde você quer receber os pedidos.
-2. Em **API Keys**, crie uma chave com permissão **Sending access** e copie.
-3. No Cloudflare, em **Variables and Secrets**, crie dois itens do tipo **Secret**:
-   - `RESEND_API_KEY`: a chave copiada;
-   - `EMAIL_DESTINO`: o mesmo e-mail da sua conta no Resend.
-4. Faça um novo deploy.
+1. **E-mail do próprio Cloudflare** (principal, grátis e sem chave). Ativa sozinho quando existe o secret `ENCAMINHAR_PARA`, com o seu e-mail pessoal **verificado** em *Email Routing → Destination addresses*.
+2. **FormSubmit**, se o primeiro falhar. Ele manda para o `emailPedidos` do `dados.json` e precisa ser ativado uma vez, tocando em **Activate Form** no e-mail que ele envia.
+3. **Resend**, opcional: só se você criar `RESEND_API_KEY` e `EMAIL_DESTINO`.
 
-Sem domínio próprio, o Resend só entrega no e-mail da sua conta. Como os pedidos são para você, isso funciona. Se um dia você tiver um domínio (como treevo.com.br), verifique-o no Resend e crie o secret `EMAIL_REMETENTE`, por exemplo `Site Treevo <site@treevo.com.br>`.
-
-O cliente **nunca precisa abrir o e-mail dele**: o site envia sozinho.
-
-1. Primeiro tenta pelo Worker (Resend), se os secrets acima estiverem configurados.
-2. Se não der, envia pelo **FormSubmit** (formsubmit.co, grátis e sem chave) para o `emailPedidos` do `dados.json`, ou para o `email` se o `emailPedidos` estiver vazio.
-
-**Ativação do FormSubmit (uma vez só):** no primeiro pedido, o FormSubmit manda para o e-mail de pedidos uma mensagem pedindo confirmação. Toque em **Activate Form**. Os pedidos começam a chegar a partir daí.
-
-Se os dois caminhos falharem, o cliente vê um aviso para tentar de novo ou chamar no WhatsApp.
+**Confirmação para o cliente:** o site sempre mostra a confirmação na tela, com a previsão. A confirmação **por e-mail** precisa do plano pago do Workers (US$ 5/mês), porque no plano grátis o Cloudflare só envia para endereços verificados. Com o plano pago ela passa a sair sozinha, sem mudar nada. Pelo FormSubmit ela também sai.
 
 ## Atendimento automático (arte + prazo)
 

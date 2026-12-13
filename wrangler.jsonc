@@ -5,6 +5,8 @@
   "main": "src/worker.js",
   // IA da Cloudflare (Workers AI) para responder os e-mails
   "ai": { "binding": "AI" },
+  // E-mail do próprio Cloudflare para avisar você dos pedidos do site
+  "send_email": [{ "name": "EMAIL" }],
   "assets": {
     "directory": "./",
     "binding": "ASSETS",

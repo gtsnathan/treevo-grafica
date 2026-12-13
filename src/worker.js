@@ -6,9 +6,10 @@
 // Nada secreto fica aqui no código. Tudo é guardado como "secret" no Cloudflare
 // (Worker → Settings → Variables and Secrets):
 //   ADMIN_USUARIO, ADMIN_SENHA  → login da área do admin
-//   RESEND_API_KEY              → chave do Resend (resend.com → API Keys)
-//   EMAIL_DESTINO               → o e-mail da SUA conta no Resend, onde os pedidos chegam
-//   ENCAMINHAR_PARA             → seu e-mail pessoal (verificado no Email Routing), que recebe cópia de tudo
+//   RESEND_API_KEY (opcional)   → chave do Resend, usada só se o envio do Cloudflare falhar
+//   EMAIL_DESTINO (opcional)    → o e-mail da sua conta no Resend
+//   ENCAMINHAR_PARA             → seu e-mail pessoal (verificado no Email Routing). Recebe os pedidos do site
+//                                 e a cópia dos e-mails do pedidos@. Só com ele o formulário já funciona.
 //   RESPOSTA_IA (opcional)      → escreva "desligada" para pausar as respostas automáticas por e-mail
 //   EMAIL_REMETENTE (opcional)  → ex.: Site Treevo <site@graficatreevo.com.br>, depois de verificar o domínio no Resend;
 //                                 com ele o cliente também recebe a resposta automática
@@ -50,11 +51,20 @@ async function enviaResend(env, corpo) {
   return r.ok;
 }
 
+// Envio pelo e-mail do próprio Cloudflare (binding EMAIL). Sem chave e sem serviço externo.
+// No plano grátis ele só entrega para endereços verificados no Email Routing (o seu ENCAMINHAR_PARA).
+async function enviaCloudflare(env, msg) {
+  if (!env.EMAIL) return false;
+  try { await env.EMAIL.send(msg); return true; }
+  catch (e) { console.log('envio Cloudflare falhou', e?.code, e?.message); return false; }
+}
+
 async function orcamento(request, env) {
   if (request.method !== 'POST') return json({ ok: false, erro: 'Use POST.' }, 405);
   const origem = request.headers.get('Origin');
   if (origem && origem !== new URL(request.url).origin) return json({ ok: false, erro: 'Origem não permitida.' }, 403);
-  if (!env.RESEND_API_KEY || !env.EMAIL_DESTINO) return json({ ok: false, erro: 'Envio por e-mail ainda não configurado.' }, 503);
+  const temCloudflare = !!(env.EMAIL && env.ENCAMINHAR_PARA), temResend = !!(env.RESEND_API_KEY && env.EMAIL_DESTINO);
+  if (!temCloudflare && !temResend) return json({ ok: false, erro: 'Envio por e-mail ainda não configurado.' }, 503);
   if (Number(request.headers.get('Content-Length') || 0) > 15_000_000) return json({ ok: false, erro: 'Arquivo grande demais (máximo 10 MB).' }, 413);
 
   let d;
@@ -66,15 +76,13 @@ async function orcamento(request, env) {
   if (!nome || !msg) return json({ ok: false, erro: 'Preencha nome e mensagem.' }, 400);
   if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email)) return json({ ok: false, erro: 'E-mail inválido.' }, 400);
   const prazo = prazoTexto();
+  const dominio = (env.DOMINIO || 'graficatreevo.com.br').toLowerCase();
 
   // Anexo da arte (opcional, até 10 MB)
-  let anexos;
-  const anexo = typeof d.anexo === 'string' ? d.anexo.replace(/[^A-Za-z0-9+/=]/g, '') : '';
-  if (anexo) {
-    if (anexo.length > 14_000_000) return json({ ok: false, erro: 'Arquivo grande demais (máximo 10 MB).' }, 413);
-    const nomeArq = limpa(d.anexoNome, 120).replace(/[\\/:*?"<>|]/g, '_') || 'arte';
-    anexos = [{ filename: nomeArq, content: anexo }];
-  }
+  let anexo = typeof d.anexo === 'string' ? d.anexo.replace(/[^A-Za-z0-9+/=]/g, '') : '';
+  if (anexo.length > 14_000_000) return json({ ok: false, erro: 'Arquivo grande demais (máximo 10 MB).' }, 413);
+  const nomeArq = limpa(d.anexoNome, 120).replace(/[\\/:*?"<>|]/g, '_') || 'arte';
+  const tipoArq = /^[\w.+-]+\/[\w.+-]+$/.test(String(d.anexoTipo || '')) ? d.anexoTipo : 'application/octet-stream';
 
   const texto = [
     'Novo pedido de orçamento pelo site da Treevo Gráfica',
@@ -84,7 +92,7 @@ async function orcamento(request, env) {
     tel ? `Telefone: ${tel}` : null,
     `Serviço: ${serv || '-'}`,
     qtd ? `Quantidade: ${qtd}` : null,
-    `Arte: ${arte || '-'}${anexos ? ' (arquivo em anexo)' : ''}`,
+    `Arte: ${arte || '-'}${anexo ? ' (arquivo em anexo)' : ''}`,
     `Previsão informada ao cliente: ${prazo}`,
     '',
     'Mensagem:',
@@ -92,36 +100,41 @@ async function orcamento(request, env) {
     '',
     'Para responder, é só usar "Responder" neste e-mail.',
   ].filter(l => l !== null).join('\n');
+  const assunto = `Orçamento pelo site: ${nome}${serv ? ' - ' + serv : ''}`.slice(0, 150);
 
-  const remetente = env.EMAIL_REMETENTE || 'Site Treevo <onboarding@resend.dev>';
-  const ok = await enviaResend(env, {
-    from: remetente,
-    to: [env.EMAIL_DESTINO],
-    reply_to: email,
-    subject: `Orçamento pelo site: ${nome}${serv ? ' - ' + serv : ''}`.slice(0, 150),
-    text: texto,
-    ...(anexos ? { attachments: anexos } : {}),
-  });
+  // 1) Aviso para você
+  let ok = false;
+  if (temCloudflare) {
+    const base = { from: { email: `site@${dominio}`, name: 'Site Treevo' }, to: env.ENCAMINHAR_PARA, replyTo: email, subject: assunto, text: texto };
+    ok = await enviaCloudflare(env, anexo ? { ...base, attachments: [{ content: anexo, filename: nomeArq, type: tipoArq, disposition: 'attachment' }] } : base);
+    if (!ok && anexo) ok = await enviaCloudflare(env, { ...base, text: texto + '\n\n(O arquivo da arte não pôde ir junto. Peça para o cliente mandar por e-mail.)' });
+  }
+  if (!ok && temResend) {
+    ok = await enviaResend(env, {
+      from: env.EMAIL_REMETENTE || 'Site Treevo <onboarding@resend.dev>', to: [env.EMAIL_DESTINO], reply_to: email, subject: assunto, text: texto,
+      ...(anexo ? { attachments: [{ filename: nomeArq, content: anexo }] } : {}),
+    });
+  }
   if (!ok) return json({ ok: false, erro: 'Não foi possível enviar agora.' }, 502);
 
-  // Resposta automática para o cliente: só funciona com domínio próprio verificado no Resend (EMAIL_REMETENTE)
-  if (env.EMAIL_REMETENTE) {
-    const temArte = /^já tenho/i.test(arte);
-    const resposta = [
-      `Olá, ${nome}! Recebemos o seu pedido de orçamento na Treevo Gráfica.`,
-      '',
-      temArte
-        ? (anexos ? 'Recebemos também o arquivo da sua arte.' : 'Como você já tem a arte, responda este e-mail com o arquivo em anexo (PDF, PNG, JPG, CDR ou AI).')
-        : 'Como você ainda não tem a arte, a nossa equipe vai criar e enviar a prova para você aprovar. Se tiver logo, fotos ou referências, responda este e-mail com os arquivos em anexo.',
-      '',
-      `Previsão de produção: ${prazo}.`,
-      '',
-      'Em breve mandamos o orçamento. Obrigado!',
-      'Treevo Gráfica',
-    ].join('\n');
-    await enviaResend(env, { from: remetente, to: [email], reply_to: env.EMAIL_DESTINO, subject: 'Recebemos o seu pedido - Treevo Gráfica', text: resposta });
-  }
-  return json({ ok: true });
+  // 2) Confirmação automática para o cliente (pode não sair no plano grátis do Cloudflare; o pedido já foi entregue a você)
+  const temArte = /^já tenho/i.test(arte);
+  const resposta = [
+    `Olá, ${nome}! Recebemos o seu pedido de orçamento na Treevo Gráfica.`,
+    '',
+    temArte
+      ? (anexo ? 'Recebemos também o arquivo da sua arte. A nossa equipe vai conferir e enviar a prova junto com o orçamento.' : 'Como você já tem a arte, responda este e-mail com o arquivo em anexo (PDF, PNG, JPG, CDR ou AI).')
+      : 'Como você ainda não tem a arte, a nossa equipe vai criar e enviar a prova para você aprovar. Se tiver logo, fotos ou referências, responda este e-mail com os arquivos em anexo.',
+    '',
+    `Previsão de produção: ${prazo}.`,
+    '',
+    'Em breve mandamos o orçamento. Obrigado!',
+    'Equipe Treevo Gráfica',
+  ].join('\n');
+  let confirmado = false;
+  if (env.EMAIL) confirmado = await enviaCloudflare(env, { from: { email: `pedidos@${dominio}`, name: 'Treevo Gráfica' }, to: email, replyTo: `pedidos@${dominio}`, subject: 'Recebemos o seu pedido - Treevo Gráfica', text: resposta });
+  if (!confirmado && temResend && env.EMAIL_REMETENTE) confirmado = await enviaResend(env, { from: env.EMAIL_REMETENTE, to: [email], reply_to: `pedidos@${dominio}`, subject: 'Recebemos o seu pedido - Treevo Gráfica', text: resposta });
+  return json({ ok: true, confirmado });
 }
 
 export default {
