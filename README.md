@@ -12,6 +12,8 @@ Site da Treevo Gráfica: serviços, trabalhos, dúvidas e orçamento pelo WhatsA
 | `admin.html` | Página de ajuda para editar o `dados.json` por formulário |
 | `img/` | Logo e foto do caderno |
 | `fotos/` | Fotos dos trabalhos |
+| `src/worker.js` e `wrangler.jsonc` | Senha da área do admin no Cloudflare |
+| `.assetsignore` | Impede que o código e o guia fiquem públicos no site |
 
 ## Publicar no GitHub Pages
 
@@ -32,12 +34,28 @@ Site da Treevo Gráfica: serviços, trabalhos, dúvidas e orçamento pelo WhatsA
 
 **Direto no GitHub:** abra o `dados.json`, toque no lápis, edite e salve com **Commit changes**.
 
+## Proteger a área do admin com senha (Cloudflare Workers)
+
+A página `admin.html` só abre com usuário e senha. Quem cuida disso é o arquivo `src/worker.js`, com a configuração no `wrangler.jsonc`. O resto do site continua aberto para todo mundo.
+
+**Configurar a senha (uma vez só):**
+
+1. No painel do Cloudflare, abra **Workers & Pages → treevo-grafica → Settings → Variables and Secrets**.
+2. Toque em **Add**, escolha o tipo **Secret** e crie:
+   - `ADMIN_USUARIO`: o seu usuário, por exemplo `nathan`;
+   - `ADMIN_SENHA`: uma senha forte, com 12 caracteres ou mais.
+3. Salve e faça um novo deploy (ou envie qualquer mudança para o GitHub).
+
+Ao abrir `/admin.html`, o navegador pede usuário e senha. Enquanto os secrets não existirem, a página fica **sempre bloqueada**.
+
+A senha não fica no código nem no GitHub, só no Cloudflare.
+
 ## Quem pode mudar o site
 
-Só quem tem acesso de escrita ao repositório no GitHub. A página `admin.html` não publica nada sozinha: ela só gera o arquivo. Para manter o controle só com você:
+Mesmo quem passar da senha só consegue **gerar** o arquivo. Para publicar, é preciso ter acesso ao repositório no GitHub. Para manter o controle só com você:
 
 - não adicione colaboradores ao repositório;
-- ative a verificação em duas etapas na sua conta do GitHub.
+- ative a verificação em duas etapas no GitHub e no Cloudflare.
 
 ## Ícones disponíveis para os serviços
 
