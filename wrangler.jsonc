@@ -6,7 +6,7 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    // Só a área do admin passa pelo código de senha; o resto é servido direto
-    "run_worker_first": ["/admin*"]
+    // Só o admin e o envio de e-mail passam pelo código; o resto é servido direto
+    "run_worker_first": ["/admin*", "/api/*"]
   }
 }

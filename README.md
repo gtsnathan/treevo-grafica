@@ -12,7 +12,7 @@ Site da Treevo Gráfica: serviços, trabalhos, dúvidas e orçamento pelo WhatsA
 | `admin.html` | Página de ajuda para editar o `dados.json` por formulário |
 | `img/` | Logo e foto do caderno |
 | `fotos/` | Fotos dos trabalhos |
-| `src/worker.js` e `wrangler.jsonc` | Senha da área do admin no Cloudflare |
+| `src/worker.js` e `wrangler.jsonc` | Senha da área do admin e envio de pedidos por e-mail no Cloudflare |
 | `.assetsignore` | Impede que o código e o guia fiquem públicos no site |
 
 ## Publicar no GitHub Pages
@@ -49,6 +49,23 @@ A página `admin.html` só abre com usuário e senha. Quem cuida disso é o arqu
 Ao abrir `/admin.html`, o navegador pede usuário e senha. Enquanto os secrets não existirem, a página fica **sempre bloqueada**.
 
 A senha não fica no código nem no GitHub, só no Cloudflare.
+
+## Receber pedidos por e-mail (para quem não tem WhatsApp)
+
+Na ficha de orçamento, o cliente pode escolher **"Não tenho WhatsApp, quero por e-mail"**. O pedido chega no seu e-mail, e é só tocar em **Responder** para falar com o cliente.
+
+O envio usa o **Resend**, que é grátis até 100 e-mails por dia:
+
+1. Crie uma conta em **resend.com** usando o e-mail onde você quer receber os pedidos.
+2. Em **API Keys**, crie uma chave com permissão **Sending access** e copie.
+3. No Cloudflare, em **Variables and Secrets**, crie dois itens do tipo **Secret**:
+   - `RESEND_API_KEY`: a chave copiada;
+   - `EMAIL_DESTINO`: o mesmo e-mail da sua conta no Resend.
+4. Faça um novo deploy.
+
+Sem domínio próprio, o Resend só entrega no e-mail da sua conta. Como os pedidos são para você, isso funciona. Se um dia você tiver um domínio (como treevo.com.br), verifique-o no Resend e crie o secret `EMAIL_REMETENTE`, por exemplo `Site Treevo <site@treevo.com.br>`.
+
+Se o envio falhar ou ainda não estiver configurado, o site oferece ao cliente um botão para mandar pelo próprio aplicativo de e-mail, usando o e-mail do `dados.json`.
 
 ## Quem pode mudar o site
 

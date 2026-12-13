@@ -319,6 +319,14 @@ input,select,textarea{width:100%;font:500 17px Inter,sans-serif;min-height:48px;
 input:focus,select:focus,textarea:focus{border-bottom:2px solid var(--green);outline:0}
 select option{color:#0a1f12}
 textarea{min-height:110px;resize:vertical}
+.lb2{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:#2c4535}
+.via{display:flex;flex-wrap:wrap;gap:8px}
+.via input{position:absolute;opacity:0;width:1px;height:1px}
+.via label{margin:0;min-height:44px;display:flex;align-items:center;padding:0 16px;border:2px solid #0a1f12;border-radius:999px;font-size:14px;font-weight:600;color:#0a1f12;cursor:pointer}
+.via input:checked+label{background:#0a1f12;color:#fff}
+.via input:focus-visible+label{outline:3px solid var(--m);outline-offset:2px}
+.btn[hidden]{display:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .stamp{width:100%;background:var(--m)!important;color:#fff!important;font-size:18px!important;min-height:60px!important;text-transform:uppercase;letter-spacing:.04em;font-family:Anton,sans-serif!important;font-weight:400!important}
 .err{color:#c0392b;font-size:14px;min-height:22px;margin:10px 0 0}
 .done{display:none}.done.on{display:block}
@@ -339,21 +347,29 @@ textarea{min-height:110px;resize:vertical}
     <div class="slip rv">
       <form id="form" novalidate>
         <div class="hd"><h3>Ficha de orçamento</h3><span class="no">pedido nº ___</span></div>
-        <div class="row">
-          <div class="f"><label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
-          <div class="f"><label for="fone">WhatsApp</label><input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 9 0000-0000"></div>
+        <div class="f"><span class="lb2" id="viaL">Como prefere enviar?</span>
+          <div class="via" role="radiogroup" aria-labelledby="viaL">
+            <input type="radio" name="via" id="viaW" value="wa" checked><label for="viaW">WhatsApp</label>
+            <input type="radio" name="via" id="viaE" value="email"><label for="viaE">Não tenho WhatsApp, quero por e-mail</label>
+          </div>
         </div>
+        <div class="row">
+          <div class="f"><label for="nome">Seu nome</label><input id="nome" autocomplete="name" maxlength="120"></div>
+          <div class="f" id="foneBox"><label for="fone">WhatsApp</label><input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 9 0000-0000" maxlength="40"></div>
+          <div class="f" id="mailBox" hidden><label for="cmail">Seu e-mail</label><input id="cmail" type="email" autocomplete="email" maxlength="160" placeholder="voce@email.com"></div>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="site">Não preencha</label><input id="site" tabindex="-1" autocomplete="off"></div>
         <div class="row">
           <div class="f"><label for="serv">Serviço</label><select id="serv"></select></div>
           <div class="f"><label for="qtd">Quantidade</label><input id="qtd" inputmode="numeric" placeholder="Ex.: 50"></div>
         </div>
-        <div class="f"><label for="msg">Como você imagina?</label><textarea id="msg" placeholder="Ex.: cadernos com a logo da minha empresa na capa, para o fim do mês"></textarea></div>
-        <button class="btn stamp" type="submit">Enviar pelo WhatsApp</button>
+        <div class="f"><label for="msg">Como você imagina?</label><textarea id="msg" maxlength="3000" placeholder="Ex.: cadernos com a logo da minha empresa na capa, para o fim do mês"></textarea></div>
+        <button class="btn stamp" type="submit" id="sendBtn">Enviar pelo WhatsApp</button>
         <p class="err" id="err" role="alert"></p>
       </form>
       <div class="done" id="done" aria-live="polite">
-        <h3>Ficha pronta!</h3>
-        <p>Toque no botão para abrir o WhatsApp com a sua mensagem e é só enviar.</p>
+        <h3 id="doneT">Ficha pronta!</h3>
+        <p id="doneP">Toque no botão para abrir o WhatsApp com a sua mensagem e é só enviar.</p>
         <pre id="prev"></pre>
         <div class="acts">
           <a class="btn" id="go" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>
@@ -516,15 +532,41 @@ $('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').hidden=true
 
 $('#faq').innerHTML = FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
 
-$('#form').addEventListener('submit',e=>{
+const via = () => document.querySelector('input[name=via]:checked').value;
+document.querySelectorAll('input[name=via]').forEach(r=>r.addEventListener('change',()=>{
+  const em = via()==='email';
+  $('#mailBox').hidden=!em; $('#foneBox').querySelector('label').textContent = em ? 'Telefone (opcional)' : 'WhatsApp';
+  $('#sendBtn').textContent = em ? 'Enviar por e-mail' : 'Enviar pelo WhatsApp';
+  $('#err').textContent='';
+}));
+const showDone = (t,p,txt,link,linkTxt) => {
+  $('#doneT').textContent=t; $('#doneP').textContent=p; $('#prev').textContent=txt;
+  $('#go').hidden=!link; if(link){ $('#go').href=link; $('#go').textContent=linkTxt; }
+  $('#form').style.display='none'; $('#done').classList.add('on'); ($('#go').hidden?$('#back'):$('#go')).focus();
+};
+$('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const v = id => $('#'+id).value.trim();
+  const em = via()==='email';
   if(!v('nome')){$('#err').textContent='Escreva o seu nome.';$('#nome').focus();return}
+  if(em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('cmail'))){$('#err').textContent='Escreva um e-mail válido para a gente responder.';$('#cmail').focus();return}
   if(!v('msg')){$('#err').textContent='Conte um pouco do que você precisa.';$('#msg').focus();return}
   $('#err').textContent='';
-  const txt = `Olá, Treevo! Quero um orçamento.\n\nNome: ${v('nome')}${v('fone')?`\nWhatsApp: ${v('fone')}`:''}\nServiço: ${$('#serv').value}${v('qtd')?`\nQuantidade: ${v('qtd')}`:''}\n\n${v('msg')}`;
-  $('#prev').textContent = txt; $('#go').href = wa(txt);
-  $('#form').style.display='none'; $('#done').classList.add('on'); $('#go').focus();
+  const txt = `Olá, Treevo! Quero um orçamento.\n\nNome: ${v('nome')}${em?`\nE-mail: ${v('cmail')}`:''}${v('fone')?`\n${em?'Telefone':'WhatsApp'}: ${v('fone')}`:''}\nServiço: ${$('#serv').value}${v('qtd')?`\nQuantidade: ${v('qtd')}`:''}\n\n${v('msg')}`;
+  if(!em){ showDone('Ficha pronta!','Toque no botão para abrir o WhatsApp com a sua mensagem e é só enviar.',txt,wa(txt),'Abrir WhatsApp'); return; }
+  const btn=$('#sendBtn'); btn.disabled=true; btn.textContent='Enviando…';
+  try{
+    const r = await fetch('api/orcamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:v('nome'),email:v('cmail'),telefone:v('fone'),servico:$('#serv').value,quantidade:v('qtd'),mensagem:v('msg'),site:v('site')})});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || !j.ok) throw new Error(j.erro||'falha');
+    showDone('Pedido enviado!',`Recebemos a sua ficha. Vamos responder no e-mail ${v('cmail')}.`,txt,'','');
+    $('#form').reset(); $('#viaE').checked=true;
+  }catch(err){
+    const to = cfg.emailPedidos || cfg.email || '';
+    const mail = to ? `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Orçamento - '+v('nome'))}&body=${encodeURIComponent(txt)}` : '';
+    showDone('Quase lá!', to ? 'Não conseguimos enviar direto daqui. Toque no botão para mandar pelo seu aplicativo de e-mail.' : 'Não conseguimos enviar agora. Copie a mensagem abaixo e tente de novo mais tarde.', txt, mail, 'Abrir meu e-mail');
+  }
+  btn.disabled=false; btn.textContent='Enviar por e-mail';
 });
 $('#back').addEventListener('click',()=>{$('#done').classList.remove('on');$('#form').style.display='';$('#msg').focus()});
 
