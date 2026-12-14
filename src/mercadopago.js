@@ -31,6 +31,7 @@ export async function criarCobranca(request, env) {
   const cliente = limpa(d.cliente, 80), descricao = limpa(d.descricao, 240), whatsapp = limpa(d.whatsapp, 30).replace(/\D/g, '');
   const valor = Math.round(Number(String(d.valor ?? '').replace(/\s|R\$/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) * 100) / 100;
   const dias = Math.min(Math.max(parseInt(d.dias, 10) || 7, 1), 60);
+  const parcelas = Math.min(Math.max(parseInt(d.parcelas, 10) || 1, 1), 12);
   if (!descricao) return json({ ok: false, erro: 'Escreva o que foi pedido.' }, 400);
   if (!(valor >= 1) || valor > 100000) return json({ ok: false, erro: 'Valor inválido. Use, por exemplo, 150,00.' }, 400);
 
@@ -47,6 +48,8 @@ export async function criarCobranca(request, env) {
     notification_url: `${origem}/api/mp-webhook`,
     metadata: { cliente, whatsapp, descricao },
     ...(cliente ? { payer: { name: cliente } } : {}),
+    // Número máximo de parcelas no cartão (1 = só à vista)
+    payment_methods: { installments: parcelas, default_installments: 1 },
   };
   let r;
   try {

@@ -57,6 +57,10 @@ textarea{min-height:90px;resize:vertical}
 .pix label{text-align:start}
 .pix .acts{justify-content:center}
 .lbl2{margin-top:6px}
+.hint2{font-size:13px;color:var(--mut);margin:4px 0 0}
+.steps2{background:#fff;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;color:var(--mut)}
+.steps2 b{color:var(--ink)}
+.btn[hidden]{display:none}
 @media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -75,6 +79,9 @@ textarea{min-height:90px;resize:vertical}
     <div class="g2">
       <div class="f valor"><label for="valor">Valor</label><div class="valor"><span>R$</span><input id="valor" inputmode="decimal" placeholder="150,00"></div></div>
       <div class="f"><label for="dias">Link vale por</label><select id="dias"><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></div>
+    </div>
+    <div class="f"><label for="parc">Parcelas no cartão</label><select id="parc"><option value="1">Só à vista (1x)</option><option value="2">Até 2x</option><option value="3" selected>Até 3x</option><option value="4">Até 4x</option><option value="5">Até 5x</option><option value="6">Até 6x</option><option value="10">Até 10x</option><option value="12">Até 12x</option></select><p class="hint2">Os juros do parcelamento ficam com o cliente, conforme a tabela do Mercado Pago. Para oferecer sem juros, configure em Mercado Pago → Seu negócio → Custos.</p></div>
+    <div>
     </div>
     <label class="chk"><input type="checkbox" id="comPix" checked> Gerar também QR Code Pix</label>
     <button class="btn mp" type="submit" id="gerar" style="width:100%">Gerar cobrança</button>
@@ -97,8 +104,10 @@ textarea{min-height:90px;resize:vertical}
     <label for="rLink" class="lbl2">Link do Mercado Pago (Pix, cartão ou boleto)</label>
     <div class="lk"><input id="rLink" readonly aria-label="Link de pagamento"><button class="sb" type="button" id="cpLink">Copiar</button></div>
     <div class="f"><label for="rMsg">Mensagem para o cliente (pode editar)</label><textarea id="rMsg" style="min-height:190px"></textarea></div>
+    <p class="steps2" id="passos" hidden><b>Como enviar:</b> toque em <b>1</b> e envie a mensagem. Depois volte aqui e toque em <b>2</b> para mandar só o código Pix, numa mensagem separada, que o cliente copia segurando o dedo.</p>
     <div class="acts">
       <a class="btn wa" id="rWa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      <a class="btn wa" id="rWaPix" href="#" target="_blank" rel="noopener" hidden>2. Enviar só o código Pix</a>
       <button class="btn line" type="button" id="cpMsg">Copiar mensagem</button>
       <a class="btn line" id="rOpen" href="#" target="_blank" rel="noopener">Abrir link</a>
     </div>
@@ -125,7 +134,13 @@ const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
 
 function mensagem(c){
   const nome = c.cliente ? `, ${c.cliente.split(' ')[0]}` : '';
-  return `Olá${nome}! Aqui é da Treevo Gráfica 🍀\n\nSegue o link para pagamento do seu pedido:\n${c.descricao}\nValor: ${c.valorTexto}\n\n${c.link}\n\nVocê pode pagar com Pix, cartão ou boleto. O link vale até ${dataBR(c.validade)}.${c.pix && c.pix.copiaECola ? `\n\nSe preferir, pague direto no Pix copia e cola:\n${c.pix.copiaECola}` : ''}\nAssim que o pagamento for confirmado, iniciamos a produção (previsão de 10 dias úteis).\n\nQualquer dúvida, é só chamar!`;
+  const px = c.pix && c.pix.copiaECola ? c.pix : null;
+  const parc = Number(c.parcelas||1) > 1 ? ` em até ${c.parcelas}x` : '';
+  return `Olá${nome}! Aqui é da Treevo Gráfica.\n\nPedido: ${c.descricao}\nValor: ${c.valorTexto}\n\n`
+    + `Para pagar com cartão${parc}, boleto ou Pix pelo Mercado Pago:\n${c.link}\n`
+    + (px && px.ticketUrl ? `\nPara pagar com Pix (QR Code e botão de copiar o código):\n${px.ticketUrl}\n` : '')
+    + (px ? `\nVou mandar o código Pix copia e cola na próxima mensagem. É só segurar o dedo nela e copiar.\n` : '')
+    + `\nO pagamento vale até ${dataBR(c.validade)}. Assim que for confirmado, iniciamos a produção (previsão de 10 dias úteis).\n\nQualquer dúvida, é só chamar!`;
 }
 function mostra(c){
   $('#res').hidden=false;
@@ -145,7 +160,13 @@ function mostra(c){
   $('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
 let atual=null;
-function atualizaWa(c){ const n=fone(c.whatsapp); $('#rWa').href=`https://wa.me/${n}?text=${encodeURIComponent($('#rMsg').value)}`; $('#rWa').textContent = n ? 'Enviar no WhatsApp do cliente' : 'Enviar no WhatsApp (escolher contato)'; }
+function atualizaWa(c){
+  const n=fone(c.whatsapp), temPix=!!(c.pix && c.pix.copiaECola);
+  $('#rWa').href=`https://wa.me/${n}?text=${encodeURIComponent($('#rMsg').value)}`;
+  $('#rWa').textContent = (temPix?'1. ':'') + (n ? 'Enviar mensagem no WhatsApp do cliente' : 'Enviar mensagem no WhatsApp');
+  $('#rWaPix').hidden=!temPix; $('#passos').hidden=!temPix;
+  if(temPix) $('#rWaPix').href=`https://wa.me/${n}?text=${encodeURIComponent(c.pix.copiaECola)}`;
+}
 $('#rMsg').addEventListener('input',()=>atual&&atualizaWa(atual));
 
 function hist(){
@@ -161,11 +182,11 @@ $('#f').addEventListener('submit',async e=>{
   if(!/\d/.test(valor)){ say('#m','Coloque o valor, por exemplo 150,00.','bad'); $('#valor').focus(); return; }
   const btn=$('#gerar'); btn.disabled=true; btn.textContent='Gerando…'; say('#m','');
   try{
-    const r = await fetch('admin-api/cobranca',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cliente:$('#cliente').value.trim(),whatsapp:$('#whats').value.trim(),email:$('#email').value.trim(),descricao:desc,valor,dias:$('#dias').value,pix:$('#comPix').checked})});
+    const r = await fetch('admin-api/cobranca',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cliente:$('#cliente').value.trim(),whatsapp:$('#whats').value.trim(),email:$('#email').value.trim(),descricao:desc,valor,dias:$('#dias').value,parcelas:$('#parc').value,pix:$('#comPix').checked})});
     const j = await r.json().catch(()=>({}));
     if(r.status===401) throw new Error('A senha do admin expirou. Recarregue a página e entre de novo.');
     if(!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível gerar o link.');
-    atual = {...j, cliente:$('#cliente').value.trim(), whatsapp:$('#whats').value.trim(), descricao:desc, criado:Date.now()};
+    atual = {...j, parcelas:$('#parc').value, cliente:$('#cliente').value.trim(), whatsapp:$('#whats').value.trim(), descricao:desc, criado:Date.now()};
     const l=load(); l.unshift(atual); save(l); hist(); mostra(atual);
     $('#f').reset(); say('#m', atual.pix && atual.pix.copiaECola ? 'Link e Pix gerados!' : 'Link gerado!','ok');
   }catch(err){ say('#m', err.message || 'Não foi possível gerar o link.', 'bad'); }
