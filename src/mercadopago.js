@@ -9,6 +9,8 @@
 // O token nunca vai para o navegador: só o Worker usa.
 
 const MP = 'https://api.mercadopago.com';
+// Aceita também o nome digitado com um "C" só (MP_ACESS_TOKEN)
+const tokenMP = env => env.MP_ACCESS_TOKEN || env.MP_ACESS_TOKEN || '';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const limpa = (s, max) => String(s ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -22,7 +24,7 @@ function dataBR(d) {
 
 export async function criarCobranca(request, env) {
   if (request.method !== 'POST') return json({ ok: false, erro: 'Use POST.' }, 405);
-  if (!env.MP_ACCESS_TOKEN) return json({ ok: false, erro: 'Falta configurar o MP_ACCESS_TOKEN no Cloudflare.' }, 503);
+  if (!tokenMP(env)) return json({ ok: false, erro: 'Falta configurar o MP_ACCESS_TOKEN no Cloudflare.' }, 503);
   let d;
   try { d = await request.json(); } catch { return json({ ok: false, erro: 'Dados inválidos.' }, 400); }
 
@@ -50,7 +52,7 @@ export async function criarCobranca(request, env) {
   try {
     r = await fetch(`${MP}/checkout/preferences`, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${env.MP_ACCESS_TOKEN}`, 'Content-Type': 'application/json', 'X-Idempotency-Key': ref },
+      headers: { 'Authorization': `Bearer ${tokenMP(env)}`, 'Content-Type': 'application/json', 'X-Idempotency-Key': ref },
       body: JSON.stringify(corpo),
     });
   } catch { return json({ ok: false, erro: 'Não consegui falar com o Mercado Pago. Tente de novo.' }, 502); }
@@ -69,14 +71,14 @@ export async function webhookMP(request, env, ctx) {
   try { corpo = await request.json(); } catch { /* algumas notificações vêm só na URL */ }
   const tipo = corpo.type || corpo.topic || url.searchParams.get('type') || url.searchParams.get('topic');
   const id = String(corpo?.data?.id || url.searchParams.get('data.id') || url.searchParams.get('id') || '').replace(/\D/g, '');
-  if (tipo === 'payment' && id && env.MP_ACCESS_TOKEN) ctx.waitUntil(avisarPagamento(id, env));
+  if (tipo === 'payment' && id && tokenMP(env)) ctx.waitUntil(avisarPagamento(id, env));
   return new Response('ok'); // responde rápido para o Mercado Pago não reenviar
 }
 
 async function avisarPagamento(id, env) {
   try {
     // Confere direto no Mercado Pago (assim ninguém consegue forjar um aviso)
-    const r = await fetch(`${MP}/v1/payments/${id}`, { headers: { 'Authorization': `Bearer ${env.MP_ACCESS_TOKEN}` } });
+    const r = await fetch(`${MP}/v1/payments/${id}`, { headers: { 'Authorization': `Bearer ${tokenMP(env)}` } });
     if (!r.ok) return;
     const p = await r.json();
     if (p.status !== 'approved' || !env.EMAIL || !env.ENCAMINHAR_PARA) return;
