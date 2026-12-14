@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    // Só o admin e o envio de e-mail passam pelo código; o resto é servido direto
-    "run_worker_first": ["/admin*", "/api/*"]
+    // Só o admin, a cobrança e as APIs passam pelo código; o resto é servido direto
+    "run_worker_first": ["/admin*", "/cobranca*", "/api/*"]
   }
 }

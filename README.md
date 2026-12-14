@@ -10,9 +10,10 @@ Site da Treevo Gráfica: serviços, trabalhos, dúvidas e orçamento pelo WhatsA
 | `index.html` | O site |
 | `dados.json` | Contatos, redes sociais, serviços e fotos. **É aqui que você atualiza o site** |
 | `admin.html` | Página de ajuda para editar o `dados.json` por formulário |
+| `cobranca.html` | Gera links de pagamento do Mercado Pago (protegida por senha) |
 | `img/` | Logo e foto do caderno |
 | `fotos/` | Fotos dos trabalhos |
-| `src/worker.js`, `src/email-ia.js` e `wrangler.jsonc` | Senha da área do admin e envio de pedidos por e-mail no Cloudflare |
+| `src/worker.js`, `src/email-ia.js`, `src/mercadopago.js` e `wrangler.jsonc` | Senha da área do admin e envio de pedidos por e-mail no Cloudflare |
 | `.assetsignore` | Impede que o código e o guia fiquem públicos no site |
 
 ## Publicar no GitHub Pages
@@ -93,6 +94,24 @@ A IA nunca fala de preço. Se a resposta dela sair fora das regras, vai um texto
 **Pausar a IA:** crie a variável `RESPOSTA_IA` com o valor `desligada`. Os e-mails continuam sendo encaminhados para você.
 
 O cliente só recebe resposta se o e-mail dele passar na checagem de autenticidade (DMARC). Gmail, Outlook e Yahoo passam. Alguns provedores pequenos não passam, e aí o e-mail só é encaminhado para você.
+
+## Cobrar pelo Mercado Pago (cobranca.html)
+
+Quando o cliente fecha o pedido, pelo WhatsApp ou por e-mail, abra **/cobranca.html**. Ela usa a mesma senha do admin, e também tem um botão **Gerar cobrança** no admin.
+
+1. Preencha o nome do cliente, o WhatsApp dele, o que foi pedido e o valor.
+2. Toque em **Gerar link do Mercado Pago**.
+3. Toque em **Enviar no WhatsApp do cliente**: a mensagem já vai pronta, com o link, o valor, a validade e a previsão de 10 dias úteis. Você também pode copiar a mensagem para mandar por e-mail.
+
+O link aceita Pix, cartão e boleto. Quando o cliente paga, você recebe um e-mail **"Pagamento aprovado"** com o pedido, o valor e a forma de pagamento. O aviso vai para o `ENCAMINHAR_PARA`.
+
+**Configurar (uma vez só):**
+
+1. Entre em **mercadopago.com.br/developers → Suas integrações → Criar aplicação**. Escolha *Pagamentos online* e depois *Checkout Pro*.
+2. Em **Credenciais de produção**, copie o **Access Token**, que começa com `APP_USR-`.
+3. No Cloudflare, em **Variables and Secrets**, crie o secret `MP_ACCESS_TOKEN` com esse token.
+
+O token fica só no Cloudflare e nunca aparece no site. Para testar sem cobrar de verdade, use o Access Token de **teste** e depois troque pelo de produção.
 
 ## Quem pode mudar o site
 

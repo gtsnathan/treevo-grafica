@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cobrança · Treevo Gráfica</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a1f12;--mut:#53665a;--line:#dfe7e0;--soft:#f3f6f1;--forest:#0a2414;--lime:#b4e31a;--m:#ec008c;--mp:#009ee3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;margin:0;line-height:1}
+.top{background:var(--forest);color:#fff;position:sticky;top:0;z-index:5}
+.top .w{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
+.top h1{font-size:26px}
+.top .sp{margin-left:auto;display:flex;gap:8px}
+.w{max-width:720px;margin:0 auto;padding:0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;border:0;font:700 16px Inter;cursor:pointer;background:var(--forest);color:#fff;text-decoration:none}
+.btn.lime{background:var(--lime);color:var(--forest)}
+.btn.mp{background:var(--mp)}
+.btn.wa{background:#1fa83a}
+.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.top .btn.line{min-height:42px}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.card{border:1.5px solid var(--line);border-radius:18px;padding:22px;margin:22px 0}
+.card h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 18px}
+.f{margin-bottom:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 16px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+input,select,textarea{width:100%;font:16px Inter;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.valor{position:relative}
+.valor span{position:absolute;left:12px;top:50%;translate:0 -50%;font-weight:700;color:var(--mut)}
+.valor input{padding-left:42px;font-size:20px;font-weight:700}
+.msg{font-weight:600;min-height:22px;margin:10px 0 0}
+.msg.bad{color:#c0392b}.msg.ok{color:#1f9a3a}
+.res{background:#e8f6fd;border:1.5px solid #9fd8f2}
+.res[hidden]{display:none}
+.big{font:700 30px Inter;margin:2px 0 4px}
+.lk{display:flex;gap:8px;margin:12px 0}
+.lk input{font-size:14px;background:#fff}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{flex:1 1 200px}
+.hist .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist b{font-weight:600}.hist small{display:block;color:var(--mut)}
+.sb{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 14px Inter;cursor:pointer;color:var(--ink)}
+.empty{color:var(--mut)}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top"><div class="w"><h1>Gerar cobrança</h1><div class="sp"><a class="btn line" href="admin.html">Admin</a></div></div></div>
+<main class="w">
+  <form class="card" id="f" novalidate>
+    <h2>Novo link de pagamento</h2>
+    <p class="sub">Preencha com o pedido do cliente. O link aceita Pix, cartão e boleto pelo Mercado Pago.</p>
+    <div class="g2">
+      <div class="f"><label for="cliente">Nome do cliente</label><input id="cliente" autocomplete="off" maxlength="80"></div>
+      <div class="f"><label for="whats">WhatsApp do cliente (opcional)</label><input id="whats" type="tel" inputmode="tel" placeholder="(51) 99999-9999" maxlength="30"></div>
+    </div>
+    <div class="f"><label for="desc">O que foi pedido</label><input id="desc" maxlength="240" placeholder="Ex.: 500 cartões de visita, frente e verso, laminação fosca"></div>
+    <div class="g2">
+      <div class="f valor"><label for="valor">Valor</label><div class="valor"><span>R$</span><input id="valor" inputmode="decimal" placeholder="150,00"></div></div>
+      <div class="f"><label for="dias">Link vale por</label><select id="dias"><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></div>
+    </div>
+    <button class="btn mp" type="submit" id="gerar" style="width:100%">Gerar link do Mercado Pago</button>
+    <p class="msg" id="m" role="status"></p>
+  </form>
+
+  <section class="card res" id="res" hidden aria-live="polite">
+    <h2>Link pronto</h2>
+    <p class="big" id="rValor"></p>
+    <p class="sub" id="rInfo"></p>
+    <div class="lk"><input id="rLink" readonly aria-label="Link de pagamento"><button class="sb" type="button" id="cpLink">Copiar</button></div>
+    <div class="f"><label for="rMsg">Mensagem para o cliente (pode editar)</label><textarea id="rMsg" style="min-height:190px"></textarea></div>
+    <div class="acts">
+      <a class="btn wa" id="rWa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      <button class="btn line" type="button" id="cpMsg">Copiar mensagem</button>
+      <a class="btn line" id="rOpen" href="#" target="_blank" rel="noopener">Abrir link</a>
+    </div>
+    <p class="msg ok" id="m2" role="status"></p>
+  </section>
+
+  <section class="card hist">
+    <h2>Últimas cobranças</h2>
+    <p class="sub">Ficam salvas só neste aparelho. Quando um pagamento for aprovado, você recebe um aviso por e-mail.</p>
+    <div id="hist"></div>
+  </section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = (el,t,cls) => { const m=$(el); m.textContent=t; m.className='msg'+(cls?' '+cls:''); };
+const KEY='treevo-cobrancas';
+const load = () => { try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch{ return []; } };
+const save = l => { try{ localStorage.setItem(KEY, JSON.stringify(l.slice(0,30))); }catch{} };
+const fone = s => { let d=String(s||'').replace(/\D/g,''); if(d && d.length<=11) d='55'+d; return d; };
+const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
+
+function mensagem(c){
+  const nome = c.cliente ? `, ${c.cliente.split(' ')[0]}` : '';
+  return `Olá${nome}! Aqui é da Treevo Gráfica 🍀\n\nSegue o link para pagamento do seu pedido:\n${c.descricao}\nValor: ${c.valorTexto}\n\n${c.link}\n\nVocê pode pagar com Pix, cartão ou boleto. O link vale até ${dataBR(c.validade)}.\nAssim que o pagamento for confirmado, iniciamos a produção (previsão de 10 dias úteis).\n\nQualquer dúvida, é só chamar!`;
+}
+function mostra(c){
+  $('#res').hidden=false;
+  $('#rValor').textContent=c.valorTexto;
+  $('#rInfo').textContent=`${c.descricao}${c.cliente?' · '+c.cliente:''} · código ${c.ref}`;
+  $('#rLink').value=c.link; $('#rOpen').href=c.link;
+  $('#rMsg').value=mensagem(c); atualizaWa(c);
+  $('#res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+let atual=null;
+function atualizaWa(c){ const n=fone(c.whatsapp); $('#rWa').href=`https://wa.me/${n}?text=${encodeURIComponent($('#rMsg').value)}`; $('#rWa').textContent = n ? 'Enviar no WhatsApp do cliente' : 'Enviar no WhatsApp (escolher contato)'; }
+$('#rMsg').addEventListener('input',()=>atual&&atualizaWa(atual));
+
+function hist(){
+  const l=load();
+  $('#hist').innerHTML = l.length ? l.map((c,i)=>`<div class="row"><div><b>${esc(c.valorTexto)} · ${esc(c.cliente||'Sem nome')}</b><small>${esc(c.descricao)} · ${esc(new Date(c.criado).toLocaleDateString('pt-BR'))} · vale até ${esc(dataBR(c.validade))}</small></div><button class="sb" type="button" data-i="${i}">Abrir</button></div>`).join('') : '<p class="empty">Nenhuma cobrança gerada ainda.</p>';
+}
+$('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;atual=load()[+b.dataset.i];mostra(atual);});
+
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const desc=$('#desc').value.trim(), valor=$('#valor').value.trim();
+  if(!desc){ say('#m','Escreva o que foi pedido.','bad'); $('#desc').focus(); return; }
+  if(!/\d/.test(valor)){ say('#m','Coloque o valor, por exemplo 150,00.','bad'); $('#valor').focus(); return; }
+  const btn=$('#gerar'); btn.disabled=true; btn.textContent='Gerando…'; say('#m','');
+  try{
+    const r = await fetch('admin-api/cobranca',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cliente:$('#cliente').value.trim(),whatsapp:$('#whats').value.trim(),descricao:desc,valor,dias:$('#dias').value})});
+    const j = await r.json().catch(()=>({}));
+    if(r.status===401) throw new Error('A senha do admin expirou. Recarregue a página e entre de novo.');
+    if(!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível gerar o link.');
+    atual = {...j, cliente:$('#cliente').value.trim(), whatsapp:$('#whats').value.trim(), descricao:desc, criado:Date.now()};
+    const l=load(); l.unshift(atual); save(l); hist(); mostra(atual);
+    $('#f').reset(); say('#m','Link gerado!','ok');
+  }catch(err){ say('#m', err.message || 'Não foi possível gerar o link.', 'bad'); }
+  btn.disabled=false; btn.textContent='Gerar link do Mercado Pago';
+});
+const copia = async (t,el) => { try{ await navigator.clipboard.writeText(t); say(el,'Copiado!','ok'); }catch{ say(el,'Não deu para copiar. Toque e segure no texto.','bad'); } };
+$('#cpLink').addEventListener('click',()=>copia($('#rLink').value,'#m2'));
+$('#cpMsg').addEventListener('click',()=>copia($('#rMsg').value,'#m2'));
+hist();
+}
+</script>
+</body>
+</html>

@@ -5,7 +5,8 @@
 //
 // Nada secreto fica aqui no código. Tudo é guardado como "secret" no Cloudflare
 // (Worker → Settings → Variables and Secrets):
-//   ADMIN_USUARIO, ADMIN_SENHA  → login da área do admin
+//   ADMIN_USUARIO, ADMIN_SENHA  → login da área do admin e da página de cobrança
+//   MP_ACCESS_TOKEN             → Access Token de produção do Mercado Pago (para gerar links de pagamento)
 //   RESEND_API_KEY (opcional)   → chave do Resend, usada só se o envio do Cloudflare falhar
 //   EMAIL_DESTINO (opcional)    → o e-mail da sua conta no Resend
 //   ENCAMINHAR_PARA             → seu e-mail pessoal (verificado no Email Routing). Recebe os pedidos do site
@@ -16,6 +17,7 @@
 // Sem os secrets do admin, a área do admin fica sempre bloqueada.
 
 import { tratarEmail, prazoTexto } from './email-ia.js';
+import { criarCobranca, webhookMP } from './mercadopago.js';
 
 const enc = new TextEncoder();
 
@@ -25,6 +27,20 @@ function iguais(a, b) {
   let diff = x.length ^ y.length;
   for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
   return diff === 0;
+}
+
+function autorizado(request, env) {
+  const usuario = env.ADMIN_USUARIO, senha = env.ADMIN_SENHA;
+  if (!usuario || !senha) return false;
+  const auth = request.headers.get('Authorization') || '';
+  if (!auth.startsWith('Basic ')) return false;
+  let dados = '';
+  try { dados = new TextDecoder().decode(Uint8Array.from(atob(auth.slice(6)), c => c.charCodeAt(0))); } catch { return false; }
+  const i = dados.indexOf(':');
+  if (i < 0) return false;
+  const okUser = iguais(dados.slice(0, i), usuario);
+  const okSenha = iguais(dados.slice(i + 1), senha);
+  return !!(okUser & okSenha);
 }
 
 function negar() {
@@ -143,24 +159,17 @@ export default {
     await tratarEmail(message, env);
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const ehAdmin = /^\/admin(\.html)?\/?$/i.test(url.pathname);
+    const paginaRestrita = /^\/(admin|cobranca)(\.html)?\/?$/i.test(url.pathname);
+    const apiRestrita = /^\/admin-api\//i.test(url.pathname);
 
-    if (ehAdmin) {
-      const usuario = env.ADMIN_USUARIO, senha = env.ADMIN_SENHA;
-      if (!usuario || !senha) return negar();
-
-      const auth = request.headers.get('Authorization') || '';
-      if (!auth.startsWith('Basic ')) return negar();
-      let dados = '';
-      try { dados = new TextDecoder().decode(Uint8Array.from(atob(auth.slice(6)), c => c.charCodeAt(0))); } catch { return negar(); }
-      const i = dados.indexOf(':');
-      if (i < 0) return negar();
-      const okUser = iguais(dados.slice(0, i), usuario);
-      const okSenha = iguais(dados.slice(i + 1), senha);
-      if (!(okUser & okSenha)) return negar();
-
+    if (paginaRestrita || apiRestrita) {
+      if (!autorizado(request, env)) return negar();
+      if (apiRestrita) {
+        if (url.pathname === '/admin-api/cobranca') return criarCobranca(request, env);
+        return new Response('Não encontrado', { status: 404 });
+      }
       const resp = await env.ASSETS.fetch(request);
       const r = new Response(resp.body, resp);
       r.headers.set('Cache-Control', 'no-store');
@@ -168,6 +177,7 @@ export default {
       return r;
     }
 
+    if (url.pathname === '/api/mp-webhook') return webhookMP(request, env, ctx);
     if (url.pathname === '/api/orcamento') return orcamento(request, env);
 
     return env.ASSETS.fetch(request);
