@@ -11,6 +11,6 @@
     "directory": "./",
     "binding": "ASSETS",
     // Só o admin, a cobrança e as APIs passam pelo código; o resto é servido direto
-    "run_worker_first": ["/admin*", "/cobranca*", "/api/*"]
+    "run_worker_first": ["/admin*", "/cobranca*", "/api/*", "/pix/*"]
   }
 }

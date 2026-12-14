@@ -97,17 +97,15 @@ textarea{min-height:90px;resize:vertical}
       <img id="pixQr" alt="QR Code Pix para pagamento" width="220" height="220">
       <label for="pixCode">Pix copia e cola</label>
       <div class="lk"><input id="pixCode" readonly aria-label="Pix copia e cola"><button class="sb" type="button" id="cpPix">Copiar</button></div>
-      <div class="acts"><a class="btn line" id="dlQr" href="#" download="pix-treevo.png">Baixar QR Code</a></div>
+      <div class="acts"><a class="btn line" id="dlQr" href="#" download="pix-treevo.png">Baixar QR Code</a><a class="btn line" id="verPix" href="#" target="_blank" rel="noopener">Ver página do Pix</a></div>
       <p class="sub" id="pixInfo" style="margin:8px 0 0"></p>
     </div>
     <p class="msg bad" id="pixErr"></p>
     <label for="rLink" class="lbl2">Link do Mercado Pago (Pix, cartão ou boleto)</label>
     <div class="lk"><input id="rLink" readonly aria-label="Link de pagamento"><button class="sb" type="button" id="cpLink">Copiar</button></div>
     <div class="f"><label for="rMsg">Mensagem para o cliente (pode editar)</label><textarea id="rMsg" style="min-height:190px"></textarea></div>
-    <p class="steps2" id="passos" hidden><b>Como enviar:</b> toque em <b>1</b> e envie a mensagem. Depois volte aqui e toque em <b>2</b> para mandar só o código Pix, numa mensagem separada, que o cliente copia segurando o dedo.</p>
     <div class="acts">
       <a class="btn wa" id="rWa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
-      <a class="btn wa" id="rWaPix" href="#" target="_blank" rel="noopener" hidden>2. Enviar só o código Pix</a>
       <button class="btn line" type="button" id="cpMsg">Copiar mensagem</button>
       <a class="btn line" id="rOpen" href="#" target="_blank" rel="noopener">Abrir link</a>
     </div>
@@ -135,11 +133,11 @@ const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
 function mensagem(c){
   const nome = c.cliente ? `, ${c.cliente.split(' ')[0]}` : '';
   const px = c.pix && c.pix.copiaECola ? c.pix : null;
+  const linkPix = px ? (px.paginaPix || px.ticketUrl || '') : '';
   const parc = Number(c.parcelas||1) > 1 ? ` em até ${c.parcelas}x` : '';
   return `Olá${nome}! Aqui é da Treevo Gráfica.\n\nPedido: ${c.descricao}\nValor: ${c.valorTexto}\n\n`
-    + `Para pagar com cartão${parc}, boleto ou Pix pelo Mercado Pago:\n${c.link}\n`
-    + (px && px.ticketUrl ? `\nPara pagar com Pix (QR Code e botão de copiar o código):\n${px.ticketUrl}\n` : '')
-    + (px ? `\nVou mandar o código Pix copia e cola na próxima mensagem. É só segurar o dedo nela e copiar.\n` : '')
+    + (linkPix ? `Pague com Pix (é só tocar no link e depois em "Copiar código Pix"):\n${linkPix}\n\n` : '')
+    + `${linkPix ? 'Ou pague com' : 'Para pagar com'} cartão${parc}, boleto${linkPix ? '' : ' ou Pix'} pelo Mercado Pago:\n${c.link}\n`
     + `\nO pagamento vale até ${dataBR(c.validade)}. Assim que for confirmado, iniciamos a produção (previsão de 10 dias úteis).\n\nQualquer dúvida, é só chamar!`;
 }
 function mostra(c){
@@ -155,17 +153,16 @@ function mostra(c){
     const src = px.qrBase64 ? 'data:image/png;base64,'+px.qrBase64 : '';
     $('#pixQr').src=src; $('#pixQr').hidden=!src; $('#dlQr').href=src||'#'; $('#dlQr').hidden=!src;
     $('#pixInfo').textContent = px.expira ? `O Pix vale até ${dataBR(px.expira)}.` : '';
+    const lp = px.paginaPix || px.ticketUrl || ''; $('#verPix').href = lp || '#'; $('#verPix').hidden = !lp;
   }
   $('#rMsg').value=mensagem(c); atualizaWa(c);
   $('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
 let atual=null;
 function atualizaWa(c){
-  const n=fone(c.whatsapp), temPix=!!(c.pix && c.pix.copiaECola);
+  const n=fone(c.whatsapp);
   $('#rWa').href=`https://wa.me/${n}?text=${encodeURIComponent($('#rMsg').value)}`;
-  $('#rWa').textContent = (temPix?'1. ':'') + (n ? 'Enviar mensagem no WhatsApp do cliente' : 'Enviar mensagem no WhatsApp');
-  $('#rWaPix').hidden=!temPix; $('#passos').hidden=!temPix;
-  if(temPix) $('#rWaPix').href=`https://wa.me/${n}?text=${encodeURIComponent(c.pix.copiaECola)}`;
+  $('#rWa').textContent = n ? 'Enviar no WhatsApp do cliente' : 'Enviar no WhatsApp (escolher contato)';
 }
 $('#rMsg').addEventListener('input',()=>atual&&atualizaWa(atual));
 

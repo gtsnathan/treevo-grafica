@@ -17,7 +17,7 @@
 // Sem os secrets do admin, a área do admin fica sempre bloqueada.
 
 import { tratarEmail, prazoTexto } from './email-ia.js';
-import { criarCobranca, webhookMP } from './mercadopago.js';
+import { criarCobranca, webhookMP, paginaPix } from './mercadopago.js';
 
 const enc = new TextEncoder();
 
@@ -178,6 +178,7 @@ export default {
     }
 
     if (url.pathname === '/api/mp-webhook') return webhookMP(request, env, ctx);
+    if (url.pathname.startsWith('/pix/')) return paginaPix(request, env);
     if (url.pathname === '/api/orcamento') return orcamento(request, env);
 
     return env.ASSETS.fetch(request);
