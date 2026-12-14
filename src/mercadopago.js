@@ -61,7 +61,46 @@ export async function criarCobranca(request, env) {
     const erro = r.status === 401 ? 'O MP_ACCESS_TOKEN está errado ou vencido.' : `O Mercado Pago recusou (${r.status}). ${limpa(p.message, 120)}`;
     return json({ ok: false, erro }, 502);
   }
-  return json({ ok: true, link: p.init_point, ref, valor, valorTexto: brl(valor), validade: dataBR(new Date(agora.getTime() + dias * 86400e3)).slice(0, 10) });
+  // Pix direto (QR Code + copia e cola). Se falhar, o link do Mercado Pago continua valendo.
+  let pix = null;
+  if (d.pix !== false) {
+    pix = await criarPix(env, { valor, descricao, ref, origem, dias, cliente, whatsapp, email: limpa(d.email, 160) });
+  }
+  return json({ ok: true, link: p.init_point, ref, valor, valorTexto: brl(valor), validade: dataBR(new Date(agora.getTime() + dias * 86400e3)).slice(0, 10), pix });
+}
+
+async function criarPix(env, { valor, descricao, ref, origem, dias, cliente, whatsapp, email }) {
+  const dominio = (env.DOMINIO || 'graficatreevo.com.br').toLowerCase();
+  const emailOk = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email) ? email : `pix@${dominio}`;
+  const nome = cliente.split(' ');
+  const expira = new Date(Date.now() + Math.min(dias, 30) * 86400e3);
+  const corpo = {
+    transaction_amount: valor,
+    description: descricao,
+    payment_method_id: 'pix',
+    external_reference: ref,
+    notification_url: `${origem}/api/mp-webhook`,
+    date_of_expiration: dataBR(expira),
+    metadata: { cliente, whatsapp, descricao },
+    payer: { email: emailOk, ...(nome[0] ? { first_name: nome[0] } : {}), ...(nome.length > 1 ? { last_name: nome.slice(1).join(' ') } : {}) },
+  };
+  try {
+    const r = await fetch(`${MP}/v1/payments`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${tokenMP(env)}`, 'Content-Type': 'application/json', 'X-Idempotency-Key': `${ref}-pix` },
+      body: JSON.stringify(corpo),
+    });
+    const p = await r.json().catch(() => ({}));
+    const t = p?.point_of_interaction?.transaction_data || {};
+    if (!r.ok || !t.qr_code) {
+      const detalhe = [p.message, ...(Array.isArray(p.cause) ? p.cause.map(c => c?.description) : [])].join(' ');
+      const motivo = /key|chave|qr render|financial identity/i.test(detalhe) ? 'Cadastre uma chave Pix na sua conta do Mercado Pago.' : `O Mercado Pago recusou o Pix (${r.status}).`;
+      return { erro: motivo };
+    }
+    return { copiaECola: t.qr_code, qrBase64: String(t.qr_code_base64 || '').replace(/[^A-Za-z0-9+/=]/g, ''), ticketUrl: /^https:\/\//.test(t.ticket_url || '') ? t.ticket_url : '', id: p.id, expira: dataBR(expira).slice(0, 10) };
+  } catch {
+    return { erro: 'Não consegui gerar o Pix agora.' };
+  }
 }
 
 // Aviso de pagamento aprovado

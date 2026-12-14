@@ -48,6 +48,15 @@ textarea{min-height:90px;resize:vertical}
 .hist b{font-weight:600}.hist small{display:block;color:var(--mut)}
 .sb{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 14px Inter;cursor:pointer;color:var(--ink)}
 .empty{color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;color:var(--ink);font-weight:600;margin:0 0 12px}
+.chk input{width:20px;min-height:20px;height:20px}
+.pix{background:#fff;border:1.5px solid #9fd8f2;border-radius:14px;padding:16px;margin:14px 0;text-align:center}
+.pix[hidden]{display:none}
+.pix h3{font:400 24px Anton,sans-serif;text-transform:uppercase;margin:0 0 8px;color:#32bcad}
+.pix img{width:220px;height:220px;margin:0 auto 12px;image-rendering:pixelated}
+.pix label{text-align:start}
+.pix .acts{justify-content:center}
+.lbl2{margin-top:6px}
 @media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -61,12 +70,14 @@ textarea{min-height:90px;resize:vertical}
       <div class="f"><label for="cliente">Nome do cliente</label><input id="cliente" autocomplete="off" maxlength="80"></div>
       <div class="f"><label for="whats">WhatsApp do cliente (opcional)</label><input id="whats" type="tel" inputmode="tel" placeholder="(51) 99999-9999" maxlength="30"></div>
     </div>
+    <div class="f"><label for="email">E-mail do cliente (opcional, ajuda no Pix)</label><input id="email" type="email" inputmode="email" maxlength="160" placeholder="cliente@email.com"></div>
     <div class="f"><label for="desc">O que foi pedido</label><input id="desc" maxlength="240" placeholder="Ex.: 500 cartões de visita, frente e verso, laminação fosca"></div>
     <div class="g2">
       <div class="f valor"><label for="valor">Valor</label><div class="valor"><span>R$</span><input id="valor" inputmode="decimal" placeholder="150,00"></div></div>
       <div class="f"><label for="dias">Link vale por</label><select id="dias"><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></div>
     </div>
-    <button class="btn mp" type="submit" id="gerar" style="width:100%">Gerar link do Mercado Pago</button>
+    <label class="chk"><input type="checkbox" id="comPix" checked> Gerar também QR Code Pix</label>
+    <button class="btn mp" type="submit" id="gerar" style="width:100%">Gerar cobrança</button>
     <p class="msg" id="m" role="status"></p>
   </form>
 
@@ -74,6 +85,16 @@ textarea{min-height:90px;resize:vertical}
     <h2>Link pronto</h2>
     <p class="big" id="rValor"></p>
     <p class="sub" id="rInfo"></p>
+    <div class="pix" id="pix" hidden>
+      <h3>Pix</h3>
+      <img id="pixQr" alt="QR Code Pix para pagamento" width="220" height="220">
+      <label for="pixCode">Pix copia e cola</label>
+      <div class="lk"><input id="pixCode" readonly aria-label="Pix copia e cola"><button class="sb" type="button" id="cpPix">Copiar</button></div>
+      <div class="acts"><a class="btn line" id="dlQr" href="#" download="pix-treevo.png">Baixar QR Code</a></div>
+      <p class="sub" id="pixInfo" style="margin:8px 0 0"></p>
+    </div>
+    <p class="msg bad" id="pixErr"></p>
+    <label for="rLink" class="lbl2">Link do Mercado Pago (Pix, cartão ou boleto)</label>
     <div class="lk"><input id="rLink" readonly aria-label="Link de pagamento"><button class="sb" type="button" id="cpLink">Copiar</button></div>
     <div class="f"><label for="rMsg">Mensagem para o cliente (pode editar)</label><textarea id="rMsg" style="min-height:190px"></textarea></div>
     <div class="acts">
@@ -104,13 +125,22 @@ const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
 
 function mensagem(c){
   const nome = c.cliente ? `, ${c.cliente.split(' ')[0]}` : '';
-  return `Olá${nome}! Aqui é da Treevo Gráfica 🍀\n\nSegue o link para pagamento do seu pedido:\n${c.descricao}\nValor: ${c.valorTexto}\n\n${c.link}\n\nVocê pode pagar com Pix, cartão ou boleto. O link vale até ${dataBR(c.validade)}.\nAssim que o pagamento for confirmado, iniciamos a produção (previsão de 10 dias úteis).\n\nQualquer dúvida, é só chamar!`;
+  return `Olá${nome}! Aqui é da Treevo Gráfica 🍀\n\nSegue o link para pagamento do seu pedido:\n${c.descricao}\nValor: ${c.valorTexto}\n\n${c.link}\n\nVocê pode pagar com Pix, cartão ou boleto. O link vale até ${dataBR(c.validade)}.${c.pix && c.pix.copiaECola ? `\n\nSe preferir, pague direto no Pix copia e cola:\n${c.pix.copiaECola}` : ''}\nAssim que o pagamento for confirmado, iniciamos a produção (previsão de 10 dias úteis).\n\nQualquer dúvida, é só chamar!`;
 }
 function mostra(c){
   $('#res').hidden=false;
   $('#rValor').textContent=c.valorTexto;
   $('#rInfo').textContent=`${c.descricao}${c.cliente?' · '+c.cliente:''} · código ${c.ref}`;
   $('#rLink').value=c.link; $('#rOpen').href=c.link;
+  const px=c.pix||null;
+  $('#pix').hidden = !(px && px.copiaECola);
+  $('#pixErr').textContent = px && px.erro ? 'Pix: '+px.erro+' O link do Mercado Pago continua funcionando.' : '';
+  if(px && px.copiaECola){
+    $('#pixCode').value=px.copiaECola;
+    const src = px.qrBase64 ? 'data:image/png;base64,'+px.qrBase64 : '';
+    $('#pixQr').src=src; $('#pixQr').hidden=!src; $('#dlQr').href=src||'#'; $('#dlQr').hidden=!src;
+    $('#pixInfo').textContent = px.expira ? `O Pix vale até ${dataBR(px.expira)}.` : '';
+  }
   $('#rMsg').value=mensagem(c); atualizaWa(c);
   $('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -131,18 +161,19 @@ $('#f').addEventListener('submit',async e=>{
   if(!/\d/.test(valor)){ say('#m','Coloque o valor, por exemplo 150,00.','bad'); $('#valor').focus(); return; }
   const btn=$('#gerar'); btn.disabled=true; btn.textContent='Gerando…'; say('#m','');
   try{
-    const r = await fetch('admin-api/cobranca',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cliente:$('#cliente').value.trim(),whatsapp:$('#whats').value.trim(),descricao:desc,valor,dias:$('#dias').value})});
+    const r = await fetch('admin-api/cobranca',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cliente:$('#cliente').value.trim(),whatsapp:$('#whats').value.trim(),email:$('#email').value.trim(),descricao:desc,valor,dias:$('#dias').value,pix:$('#comPix').checked})});
     const j = await r.json().catch(()=>({}));
     if(r.status===401) throw new Error('A senha do admin expirou. Recarregue a página e entre de novo.');
     if(!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível gerar o link.');
     atual = {...j, cliente:$('#cliente').value.trim(), whatsapp:$('#whats').value.trim(), descricao:desc, criado:Date.now()};
     const l=load(); l.unshift(atual); save(l); hist(); mostra(atual);
-    $('#f').reset(); say('#m','Link gerado!','ok');
+    $('#f').reset(); say('#m', atual.pix && atual.pix.copiaECola ? 'Link e Pix gerados!' : 'Link gerado!','ok');
   }catch(err){ say('#m', err.message || 'Não foi possível gerar o link.', 'bad'); }
-  btn.disabled=false; btn.textContent='Gerar link do Mercado Pago';
+  btn.disabled=false; btn.textContent='Gerar cobrança';
 });
 const copia = async (t,el) => { try{ await navigator.clipboard.writeText(t); say(el,'Copiado!','ok'); }catch{ say(el,'Não deu para copiar. Toque e segure no texto.','bad'); } };
 $('#cpLink').addEventListener('click',()=>copia($('#rLink').value,'#m2'));
+$('#cpPix').addEventListener('click',()=>copia($('#pixCode').value,'#m2'));
 $('#cpMsg').addEventListener('click',()=>copia($('#rMsg').value,'#m2'));
 hist();
 }
