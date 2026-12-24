@@ -645,5 +645,83 @@ fetch('dados.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).t
 }).catch(()=>{});
 }
 </script>
+
+<!-- Sentinela: somente informações meteorológicas públicas da estação escolhida -->
+<style>
+#treevo-clima{position:fixed;z-index:48;left:18px;bottom:max(20px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,sans-serif;color:#143925;line-height:1.4}
+#treevo-clima *{box-sizing:border-box}
+#treevo-clima-open{display:flex;align-items:center;gap:10px;min-height:50px;padding:10px 15px;border:1px solid #97b498;border-radius:15px;background:#f5fff3;color:#163b26;font:700 13px system-ui;box-shadow:3px 4px 0 #143925,0 8px 24px #13281a33;cursor:pointer}
+#treevo-clima-open svg{width:24px;height:24px;flex:none}
+#treevo-clima-compact{font-weight:750;color:#236944;font-variant-numeric:tabular-nums}
+#treevo-clima-panel{position:absolute;left:0;bottom:64px;width:min(340px,calc(100vw - 36px));max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px;background:#f8fcf4;border:1px solid #b5c7ad;box-shadow:0 14px 45px #13281a45;padding:17px;text-align:left}
+#treevo-clima-panel[hidden]{display:none!important}
+#treevo-clima .clima-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#treevo-clima h2{font:750 18px/1.2 system-ui;margin:0;color:#143925;letter-spacing:-.3px;text-transform:none}
+#treevo-clima .clima-status{font-size:12px;color:#567260;margin-top:5px}
+#treevo-clima .clima-close{width:32px;height:32px;border:1px solid #d3dfce;border-radius:10px;background:white;color:#234932;font:normal 22px/1 system-ui;cursor:pointer;flex:none}
+#treevo-clima .clima-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+#treevo-clima .clima-card{padding:12px;border:1px solid #d9e5d2;background:#fff;border-radius:12px;min-width:0}
+#treevo-clima .clima-card:last-child{grid-column:1/-1}
+#treevo-clima .clima-card small{font-size:11px;display:block;color:#526b59;margin-bottom:5px}
+#treevo-clima .clima-value{font:750 22px/1.2 system-ui;color:#143925;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#treevo-clima .clima-trend{background:#e6efdf;border-radius:12px;border-left:3px solid #649762;margin-top:10px;padding:12px}
+#treevo-clima .clima-trend strong{font:750 14px system-ui;color:#143925;display:block}
+#treevo-clima .clima-trend p{margin:5px 0 0;font:13px/1.45 system-ui;color:#35533f}
+#treevo-clima .clima-trends{color:#35533f;font-size:11px;margin-top:8px}
+#treevo-clima .clima-note{font-size:11px;line-height:1.4;color:#677b66;margin-top:10px}
+@media(max-width:400px){#treevo-clima{left:12px;bottom:max(15px,env(safe-area-inset-bottom))}#treevo-clima-open{gap:6px;padding:9px 11px}#treevo-clima-panel{width:min(330px,calc(100vw - 24px))}}
+</style>
+<aside id="treevo-clima" aria-label="Meteorologia local">
+  <button type="button" id="treevo-clima-open" aria-expanded="false" aria-controls="treevo-clima-panel">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a5 5 0 0 1 5-5 6 6 0 0 1 11 3 3.6 3.6 0 0 1-2 6H8a4 4 0 0 1-4-4Z"/><path d="M10 3v2M4 6l1.5 1.5M16 4l-1 2"/></svg>
+    Clima local <span id="treevo-clima-compact"></span>
+  </button>
+  <section id="treevo-clima-panel" hidden aria-label="Dados da estação meteorológica">
+    <div class="clima-top"><div><h2>Clima local</h2><div id="treevo-clima-status" class="clima-status" role="status">Consultando a estação…</div></div><button type="button" id="treevo-clima-close" class="clima-close" aria-label="Fechar clima">×</button></div>
+    <div class="clima-grid">
+      <div class="clima-card"><small>Temperatura</small><div class="clima-value" id="treevo-clima-temp">—</div></div>
+      <div class="clima-card"><small>Umidade</small><div class="clima-value" id="treevo-clima-hum">—</div></div>
+      <div class="clima-card"><small id="treevo-clima-pressure-label">Pressão atmosférica local</small><div class="clima-value" id="treevo-clima-pressure">—</div></div>
+    </div>
+    <div class="clima-trend"><strong id="treevo-clima-trend">Aguardando medições</strong><p id="treevo-clima-detail"></p><div id="treevo-clima-trends" class="clima-trends"></div></div>
+    <div class="clima-note">Estação experimental Sentinela. Tendência pelos sensores, não uma previsão meteorológica oficial.</div>
+  </section>
+</aside>
+<script>
+(function(){
+  const el=s=>document.getElementById('treevo-clima-'+s);
+  const op=el('open'),panel=el('panel'),close=el('close');
+  const fmt=(v,unit)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' '+unit:'—';
+  let busy=false;
+  function clear(message){
+    el('status').textContent=message;el('compact').textContent='';el('temp').textContent='—';el('hum').textContent='—';el('pressure').textContent='—';el('trend').textContent='Tendência indisponível';el('detail').textContent='';el('trends').textContent='';
+  }
+  async function refresh(){
+    if(busy||document.hidden)return;busy=true;
+    try{
+      const r=await fetch('/sentinela-cloud/public-weather',{credentials:'omit',signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined});
+      if(!r.ok)throw Error();const d=await r.json();
+      if(!d.available){clear('Estação indisponível no momento.');return;}
+      const now=new Date(d.updatedAt);
+      el('status').textContent=(d.fresh?'Atualizado às ':'Última leitura às ')+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(d.fresh?'':' · sem sinal recente');
+      el('compact').textContent=d.fresh?fmt(d.temperature,'°C'):'';
+      el('temp').textContent=fmt(d.temperature,'°C');el('hum').textContent=fmt(d.humidity,'%');
+      el('pressure-label').textContent=d.pressureMSL!=null?'Pressão ao nível do mar':'Pressão atmosférica local';
+      el('pressure').textContent=d.pressure==null?'Em verificação':fmt(d.pressureMSL??d.pressure,'hPa');
+      const s=d.summary||{};el('trend').textContent=s.title||'Tendência indisponível';el('detail').textContent=s.detail||'';
+      el('trends').textContent=[[3,s.trend3],[6,s.trend6],[24,s.trend24]].filter(a=>typeof a[1]==='number').map(a=>a[0]+'h: '+(a[1]>0?'+':'')+fmt(a[1],'hPa')).join(' · ');
+    }catch{clear('Não foi possível atualizar a estação.');}finally{busy=false;}
+  }
+  function toggle(open){
+    panel.hidden=!open;op.setAttribute('aria-expanded',String(open));
+    if(open){close.focus();refresh();}
+    else op.focus();
+  }
+  op.addEventListener('click',()=>toggle(panel.hidden));close.addEventListener('click',()=>toggle(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)toggle(false);});
+  refresh();setInterval(()=>{if(!panel.hidden)refresh();},30000);
+})();
+</script>
+
 </body>
 </html>
