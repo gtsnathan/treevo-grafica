@@ -1,0 +1,66 @@
+# Sentinela Cloud — Treevo Gráfica
+
+Rota privada: https://graficatreevo.com.br/sentinela-cloud/
+
+A implementação utiliza o Worker existente. Nenhum link é adicionado ao menu público.
+O painel e as APIs de leitura exigem as credenciais do admin existente (ADMIN_USUARIO e ADMIN_SENHA).
+O endereço não é uma medida de segurança; a proteção é verificada no servidor e as respostas não são cacheadas.
+A chave de cada ESP32 é independente; o servidor armazena somente seu hash. Não se envia senha do Wi-Fi, IP ou MAC.
+
+## Ativar no Cloudflare
+
+1. No Cloudflare, abra Storage & databases → D1 → Create database, nome `sentinela-cloud`.
+2. Abra Workers & Pages → treevo-grafica → Bindings → Add → D1 database.
+3. Use a variável `SENTINELA_DB` e selecione o banco criado. Salve e faça deploy.
+4. Depois de confirmar o UUID do banco, adicione ao objeto raiz de `wrangler.jsonc`, para que futuros deploys do GitHub preservem a ligação:
+   `"d1_databases": [{"binding":"SENTINELA_DB","database_name":"sentinela-cloud","database_id":"UUID-REAL-DO-BANCO"}]`
+   Não use o UUID de exemplo. O código atual não precisa dessa ligação para o restante do site funcionar.
+5. Abra a rota acima e entre com as credenciais do admin. Clique **Inicializar banco** uma vez.
+6. Cadastre uma estação (ex.: Sítio). Copie a chave — ela só aparece uma vez. Se a perder, desative a antiga e cadastre outra estação.
+
+## ESP32 (manter o firmware V5.1)
+
+Copie `src/sentinela-esp32.h` para o diretório do sketch Arduino existente. Não substitua o projeto inteiro.
+Antes do include, defina a chave de 64 caracteres e o certificado CA raiz PEM que valida o certificado HTTPS do domínio.
+Verifique a cadeia atual do domínio por um método confiável (por exemplo, visualizar a cadeia de certificado no navegador e obter a raiz do repositório oficial da autoridade certificadora). Se o domínio mudar de CA, atualize a raiz. Não desligue a validação TLS.
+
+```cpp
+#define SENTINELA_TOKEN "COLE_A_CHAVE_DA_ESTACAO"
+static const char CLOUD_CA[] = R"PEM(-----BEGIN CERTIFICATE-----
+COLE_AQUI_O_CERTIFICADO_RAIZ_PEM_VALIDADO
+-----END CERTIFICATE-----
+)PEM";
+#define SENTINELA_ROOT_CA CLOUD_CA
+#include "sentinela-esp32.h"
+```
+
+> O PEM acima é um exemplo de posição, não um certificado válido.
+
+No `setup()` após iniciar o Wi-Fi e Serial:
+
+```cpp
+SentinelaCloud::begin();
+```
+
+No `loop()`, depois de atualizar as variáveis do firmware, use a estrutura abaixo. Preserva o painel local, e a tarefa de envio usa uma fila de uma leitura (mais recente) a cada cinco minutos. Para medições não disponíveis, envie NAN em campos float, não zero. Pressão em hPa, umidade em %, RSSI em dBm.
+
+```cpp
+SentinelaCloud::Sample s{
+  temperature, humidity, pressure, pressureMSL, dewPoint, heatIndex,
+  trend3h, trend6h, trend24h, motionScore, (float)WiFi.RSSI(),
+  (uint32_t)motionEvents, motionDetected
+};
+SentinelaCloud::tick(s);
+```
+
+Adapte os nomes caso seu sketch tenha variáveis diferentes. Use NAN para tendências até haver histórico suficiente. O código complementar não foi compilado no hardware; o firmware local continua sendo a fonte das leituras.
+No monitor serial, `[Cloud] HTTP 202` indica recebimento. `401` significa chave inválida, `503` banco indisponível, valor negativo indica erro de conexão/TLS. Não use setInsecure.
+
+## Operação e limitações
+
+- Um registro por minuto por dispositivo no servidor (o firmware envia a cada 5 minutos).
+- Por padrão o painel seleciona 24h; 7 e 30 dias usam médias por intervalos de 15 e 60 minutos, respectivamente. Exportação CSV corresponde ao histórico agregado exibido.
+- O horário é o de recebimento no servidor. Não há fila persistente de leituras offline; a última leitura é mantida em memória para tentar novamente.
+- Tendência em 3h abaixo de -2 hPa ou acima de +2 hPa é uma indicação qualitativa, não probabilidade calibrada de chuva. Movimento por Wi-Fi é estimativo; não conta pessoas nem garante entrada/saída.
+- Nenhuma credencial deve ser colocada em arquivos do GitHub. A autenticação usa HTTPS e o usuário/senha existentes do administrador; use senha forte e abra somente em uma sessão confiável. Para encerrar a autenticação Basic, feche a sessão privada do navegador. Recomenda-se limitação de tentativas na Cloudflare.
+- D1 preserva as leituras, inclusive após reiniciar o ESP32. Limites e custos dependem do plano e volume; acompanhe o uso.

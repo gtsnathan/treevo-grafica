@@ -16,6 +16,7 @@
 //                                 com ele o cliente também recebe a resposta automática
 // Sem os secrets do admin, a área do admin fica sempre bloqueada.
 
+import { sentinelaCloud } from './sentinela-cloud.js';
 import { tratarEmail, prazoTexto } from './email-ia.js';
 import { criarCobranca, webhookMP, paginaPix } from './mercadopago.js';
 
@@ -161,6 +162,7 @@ export default {
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/sentinela-cloud' || url.pathname.startsWith('/sentinela-cloud/')) return sentinelaCloud(request, env, autorizado);
     const paginaRestrita = /^\/(admin|cobranca)(\.html)?\/?$/i.test(url.pathname);
     const apiRestrita = /^\/admin-api\//i.test(url.pathname);
 
