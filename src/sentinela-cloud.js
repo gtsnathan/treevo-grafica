@@ -14,7 +14,86 @@ const campos = {
   dewPoint:[-100,100], heatIndex:[-100,150], trend3h:[-100,100], trend6h:[-200,200],
   trend24h:[-400,400], motionScore:[0,1000000], motionEvents:[0,2147483647], rssi:[-127,0]
 };
+const LIVE_TABLE = 'CREATE TABLE IF NOT EXISTS sentinela_latest (device_id TEXT PRIMARY KEY REFERENCES sentinela_devices(id), ts INTEGER NOT NULL, temperature REAL, humidity REAL, pressure REAL, pressureMSL REAL, dewPoint REAL, heatIndex REAL, trend3h REAL, trend6h REAL, trend24h REAL, motionScore REAL, motionEvents INTEGER, rssi REAL, motionDetected INTEGER, sensorName TEXT, cityName TEXT)';
+const LIVE_MS = 5000;
+const HISTORY_MS = 30000;
+let liveTableReady = false;
+async function ensureLiveTable(db) {
+  if(!liveTableReady){await db.prepare(LIVE_TABLE).run();liveTableReady=true;}
+}
+const importantDeltas = {temperature:0.5,humidity:2,pressure:0.5,pressureMSL:0.5};
+function significantChange(before, after) {
+  if(!before)return true;
+  for(const [key,threshold] of Object.entries(importantDeltas)){
+    const a=before[key],b=after[key];
+    if((a==null)!==(b==null))return true;
+    if(a!=null&&b!=null&&Math.abs(a-b)>=threshold-1e-8)return true;
+  }
+  return before.motionDetected!==after.motionDetected ||
+         before.motionEvents!==after.motionEvents ||
+         before.sensorName!==after.sensorName;
+}
+// Este é o nome da estação que o proprietário escolheu para o widget público.
+// Não se divulga o nome, id, coordenadas, movimento, RSSI ou a chave do equipamento.
+const PUBLIC_DEVICE = 'estacao do sitio';
+const normName = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const plausiblePressure = p => typeof p==='number'&&Number.isFinite(p)&&p>=850&&p<=1100;
+const HISTORY_WINDOWS = [0,3,6,24];
+async function getPressureSummary(db,id,latest) {
+  const insufficient={title:'Coletando histórico',detail:'Aguardando pelo menos 3 horas de medições válidas.',trend3:null,trend6:null,trend24:null};
+  if(!latest||Date.now()-latest.ts>=90000)return {...insufficient,title:'Sem dados recentes',detail:'A estação precisa voltar a transmitir.'};
+  if(!plausiblePressure(latest.pressure))return {...insufficient,title:'Pressão em verificação',detail:'Leitura fora da faixa esperada para a região. Tendência indisponível.'};
+  const end=latest.ts;
+  // Médias de janelas de 15 minutos, deslocadas em 3, 6 e 24 horas.
+  // Amostras implausíveis ficam visíveis no diagnóstico privado, mas não entram na tendência.
+  const q='SELECT AVG(pressure) mean, COUNT(*) n, MIN(ts) first, MAX(ts) last FROM sentinela_readings WHERE device_id=? AND ts>=? AND ts<=? AND pressure BETWEEN 850 AND 1100';
+  const windows=await db.batch(HISTORY_WINDOWS.map(h=>db.prepare(q).bind(id,end-h*3600000-900000,end-h*3600000)));
+  const means=windows.map(w=>{const a=w.results?.[0];return a&&a.n>=2&&a.last-a.first>=60000&&plausiblePressure(a.mean)?a.mean:null;});
+  const delta=i=>means[0]==null||means[i]==null?null:Math.round((means[0]-means[i])*100)/100;
+  const trend3=delta(1),trend6=delta(2),trend24=delta(3);
+  let title=insufficient.title,detail=insufficient.detail;
+  if(trend3!=null){
+    if(trend3<=-2){title='Pressão em queda';detail='Pode indicar aumento da instabilidade e possibilidade de chuva.';}
+    else if(trend3>=2){title='Pressão em elevação';detail='Pode indicar melhora gradual do tempo.';}
+    else if(trend6!=null&&trend6<=-3){title='Pressão estável no curto prazo';detail='A queda nas últimas 6 horas sugere acompanhar a evolução do tempo.';}
+    else if(trend6!=null&&trend6>=3){title='Pressão estável no curto prazo';detail='A elevação nas últimas 6 horas sugere possível melhora.';}
+    else if(plausiblePressure(latest.pressureMSL)&&latest.pressureMSL>=1020){title='Pressão alta e estável';detail='Condição geralmente associada a tempo mais estável.';}
+    else if(plausiblePressure(latest.pressureMSL)&&latest.pressureMSL<=1005){title='Pressão baixa e estável';detail='Condição que pode favorecer instabilidade.';}
+    else {title='Pressão relativamente estável';detail='Não há sinal barométrico forte de mudança nas últimas 3 horas.';}
+  }
+  return {title,detail,trend3,trend6,trend24};
+}
+async function latestReading(db,id){
+  await ensureLiveTable(db);
+  const live=await db.prepare('SELECT * FROM sentinela_latest WHERE device_id=?').bind(id).first();
+  return live||await db.prepare('SELECT * FROM sentinela_readings WHERE device_id=? ORDER BY ts DESC LIMIT 1').bind(id).first();
+}
+async function publicWeather(req,db){
+  if(req.method!=='GET')return erro('Use GET.',405);
+  // Cache isolado, sem cookies ou dados administrativos, para não repetir consultas a cada visitante.
+  let cache=null,key=null;
+  try{
+    cache=typeof caches!=='undefined'?caches.default:null;
+    key=new Request(new URL(BASE+'/public-weather',req.url).href);
+    if(cache){const hit=await cache.match(key);if(hit)return hit;}
+  }catch{cache=null;}
+  const {results}=await db.prepare('SELECT id,name FROM sentinela_devices WHERE enabled=1 ORDER BY created_at DESC').all();
+  const device=results.find(d=>normName(d.name)===PUBLIC_DEVICE);
+  if(!device)return json({available:false},200,{'Cache-Control':'public, max-age=15'});
+  const reading=await latestReading(db,device.id);
+  if(!reading)return json({available:false},200,{'Cache-Control':'public, max-age=15'});
+  const summary=await getPressureSummary(db,device.id,reading);
+  const fresh=Date.now()-reading.ts<90000;
+  const payload={available:true,fresh,updatedAt:reading.ts,temperature:reading.temperature,humidity:reading.humidity,
+    pressure:plausiblePressure(reading.pressure)?reading.pressure:null,
+    pressureMSL:plausiblePressure(reading.pressure)&&plausiblePressure(reading.pressureMSL)?reading.pressureMSL:null,
+    summary};
+  const response=json(payload,200,{'Cache-Control':'public, max-age=15, s-maxage=15'});
+  if(cache&&key){try{await cache.put(key,response.clone());}catch{}}
+  return response;
+}
 const schema = [
+  LIVE_TABLE,
   'CREATE TABLE IF NOT EXISTS sentinela_devices (id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)',
   'CREATE TABLE IF NOT EXISTS sentinela_readings (device_id TEXT NOT NULL REFERENCES sentinela_devices(id), ts INTEGER NOT NULL, bucket INTEGER NOT NULL, temperature REAL, humidity REAL, pressure REAL, pressureMSL REAL, dewPoint REAL, heatIndex REAL, trend3h REAL, trend6h REAL, trend24h REAL, motionScore REAL, motionEvents INTEGER, rssi REAL, motionDetected INTEGER, sensorName TEXT, cityName TEXT, PRIMARY KEY(device_id,bucket))',
   'CREATE INDEX IF NOT EXISTS sentinela_readings_ts ON sentinela_readings(device_id,ts DESC)'
@@ -47,7 +126,23 @@ async function ingest(req, db) {
   if(!valid&&typeof d.motionDetected!=='boolean')return erro('Nenhuma medição.');
   const ts=Date.now();
   const keys=Object.keys(campos);
-  await db.prepare('INSERT INTO sentinela_readings (device_id,ts,bucket,'+keys.join(',')+',motionDetected,sensorName,cityName) VALUES ('+Array(3+keys.length+3).fill('?').join(',')+') ON CONFLICT(device_id,bucket) DO NOTHING').bind(device.id,ts,Math.floor(ts/60000),...values,typeof d.motionDetected==='boolean'?Number(d.motionDetected):null,short(d.sensorName,50),short(d.cityName,80)).run();
+  await ensureLiveTable(db);
+  const motionDetected=typeof d.motionDetected==='boolean'?Number(d.motionDetected):null;
+  const sensorName=short(d.sensorName,50),cityName=short(d.cityName,80);
+  const fields=[...keys,'motionDetected','sensorName','cityName'];
+  const readings=[...values,motionDetected,sensorName,cityName];
+  const sample=Object.fromEntries(fields.map((k,i)=>[k,readings[i]]));
+  // A tabela de estado tem somente uma linha por estação e é atualizada a cada envio.
+  // O histórico guarda uma amostra por janela de 30 s, ou uma alteração relevante.
+  const previous=await db.prepare('SELECT * FROM sentinela_readings WHERE device_id=? ORDER BY ts DESC LIMIT 1').bind(device.id).first();
+  const saveHistory=!previous||Math.floor(ts/HISTORY_MS)!==Math.floor(previous.ts/HISTORY_MS)||significantChange(previous,sample);
+  const latest=db.prepare('INSERT INTO sentinela_latest (device_id,ts,'+fields.join(',')+') VALUES ('+Array(2+fields.length).fill('?').join(',')+') ON CONFLICT(device_id) DO UPDATE SET ts=excluded.ts,'+fields.map(k=>k+'=excluded.'+k).join(',')+' WHERE excluded.ts>=sentinela_latest.ts').bind(device.id,ts,...readings);
+  const writes=[latest];
+  if(saveHistory){
+    // Chave de 5 s, distinta dos buckets históricos antigos de 60 s.
+    writes.push(db.prepare('INSERT INTO sentinela_readings (device_id,ts,bucket,'+fields.join(',')+') VALUES ('+Array(3+fields.length).fill('?').join(',')+') ON CONFLICT(device_id,bucket) DO NOTHING').bind(device.id,ts,Math.floor(ts/LIVE_MS),...readings));
+  }
+  await db.batch(writes);
   return json({ok:true,receivedAt:ts},202);
 }
 export async function sentinelaCloud(req,env,autorizado) {
@@ -56,6 +151,10 @@ export async function sentinelaCloud(req,env,autorizado) {
   if(path===BASE+'/api/ingest'){
     if(!env.SENTINELA_DB)return erro('Serviço ainda não configurado.',503);
     try{return await ingest(req,env.SENTINELA_DB);}catch{return erro('Armazenamento indisponível.',503);}
+  }
+  if(path===BASE+'/public-weather'){
+    if(!env.SENTINELA_DB)return erro('Estação indisponível.',503);
+    try{return await publicWeather(req,env.SENTINELA_DB);}catch{return erro('Estação indisponível.',503);}
   }
   // Login do admin já existente; não há senha ou token em código público.
   if(!autorizado(req,env))return new Response('Sentinela Cloud — acesso restrito.',{status:401,headers:{...hdr,'Content-Type':'text/plain; charset=utf-8','WWW-Authenticate':'Basic realm="Sentinela Cloud", charset="UTF-8"'}});
@@ -88,13 +187,14 @@ export async function sentinelaCloud(req,env,autorizado) {
     }
     if(path===BASE+'/api/readings'&&method==='GET'){
       const id=url.searchParams.get('device'),days=Number(url.searchParams.get('days')||1);
-      if(!idOk(id)||![1,7,30].includes(days))return erro('Parâmetros inválidos.');
+      if(!idOk(id)||![1/24,1,7,30].includes(days))return erro('Parâmetros inválidos.');
       const device=await db.prepare('SELECT id,name,enabled FROM sentinela_devices WHERE id=?').bind(id).first();if(!device)return erro('Dispositivo não encontrado.',404);
-      const latest=await db.prepare('SELECT * FROM sentinela_readings WHERE device_id=? ORDER BY ts DESC LIMIT 1').bind(id).first();
-      const interval=days===1?300000:days===7?900000:3600000;
+      const latest=await latestReading(db,id);
+      if(url.searchParams.get('live')==='1')return json({device,latest});
+      const interval=days===1/24?30000:days===1?300000:days===7?900000:3600000;
       const since=Date.now()-days*86400000;
       const {results}=await db.prepare('SELECT MAX(ts) ts, AVG(temperature) temperature, AVG(humidity) humidity, AVG(pressure) pressure, AVG(pressureMSL) pressureMSL, AVG(dewPoint) dewPoint, AVG(heatIndex) heatIndex, AVG(motionScore) motionScore, MAX(motionDetected) motionDetected, AVG(rssi) rssi FROM sentinela_readings WHERE device_id=? AND ts>=? GROUP BY CAST(ts / ? AS INTEGER) ORDER BY ts LIMIT 1000').bind(id,since,interval).all();
-      return json({device,latest,history:results,days,interval});
+      const pressureSummary=await getPressureSummary(db,id,latest);return json({device,latest,history:results,days,interval,pressureSummary});
     }
     return erro('Não encontrado ou método inválido.',404);
   }catch(e){console.log('Sentinela Cloud: falha de banco',e?.name);return erro('Banco indisponível ou não inicializado. Use a opção Inicializar banco.',503);}
