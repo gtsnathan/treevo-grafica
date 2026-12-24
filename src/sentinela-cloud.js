@@ -39,15 +39,16 @@ const PUBLIC_DEVICE = 'estacao do sitio';
 const normName = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const plausiblePressure = p => typeof p==='number'&&Number.isFinite(p)&&p>=850&&p<=1100;
 const HISTORY_WINDOWS = [0,3,6,24];
-async function getPressureSummary(db,id,latest) {
+async function getPressureSummary(db,id,latest,details=false) {
   const insufficient={title:'Coletando histórico',detail:'Aguardando pelo menos 3 horas de medições válidas.',trend3:null,trend6:null,trend24:null};
-  if(!latest||Date.now()-latest.ts>=90000)return {...insufficient,title:'Sem dados recentes',detail:'A estação precisa voltar a transmitir.'};
+  if(!latest||(!details&&Date.now()-latest.ts>=90000))return {...insufficient,title:'Sem dados recentes',detail:'A estação precisa voltar a transmitir.'};
   if(!plausiblePressure(latest.pressure))return {...insufficient,title:'Pressão em verificação',detail:'Leitura fora da faixa esperada para a região. Tendência indisponível.'};
   const end=latest.ts;
   // Médias de janelas de 15 minutos, deslocadas em 3, 6 e 24 horas.
   // Amostras implausíveis ficam visíveis no diagnóstico privado, mas não entram na tendência.
   const q='SELECT AVG(pressure) mean, COUNT(*) n, MIN(ts) first, MAX(ts) last FROM sentinela_readings WHERE device_id=? AND ts>=? AND ts<=? AND pressure BETWEEN 850 AND 1100';
-  const windows=await db.batch(HISTORY_WINDOWS.map(h=>db.prepare(q).bind(id,end-h*3600000-900000,end-h*3600000)));
+  const hours=details?[...HISTORY_WINDOWS,1]:HISTORY_WINDOWS;
+  const windows=await db.batch(hours.map(h=>db.prepare(q).bind(id,end-h*3600000-900000,end-h*3600000)));
   const means=windows.map(w=>{const a=w.results?.[0];return a&&a.n>=2&&a.last-a.first>=60000&&plausiblePressure(a.mean)?a.mean:null;});
   const delta=i=>means[0]==null||means[i]==null?null:Math.round((means[0]-means[i])*100)/100;
   const trend3=delta(1),trend6=delta(2),trend24=delta(3);
@@ -61,7 +62,24 @@ async function getPressureSummary(db,id,latest) {
     else if(plausiblePressure(latest.pressureMSL)&&latest.pressureMSL<=1005){title='Pressão baixa e estável';detail='Condição que pode favorecer instabilidade.';}
     else {title='Pressão relativamente estável';detail='Não há sinal barométrico forte de mudança nas últimas 3 horas.';}
   }
-  return {title,detail,trend3,trend6,trend24};
+  if(!details)return {title,detail,trend3,trend6,trend24};
+  const trend1=delta(4);
+  const basis=trend3!=null?3:trend1!=null?1:trend6!=null?6:trend24!=null?24:null;
+  let outlook='Dados insuficientes',explanation='Ainda não há duas janelas de pressão válidas para estimar a tendência. Continue coletando dados.';
+  if(trend3!=null){
+    if(trend3<=-2){outlook='Possível instabilidade';explanation='A pressão caiu nas últimas 3 horas. Se a queda persistir, o tempo pode ficar mais instável nas próximas horas.';}
+    else if(trend3>=2){outlook='Possível melhora do tempo';explanation='A pressão subiu nas últimas 3 horas. Se a elevação persistir, há indicação de tempo mais estável.';}
+    else if(trend6!=null&&trend6<=-3){outlook='Instabilidade a acompanhar';explanation='A pressão está relativamente estável em 3 horas, mas caiu em 6 horas. Acompanhe as próximas leituras.';}
+    else if(trend6!=null&&trend6>=3){outlook='Possível estabilização';explanation='A pressão está relativamente estável em 3 horas, mas subiu em 6 horas. Acompanhe as próximas leituras.';}
+    else if(plausiblePressure(latest.pressureMSL)&&latest.pressureMSL>=1020){outlook='Condição favorável à estabilidade';explanation='Pressão corrigida ao nível do mar elevada e relativamente estável. Não garante céu limpo.';}
+    else if(plausiblePressure(latest.pressureMSL)&&latest.pressureMSL<=1005){outlook='Condição favorável à instabilidade';explanation='Pressão corrigida ao nível do mar baixa e relativamente estável. Não confirma chuva.';}
+    else{outlook='Sem sinal forte de mudança';explanation='A pressão variou pouco nas últimas 3 horas. Não é possível distinguir sol de chuva apenas com essa informação.';}
+    if((trend3<=-2&&trend1!=null&&trend1>=.7)||(trend3>=2&&trend1!=null&&trend1<=-.7)){outlook='Possível mudança de tendência';explanation='A pressão mudou de direção na última hora em relação à variação de 3 horas. É cedo para prever melhora ou instabilidade.';}
+  }else if(trend1!=null){
+    outlook=trend1<=-.7?'Pressão começando a cair':trend1>=.7?'Pressão começando a subir':'Pressão pouco variável';
+    explanation='Sinal preliminar baseado somente na última hora. Aguarde 3 horas de histórico para uma interpretação mais consistente.';
+  }else if(basis!=null){outlook='Tendência de curto prazo indisponível';explanation='Existem dados antigos para comparação, mas faltam janelas válidas de 1 ou 3 horas.';}
+  return {title,detail,trend1,trend3,trend6,trend24,outlook,explanation,basis,referenceTs:end,windowMinutes:15,windows:Object.fromEntries(hours.map((h,i)=>[h,{mean:means[i],count:windows[i].results?.[0]?.n||0}]))};
 }
 async function latestReading(db,id){
   await ensureLiveTable(db);
@@ -187,14 +205,28 @@ export async function sentinelaCloud(req,env,autorizado) {
     }
     if(path===BASE+'/api/readings'&&method==='GET'){
       const id=url.searchParams.get('device'),days=Number(url.searchParams.get('days')||1);
-      if(!idOk(id)||![1/24,1,7,30].includes(days))return erro('Parâmetros inválidos.');
+      if(!idOk(id)||![1/24,3/24,6/24,12/24,1,7,30].includes(days))return erro('Parâmetros inválidos.');
       const device=await db.prepare('SELECT id,name,enabled FROM sentinela_devices WHERE id=?').bind(id).first();if(!device)return erro('Dispositivo não encontrado.',404);
       const latest=await latestReading(db,id);
       if(url.searchParams.get('live')==='1')return json({device,latest});
-      const interval=days===1/24?30000:days===1?300000:days===7?900000:3600000;
-      const since=Date.now()-days*86400000;
-      const {results}=await db.prepare('SELECT MAX(ts) ts, AVG(temperature) temperature, AVG(humidity) humidity, AVG(pressure) pressure, AVG(pressureMSL) pressureMSL, AVG(dewPoint) dewPoint, AVG(heatIndex) heatIndex, AVG(motionScore) motionScore, MAX(motionDetected) motionDetected, AVG(rssi) rssi FROM sentinela_readings WHERE device_id=? AND ts>=? GROUP BY CAST(ts / ? AS INTEGER) ORDER BY ts LIMIT 1000').bind(id,since,interval).all();
-      const pressureSummary=await getPressureSummary(db,id,latest);return json({device,latest,history:results,days,interval,pressureSummary});
+      const now=Date.now();
+      const requestedEnd=url.searchParams.get('end');
+      const end=requestedEnd===null?now:Math.min(Number(requestedEnd),now);
+      if(!Number.isSafeInteger(end)||end<0)return erro('Data inválida.');
+      const since=end-days*86400000;
+      // Última hora: registros individuais. Períodos maiores são agregados.
+      const interval=days===1/24?0:days<=6/24?60000:days===12/24?120000:days===1?300000:days===7?900000:3600000;
+      const validP='pressure BETWEEN 850 AND 1100';
+      const validMSL=validP+' AND pressureMSL BETWEEN 850 AND 1100';
+      const metrics=['temperature','humidity','motionScore'];
+      const aggregation=metrics.flatMap(k=>['AVG('+k+') '+k,'MIN('+k+') '+k+'Min','MAX('+k+') '+k+'Max','COUNT('+k+') '+k+'Count']).join(', ');
+      const pressureAggregate=[['pressure',validP],['pressureMSL',validMSL]].flatMap(([k,p])=>{const col='CASE WHEN '+p+' THEN '+k+' END';return ['AVG('+col+') '+k,'MIN('+col+') '+k+'Min','MAX('+col+') '+k+'Max','COUNT('+col+') '+k+'Count'];}).join(', ');
+      const raw='SELECT ts,temperature,humidity,pressure AS pressureRaw,CASE WHEN '+validP+' THEN pressure END pressure,CASE WHEN '+validMSL+' THEN pressureMSL END pressureMSL,dewPoint,heatIndex,motionScore,motionDetected,rssi,1 sampleCount,CASE WHEN pressure IS NOT NULL AND NOT ('+validP+') THEN 1 ELSE 0 END invalidPressureCount FROM sentinela_readings WHERE device_id=? AND ts>=? AND ts<=? ORDER BY ts LIMIT 1000';
+      const grouped='SELECT MAX(ts) ts, MIN(ts) firstTs, COUNT(*) sampleCount, '+aggregation+', '+pressureAggregate+', SUM(CASE WHEN pressure IS NOT NULL AND NOT ('+validP+') THEN 1 ELSE 0 END) invalidPressureCount, AVG(dewPoint) dewPoint, AVG(heatIndex) heatIndex, MAX(motionDetected) motionDetected, AVG(rssi) rssi FROM sentinela_readings WHERE device_id=? AND ts>=? AND ts<=? GROUP BY CAST(ts / ? AS INTEGER) ORDER BY ts LIMIT 1000';
+      const statement=db.prepare(interval?grouped:raw);
+      const {results}=await (interval?statement.bind(id,since,end,interval):statement.bind(id,since,end)).all();
+      const pressureSummary=await getPressureSummary(db,id,latest,true);
+      return json({device,latest,history:results,days,interval,windowStart:since,windowEnd:end,pressureSummary});
     }
     return erro('Não encontrado ou método inválido.',404);
   }catch(e){console.log('Sentinela Cloud: falha de banco',e?.name);return erro('Banco indisponível ou não inicializado. Use a opção Inicializar banco.',503);}
