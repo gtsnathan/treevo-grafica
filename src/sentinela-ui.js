@@ -23,6 +23,10 @@ export const painel = String.raw`<!doctype html>
 @media(max-width:620px){.charts,.station-tools{grid-template-columns:1fr}.hero{gap:11px;margin-bottom:15px}.hero-meta{font-size:11px}.hero-meta strong{font-size:14px}.header-inner{gap:9px}.brand{font-size:17px}.brand-sub{font-size:10px}.brand-icon{width:37px;height:37px}.header-end{gap:0}.status{font-size:10px;padding:7px 8px}.wrap{padding-left:13px;padding-right:13px}.sidebar{margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px}.nav-item{font-size:12px;gap:4px;padding:9px 8px}.nav-icon{width:17px}.controls-bar{padding:12px;align-items:stretch;flex-direction:column;gap:10px}.station-picker{max-width:none}.controls-bar .controls{justify-content:stretch}.controls-bar .controls button{flex:1}.metric-grid{gap:8px}.metric{min-height:148px;padding:12px}.metric .value{font-size:clamp(25px,7.1vw,33px);margin-top:13px}.metric .value .unit{font-size:12px}.metric.motion .value{font-size:22px}.metric-label{font-size:11px;gap:6px}.hint{font-size:11px}.forecast{padding:17px}.trend-grid{gap:7px}.trend{padding:9px}.trend strong{font-size:19px}.section-head{align-items:start}.history-top{width:100%;justify-content:space-between}.history-top select{flex:1;min-width:110px}.chart-card{padding:14px}.chart{height:205px}.health-grid{gap:8px}.health{padding:13px;min-height:105px}.health strong{font-size:19px}.footer{font-size:10px}th,td{padding:10px 12px}}
 @media(max-width:340px){.metric .value{font-size:24px}.metric.motion .value{font-size:19px}.nav-icon{display:none}.nav-item{padding:9px 7px}.status{font-size:9px}.brand{font-size:15px}.trend strong{font-size:17px}.hero .updated{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Histórico legível no celular e análise meteorológica */
+.forecast{display:block;padding:21px}.forecast-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:15px}.outlook-badge{font-size:11px;font-weight:650;background:#0e251f;border:1px solid #3c6557;color:#b2eaca;border-radius:9px;padding:7px 10px;white-space:nowrap}.forecast .trend-grid{margin-top:18px;grid-template-columns:repeat(4,minmax(0,1fr))}.analysis-meta{font-size:11px;color:#b0c5ba;margin-top:9px}.history-toolbar{display:grid;gap:13px;padding:16px;margin-bottom:12px}.periods{display:flex;gap:6px;flex-wrap:wrap}.periods button{min-height:37px;min-width:43px;padding:7px 12px;font-size:12px;background:#14272d}.periods button[aria-pressed="true"]{color:#baf0d8;background:#214837;border-color:#5d9b80}.history-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.date-control{display:flex;flex-direction:column;gap:4px;flex:1;max-width:245px;min-width:150px}.date-control label{font-size:11px;color:var(--muted)}.date-control input{width:100%;min-width:0}.history-summary{margin:0 0 0;font-size:12px}.history-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 12px}.history-info .card{padding:13px;min-height:96px}.history-info small{display:block;font-size:11px}.history-info strong{display:block;font-variant-numeric:tabular-nums;font-size:19px;line-height:1.25;letter-spacing:-.4px;margin-top:7px;color:var(--ink);overflow-wrap:anywhere}.history-info .sub{font-size:11px;color:var(--muted);margin-top:5px}.historical-summary{padding:16px;margin:0 0 12px;background:linear-gradient(128deg,#152c28,#12242a);border-color:#36594d}.historical-summary h3{color:var(--mint);font-size:17px;margin-bottom:6px}.historical-summary p{color:#b9cfca;font-size:13px;margin-top:5px}.charts .pressure-main{grid-column:1/-1}.pressure-main .chart{height:285px}.chart-help{font-size:11px;color:var(--muted);margin-top:9px}.history-filter-note{font-size:11px;color:var(--muted)}.table-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 15px;border-top:1px solid var(--line);flex-wrap:wrap}.table-controls button{min-height:35px;font-size:12px;padding:7px 12px}.table-controls span{font-size:11px;color:var(--muted)}.delta-up{color:var(--mint)}.delta-down{color:var(--amber)}.table-sub{display:block;font-size:10px;color:var(--muted);margin-top:3px}.historical-note{color:var(--muted);font-size:12px;margin:8px 0 16px}.chart-stats strong{font-size:15px}.chart-stat-note{font-size:11px;color:var(--dim);margin-top:6px}.forecast-notes{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.forecast p{max-width:none}.forecast .footnote{margin-top:11px}.history-toolbar button{white-space:nowrap}.report-link{display:inline-block;border:1px solid #446957;border-radius:10px;padding:10px 12px;color:var(--mint);font-size:12px;font-weight:650;margin-top:12px}.report-link:hover{background:#193c30}.pressure-note{color:var(--muted);font-size:11px}.chart-selected{border-color:#426c59}.sample-caption{font-size:11px;color:var(--muted)}.history-progress{display:flex;justify-content:space-between;gap:8px;align-items:center}
+@media(max-width:620px){.forecast-main{grid-template-columns:1fr;gap:6px}.outlook-badge{justify-self:start}.forecast .trend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.forecast .trend strong{font-size:23px}.history-info{grid-template-columns:1fr 1fr}.history-info .card:first-child{grid-column:1/-1;min-height:auto}.history-info .card{padding:12px}.history-info strong{font-size:17px}.history-toolbar{padding:13px}.periods button{flex:1 0 auto;padding:7px 10px;min-width:43px}.history-controls .date-control{max-width:none}.history-controls button{flex:1}.pressure-main .chart{height:235px}.table-scroll table{white-space:normal;font-size:11px;min-width:0}.table-scroll td,.table-scroll th{padding:10px 7px;line-height:1.25}.table-scroll th:last-child,.table-scroll td:last-child{display:none}.table-scroll th:first-child{min-width:68px}.table-scroll td:first-child{font-size:11px}.historical-summary p{font-size:12px}.chart-stats strong{font-size:14px}}
 </style>
 </head>
 <body>
@@ -50,23 +54,36 @@ export const painel = String.raw`<!doctype html>
 <article id="pressureMetric" class="card metric press"><div class="metric-label">Pressão atmosférica</div><div class="value" id="pressure">—</div><div class="hint" id="pressureHint">Pressão local —</div><canvas id="sparkPress" class="metric-spark" aria-hidden="true"></canvas></article>
 <article id="motionMetric" class="card metric motion"><div class="metric-label">Movimento estimado</div><div class="value" id="movement">—</div><div class="hint" id="motionHint">Estimativa por Wi-Fi</div><div class="track" aria-hidden="true"><span id="motionBar"></span></div></article>
 </div>
-<article class="card forecast"><div><div class="forecast-kicker">Tendência barométrica</div><h2 id="weather">Coletando histórico</h2><p id="weatherDetail">Aguardando dados de pressão válidos.</p><div class="footnote">Indicação experimental baseada nos sensores, não uma previsão oficial.</div></div><div class="trend-grid">
+<article class="card forecast"><div class="forecast-main"><div><div class="forecast-kicker">Tendência para as próximas horas</div><h2 id="weather">Coletando histórico</h2><p id="weatherDetail">Aguardando dados de pressão válidos.</p><p class="analysis-meta" id="forecastBasis">Origem: histórico de pressão da estação.</p></div><span class="outlook-badge" id="forecastConfidence">Aguardando dados</span></div>
+<div class="trend-grid">
+<div class="trend"><span>Última 1 h</span><strong id="trend1" class="unknown">—</strong><span id="trend1label">Sem histórico</span></div>
 <div class="trend"><span>Últimas 3 h</span><strong id="trend3" class="unknown">—</strong><span id="trend3label">Sem histórico</span></div>
 <div class="trend"><span>Últimas 6 h</span><strong id="trend6" class="unknown">—</strong><span id="trend6label">Sem histórico</span></div>
-<div class="trend"><span>Últimas 24 h</span><strong id="trend24" class="unknown">—</strong><span id="trend24label">Sem histórico</span></div></div></article>
+<div class="trend"><span>Últimas 24 h</span><strong id="trend24" class="unknown">—</strong><span id="trend24label">Sem histórico</span></div></div>
+<p class="footnote">Estimativa barométrica experimental. Não indica probabilidade de chuva nem garante sol. Usa pressão local; a previsão depende também de outras variáveis.</p><a class="report-link" href="#history">Ver histórico e medições ↓</a></article>
 </div>
 </section>
 <section id="history" class="section">
-<div class="section-head"><div><h2>Histórico de medições</h2><p>Selecione o período. Toque em um gráfico para consultar os valores.</p></div><div class="history-top"><label for="days" class="muted">Período</label><select id="days"><option value="0.041666666666666664">Última hora</option><option value="1">24 horas</option><option value="7">7 dias</option><option value="30">30 dias</option></select><button id="csv">Exportar CSV</button></div></div>
-<div class="history-summary"><span id="historyCount">Nenhuma amostra</span><span id="historyInterval">—</span></div>
-<div class="charts">
+<div class="section-head"><div><h2>Histórico de medições</h2><p>Veja os registros armazenados e compare a evolução no tempo.</p></div></div>
+<div class="card history-toolbar"><label class="muted" for="days">Período a analisar</label><select id="days" hidden aria-hidden="true" tabindex="-1"><option value="0.041666666666666664">1 h</option><option value="0.125">3 h</option><option value="0.25" selected>6 h</option><option value="0.5">12 h</option><option value="1">24 h</option><option value="7">7 dias</option><option value="30">30 dias</option></select>
+<div class="periods" id="periods" aria-label="Período do histórico"><button data-days="0.041666666666666664" aria-pressed="false">1 h</button><button data-days="0.125" aria-pressed="false">3 h</button><button data-days="0.25" aria-pressed="true">6 h</button><button data-days="0.5" aria-pressed="false">12 h</button><button data-days="1" aria-pressed="false">24 h</button><button data-days="7" aria-pressed="false">7 d</button><button data-days="30" aria-pressed="false">30 d</button></div>
+<div class="history-controls"><div class="date-control"><label for="historyDate">Consultar data (até o fim do dia)</label><input type="date" id="historyDate" aria-label="Data final do histórico"></div><button id="historyNow">Até agora</button><button id="historyLast">Até último envio</button><button id="csv">Exportar CSV</button></div>
+<div class="history-summary"><span id="historyCount">Nenhuma amostra</span><span id="historyInterval">—</span></div></div>
+<div class="history-info">
+<div class="card"><small>Registros encontrados</small><strong id="totalSamples">—</strong><div class="sub" id="sampleRange">Aguardando histórico</div></div>
+<div class="card"><small>Variação da pressão no período</small><strong id="periodDelta">—</strong><div class="sub" id="periodDeltaDetail">Entre primeiro e último registro válido</div></div>
+<div class="card"><small>Variação da temperatura</small><strong id="periodTempDelta">—</strong><div class="sub" id="periodTempDetail">Entre primeiro e último registro válido</div></div>
+</div>
+<div class="card historical-summary"><h3 id="historicTitle">Resumo do período</h3><p id="historicDetails">Aguardando medições registradas.</p><p id="historyQuality" class="pressure-note"></p></div>
+<p class="historical-note" id="historyCoverage">As linhas são interrompidas quando faltam registros.</p>
+<div class="charts"><article class="card chart-card pressure-main" style="--accent:var(--mint)"><div class="chart-head"><h3 class="chart-label" id="pressureChartLabel">Pressão local</h3><span class="chart-unit">hPa</span></div><p class="chart-help">Pressão local em hPa · toque na linha para consultar valor e horário.</p><canvas class="chart" id="chartPress" role="img" aria-label="Histórico de pressão"></canvas><div class="chart-stats" id="statsPress"><span class="stat-empty">Sem dados</span></div></article>
 <article class="card chart-card" style="--accent:var(--amber)"><div class="chart-head"><h3 class="chart-label">Temperatura</h3><span class="chart-unit">°C</span></div><canvas class="chart" id="chartTemp" role="img" aria-label="Histórico de temperatura"></canvas><div class="chart-stats" id="statsTemp"><span class="stat-empty">Sem dados</span></div></article>
 <article class="card chart-card" style="--accent:var(--blue)"><div class="chart-head"><h3 class="chart-label">Umidade relativa</h3><span class="chart-unit">%</span></div><canvas class="chart" id="chartHum" role="img" aria-label="Histórico de umidade"></canvas><div class="chart-stats" id="statsHum"><span class="stat-empty">Sem dados</span></div></article>
-<article class="card chart-card" style="--accent:var(--mint)"><div class="chart-head"><h3 class="chart-label" id="pressureChartLabel">Pressão local</h3><span class="chart-unit">hPa</span></div><canvas class="chart" id="chartPress" role="img" aria-label="Histórico de pressão"></canvas><div class="chart-stats" id="statsPress"><span class="stat-empty">Sem dados</span></div></article>
+
 <article class="card chart-card" style="--accent:var(--violet)"><div class="chart-head"><h3 class="chart-label">Intensidade de movimento</h3><span class="chart-unit">pontos</span></div><canvas class="chart" id="chartMotion" role="img" aria-label="Histórico de movimento"></canvas><div class="chart-stats" id="statsMotion"><span class="stat-empty">Sem dados</span></div></article>
 </div>
-<div class="card table-card"><div class="table-head"><h3>Amostras recentes</h3><small>Últimos 12 pontos do período selecionado</small></div><div class="table-scroll" tabindex="0" aria-label="Tabela de medições"><table><thead><tr><th>Data e hora</th><th>Temperatura</th><th>Umidade</th><th>Pressão local</th><th>Movimento</th></tr></thead><tbody id="historyRows"><tr><td colspan="5" class="table-empty">Nenhuma medição registrada.</td></tr></tbody></table></div></div>
-</section>
+
+<div class="card table-card"><div class="table-head"><h3>Registros detalhados</h3><small id="tableDescription">Data e hora de cada registro · 20 por página</small></div><div class="table-scroll" tabindex="0" aria-label="Tabela de medições"><table><thead><tr><th>Data / hora</th><th>Temp.</th><th>Umid.</th><th>Pressão</th><th>Variação*</th><th>Movimento</th></tr></thead><tbody id="historyRows"><tr><td colspan="6" class="table-empty">Nenhuma medição registrada.</td></tr></tbody></table></div><div class="table-controls"><button id="tablePrev" disabled>← Anteriores</button><span id="tablePage">0 registros</span><button id="tableNext" disabled>Mais antigos →</button></div><div class="table-head"><small>* Diferença em hPa em relação ao registro imediatamente anterior disponível. Pressão local; grupos exibem médias.</small></div></div></section>
 <section id="diagnostics" class="section">
 <div class="section-head"><div><h2>Diagnóstico da estação</h2><p>Estado do sensor, conexão e atividade estimada.</p></div></div>
 <div class="health-grid">
@@ -91,7 +108,7 @@ export const painel = String.raw`<!doctype html>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),BASE='/sentinela-cloud/api/';
-let devices=[],history=[],current=null,pressureSummary=null,currentDevice=null,loading=false,pending=false,listReady=false,auto=true,connectionError=false,interval=null,selectedPeriod=null;
+let devices=[],history=[],current=null,pressureSummary=null,currentDevice=null,loading=false,pending=false,listReady=false,auto=true,connectionError=false,interval=null,selectedPeriod=null,windowStart=null,windowEnd=null,endMode='now',anchorEnd=null,tablePage=0;
 const hover={},finite=n=>typeof n==='number'&&Number.isFinite(n),validPressure=n=>finite(n)&&n>=850&&n<=1100;
 const fmt=(n,d=1)=>finite(n)?n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const unit=(n,u,d=1)=>fmt(n,d)+(finite(n)?' '+u:'');
@@ -104,7 +121,7 @@ function value(id,n,u,d=1){const el=$(id);el.textContent=fmt(n,d);if(finite(n)){
 function bar(id,n){$(id).style.width=clamp(finite(n)?n:0,0,100)+'%';}
 function ageText(ms){const s=Math.floor(Math.max(0,ms)/1000);return s<5?'Agora mesmo':s<60?'Há '+s+' s':s<3600?'Há '+Math.floor(s/60)+' min':s<86400?'Há '+Math.floor(s/3600)+' h':'Há '+Math.floor(s/86400)+' dias';}
 function signal(n){return !finite(n)?0:n>=-55?4:n>=-67?3:n>=-75?2:1;}
-function pressureKey(){return history.some(r=>validPressure(r.pressure)&&validPressure(r.pressureMSL))&&current&&validPressure(current.pressure)&&validPressure(current.pressureMSL)?'pressureMSL':'pressure';}
+function pressureKey(){return 'pressure';}
 function valid(r,key){return finite(r[key])&&(!(key==='pressure'||key==='pressureMSL')||(validPressure(r.pressure)&&validPressure(r[key])));}
 function trend(id,n,hide){const el=$(id);el.className=!finite(n)||hide?'unknown':n>=.3?'up':n<=-.3?'down':'';el.textContent=hide||!finite(n)?'—':(n>0?'+':'')+fmt(n);if(!hide&&finite(n)){const s=document.createElement('span');s.className='small-unit';s.textContent='hPa';el.append(s);}set(id+'label',hide||!finite(n)?'Sem histórico':n>=.3?'↗ Subindo':n<=-.3?'↘ Caindo':'→ Estável');}
 async function api(path,method='GET',data){const response=await fetch(BASE+path,{method,cache:'no-store',credentials:'same-origin',...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});let result;try{result=await response.json();}catch{throw Error('O servidor do Sentinela não respondeu.');}if(!response.ok)throw Error(result.erro||('Erro '+response.status));return result;}
@@ -119,9 +136,13 @@ function updateClock(){
  const suspect=!validPressure(r.pressure),detected=r.motionDetected===1||r.motionDetected===true,absent=r.motionDetected===0||r.motionDetected===false;
  set('movement',!fresh?'Sem sinal':detected?'Detectado':absent?'Não detectado':'—');$('motionMetric').classList.toggle('detected',!!fresh&&detected);bar('motionBar',fresh?r.motionScore:0);
  set('motionHint',fresh?'Intensidade '+fmt(r.motionScore,2)+' / 100':'Aguardando atualização');
- set('weather',!fresh?'Dados desatualizados':suspect?'Pressão em verificação':pressureSummary?.title||'Coletando histórico');
- set('weatherDetail',!fresh?'A estação precisa transmitir novamente antes de interpretar as condições atuais.':suspect?'Leitura fora da faixa regional esperada (850–1.100 hPa) ou ausente. Verifique o sensor; o valor não entra na análise.':pressureSummary?.detail||'Aguardando histórico suficiente para interpretar a pressão.');
- for(const k of ['trend3','trend6','trend24'])trend(k,pressureSummary?.[k],suspect||!fresh);
+ const p=pressureSummary,hasBasis=p&&p.basis!=null,ref=p?.referenceTs;
+ set('weather',!fresh?'Previsão suspensa — sem dados recentes':suspect?'Pressão em verificação':p?.outlook||p?.title||'Coletando histórico');
+ set('weatherDetail',!fresh?'A estação precisa voltar a transmitir. As variações abaixo, quando disponíveis, referem-se à última análise registrada.':suspect?'A leitura atual está fora da faixa regional esperada (850–1.100 hPa) ou ausente. O valor é excluído da análise.':p?.explanation||p?.detail||'Aguardando histórico suficiente para interpretar a pressão.');
+ set('forecastConfidence',!fresh?'Sem atualização':suspect?'Verificar sensor':p?.trend3!=null?'Tendência de 3 h':p?.trend1!=null?'Sinal preliminar (1 h)':'Dados insuficientes');
+ set('forecastBasis',ref?'Análise até '+date(ref)+' · diferença entre médias de janelas de 15 min. '+(hasBasis?'Comparação baseada em dados reais.':'Faltam janelas válidas para comparação.'):'Aguardando histórico de pressão válido.');
+ for(const k of ['trend1','trend3','trend6','trend24'])trend(k,p?.[k],suspect);
+
 }
 function renderLatest(){
  const r=current,d=currentDevice;$('empty').hidden=!!r;$('liveMetrics').hidden=!r;set('stationLocation',r?.cityName||d?.name||'Selecione uma estação.');
@@ -135,7 +156,16 @@ function renderLatest(){
  set('pressureChartLabel',pressureKey()==='pressureMSL'?'Pressão ao nível do mar':'Pressão local');
  updateClock();
 }
-function renderStats(id,vals,u){const el=$(id);el.replaceChildren();if(!vals.length){const s=document.createElement('span');s.className='stat-empty';s.textContent='Sem dados válidos';el.append(s);return;}const avg=vals.reduce((a,b)=>a+b,0)/vals.length;for(const [label,n] of [['Mínima',Math.min(...vals)],['Média',avg],['Máxima',Math.max(...vals)]]){const box=document.createElement('div'),name=document.createElement('span'),v=document.createElement('strong'),suffix=document.createElement('span');name.className='stat-name';name.textContent=label;v.textContent=fmt(n)+' ';suffix.className='stat-unit';suffix.textContent=u;v.append(suffix);box.append(name,v);el.append(box);}}
+function aggregateStats(rows,key){
+ let count=0,sum=0,min=Infinity,max=-Infinity;
+ for(const r of rows){if(!valid(r,key))continue;const n=finite(r[key+'Count'])?r[key+'Count']:1;if(n<=0)continue;count+=n;sum+=r[key]*n;min=Math.min(min,finite(r[key+'Min'])?r[key+'Min']:r[key]);max=Math.max(max,finite(r[key+'Max'])?r[key+'Max']:r[key]);}
+ return count?{min,max,avg:sum/count,count}:null;
+}
+function renderStats(id,rows,key,u){const el=$(id),stat=aggregateStats(rows,key);el.replaceChildren();if(!stat){const t=document.createElement('span');t.className='stat-empty';t.textContent='Sem dados válidos';el.append(t);return;}for(const [label,n] of [['Mínima',stat.min],['Média',stat.avg],['Máxima',stat.max]]){const box=document.createElement('div'),name=document.createElement('span'),v=document.createElement('strong'),suffix=document.createElement('span');name.className='stat-name';name.textContent=label;v.textContent=fmt(n)+' ';suffix.className='stat-unit';suffix.textContent=u;v.append(suffix);box.append(name,v);el.append(box);}}
+function dateShort(t,full=false){return new Date(t).toLocaleString('pt-BR',full?{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'});}
+function gapLimit(){return Math.max(90000,(interval||0)*3);}
+function signed(n,u){return finite(n)?(n>0?'+':'')+fmt(n)+' '+u:'—';}
+function histBounds(){const fallbackEnd=windowEnd||anchorEnd||Date.now(),fallbackStart=windowStart||fallbackEnd-Number(selectedPeriod||$('days').value)*86400000;if(!history.length)return [fallbackStart,fallbackEnd];const first=history[0].firstTs||history[0].ts,last=history[history.length-1].ts;const span=last-first;if(span<1000)return [Math.max(fallbackStart,first-45000),Math.min(fallbackEnd,last+45000)];const pad=Math.max(1000,span*.018);return [Math.max(fallbackStart,first-pad),Math.min(fallbackEnd,last+pad)];}
 function draw(id,key,color,unitLabel,statId){
  const c=$(id),box=c.getBoundingClientRect();if(!box.width)return;
  const w=box.width,h=box.height,ratio=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);
@@ -145,16 +175,16 @@ function draw(id,key,color,unitLabel,statId){
  if(!data.length){x.textAlign='center';x.fillText('Sem medições para este período',w/2,h/2);return;}
  const vals=data.map(r=>r[key]),min=Math.min(...vals),max=Math.max(...vals),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
  const left=46,right=w-12,top=17,bottom=h-32,pad=Math.max((max-min)*.14,.3);
- let lo=min-pad,hi=max+pad;if(key==='humidity'){lo=Math.max(0,lo);hi=Math.min(100,hi)}if(key==='motionScore'){lo=Math.max(0,lo);hi=Math.min(100,hi);}
+ let lo=min-pad,hi=max+pad;if(key==='humidity'){lo=Math.max(0,lo);hi=Math.min(100,hi)}if(key==='motionScore'){lo=Math.max(0,lo);}
  if(hi<=lo)hi=lo+1;
- const days=Number(selectedPeriod||$('days').value),finish=Date.now(),begin=finish-days*86400000;
+ const days=Number(selectedPeriod||$('days').value),[begin,last]=histBounds(),finish=Math.max(begin+1000,last);
  const xx=t=>left+(right-left)*Math.max(0,Math.min(1,(t-begin)/(finish-begin))),yy=y=>bottom-(y-lo)*(bottom-top)/(hi-lo);
- const axisDate=t=>new Date(t).toLocaleString('pt-BR',days<=1?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit'});
+ const axisDate=t=>dateShort(t,false);const axisLabel=t=>days>1?new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):axisDate(t);
  x.textAlign='right';x.textBaseline='middle';
  for(let i=0;i<=4;i++){const val=lo+(hi-lo)*i/4,y=yy(val);x.strokeStyle='#314147';x.beginPath();x.moveTo(left,y);x.lineTo(right,y);x.stroke();x.fillStyle='#a4b7b8';x.fillText(fmt(val,1),left-7,y);}
  for(let i=0;i<=4;i++){const px=left+(right-left)*i/4,t=begin+(finish-begin)*i/4;
- x.strokeStyle='#27383d';x.beginPath();x.moveTo(px,top);x.lineTo(px,bottom);x.stroke();x.textAlign=i===0?'left':i===4?'right':'center';x.fillStyle='#a4b7b8';x.fillText(axisDate(t),px,bottom+17);}
- const gap=days<1?90000:days===1?900000:days===7?2700000:10800000,segments=[];let seg=[];
+ x.strokeStyle='#27383d';x.beginPath();x.moveTo(px,top);x.lineTo(px,bottom);x.stroke();x.textAlign=i===0?'left':i===4?'right':'center';x.fillStyle='#a4b7b8';x.fillText(axisLabel(t),px,bottom+17);}
+ const gap=gapLimit(),segments=[];let seg=[];
  for(const r of data){if(seg.length&&r.ts-seg[seg.length-1].ts>gap){segments.push(seg);seg=[];}seg.push(r);}if(seg.length)segments.push(seg);
  const gradient=x.createLinearGradient(0,top,0,bottom);gradient.addColorStop(0,color+'55');gradient.addColorStop(1,color+'00');
  for(const s of segments){if(s.length>1){
@@ -164,18 +194,71 @@ function draw(id,key,color,unitLabel,statId){
  if(hover[id]!=null){const target=begin+(finish-begin)*Math.max(0,Math.min(1,(hover[id]*w-left)/(right-left)));const nearest=data.reduce((a,b)=>Math.abs(a.ts-target)<=Math.abs(b.ts-target)?a:b);
  const px=xx(nearest.ts),py=yy(nearest[key]);x.strokeStyle='#718a8e';x.setLineDash([4,4]);x.beginPath();x.moveTo(px,top);x.lineTo(px,bottom);x.stroke();x.setLineDash([]);
  x.fillStyle=color;x.beginPath();x.arc(px,py,5,0,Math.PI*2);x.fill();x.strokeStyle='#0e171a';x.lineWidth=2;x.stroke();
- const label=fmt(nearest[key])+' '+unitLabel+' · '+axisDate(nearest.ts);x.font='bold 12px system-ui';const tw=Math.min(w-8,x.measureText(label).width+20),tx=Math.min(w-tw-4,Math.max(4,px-tw/2)),ty=Math.max(3,py-35);
+ const label=fmt(nearest[key])+' '+unitLabel+' · '+dateShort(nearest.ts,true);x.font='bold 12px system-ui';const tw=Math.min(w-8,x.measureText(label).width+20),tx=Math.min(w-tw-4,Math.max(4,px-tw/2)),ty=Math.max(3,py-35);
  x.fillStyle='#0b1519';x.fillRect(tx,ty,tw,27);x.fillStyle='#e7f0ef';x.textAlign='center';x.fillText(label,tx+tw/2,ty+14,tw-8);
  }
 }
 
 const specs=()=>[['chartTemp','temperature','#f0b56f','°C','statsTemp'],['chartHum','humidity','#82c2ec','%','statsHum'],['chartPress',pressureKey(),'#92e4be','hPa','statsPress'],['chartMotion','motionScore','#c4a5f1','pts','statsMotion']];
-function spark(id,key,color){const c=$(id),rect=c.getBoundingClientRect();if(!rect.width)return;const w=rect.width,h=rect.height,dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);const a=history.filter(r=>valid(r,key)).slice(-40);if(!a.length)return;const nums=a.map(r=>r[key]),lo=Math.min(...nums),hi=Math.max(...nums);const first=a[0].ts,span=Math.max(1,a[a.length-1].ts-first),px=r=>3+(w-6)*(r.ts-first)/span,py=r=>hi===lo?h/2:4+(h-8)*(hi-r[key])/(hi-lo);x.strokeStyle=color;x.fillStyle=color;x.lineWidth=1.7;x.lineJoin='round';x.lineCap='round';if(a.length===1){x.beginPath();x.arc(w-5,h/2,2.5,0,Math.PI*2);x.fill();return;}const gap=Number(selectedPeriod)<1?90000:Number(selectedPeriod)===1?900000:Number(selectedPeriod)===7?2700000:10800000;x.beginPath();for(let i=0;i<a.length;i++){if(i===0||a[i].ts-a[i-1].ts>gap)x.moveTo(px(a[i]),py(a[i]));else x.lineTo(px(a[i]),py(a[i]));}x.stroke();x.beginPath();x.arc(px(a[a.length-1]),py(a[a.length-1]),2.5,0,Math.PI*2);x.fill();}
-function graphs(stats=false){for(const s of specs()){draw(...s);if(stats)renderStats(s[4],history.filter(r=>valid(r,s[1])).map(r=>r[s[1]]),s[3]);}spark('sparkTemp','temperature','#f0b56f');spark('sparkPress',pressureKey(),'#92e4be');}
-function renderHistory(){set('historyCount',history.length.toLocaleString('pt-BR')+(history.length===1?' ponto registrado':' pontos registrados'));const n=Number(selectedPeriod||$('days').value);set('historyInterval',history.length?(n<1?'Agrupado em 30 segundos':n===1?'Agrupado em 5 minutos':n===7?'Agrupado em 15 minutos':'Agrupado em 1 hora'):'Sem dados no período');$('csv').disabled=!history.length;const tbody=$('historyRows');tbody.replaceChildren();if(!history.length){const tr=tbody.insertRow(),td=tr.insertCell();td.colSpan=5;td.className='table-empty';td.textContent='Nenhuma medição registrada.';}else for(const r of history.slice(-12).reverse()){const tr=tbody.insertRow();const vals=[date(r.ts),unit(r.temperature,'°C'),unit(r.humidity,'%'),unit(r.pressure,'hPa'),unit(r.motionScore,'pts',0)];vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i===3&&!validPressure(r.pressure))td.className='bad-reading';});}set('pressureChartLabel',pressureKey()==='pressureMSL'?'Pressão ao nível do mar':'Pressão local');graphs(true);}
-function clearStation(){current=null;history=[];pressureSummary=null;selectedPeriod=null;currentDevice=devices.find(d=>d.id===$('device').value)||null;for(const k in hover)delete hover[k];renderLatest();renderHistory();}
+function spark(id,key,color){const c=$(id),rect=c.getBoundingClientRect();if(!rect.width)return;const w=rect.width,h=rect.height,dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);const a=history.filter(r=>valid(r,key)).slice(-40);if(!a.length)return;const nums=a.map(r=>r[key]),lo=Math.min(...nums),hi=Math.max(...nums);const first=a[0].ts,span=Math.max(1,a[a.length-1].ts-first),px=r=>3+(w-6)*(r.ts-first)/span,py=r=>hi===lo?h/2:4+(h-8)*(hi-r[key])/(hi-lo);x.strokeStyle=color;x.fillStyle=color;x.lineWidth=1.7;x.lineJoin='round';x.lineCap='round';if(a.length===1){x.beginPath();x.arc(w-5,h/2,2.5,0,Math.PI*2);x.fill();return;}const gap=gapLimit();x.beginPath();for(let i=0;i<a.length;i++){if(i===0||a[i].ts-a[i-1].ts>gap)x.moveTo(px(a[i]),py(a[i]));else x.lineTo(px(a[i]),py(a[i]));}x.stroke();x.beginPath();x.arc(px(a[a.length-1]),py(a[a.length-1]),2.5,0,Math.PI*2);x.fill();}
+function graphs(stats=false){for(const s of specs()){draw(...s);if(stats)renderStats(s[4],history,s[1],s[3]);}spark('sparkTemp','temperature','#f0b56f');spark('sparkPress',pressureKey(),'#92e4be');}
+
+function renderTable(){
+ const tbody=$('historyRows');tbody.replaceChildren();
+ const limit=20,pages=Math.max(1,Math.ceil(history.length/limit));tablePage=Math.max(0,Math.min(tablePage,pages-1));
+ const offset=tablePage*limit;
+ $('tablePrev').disabled=tablePage===0;$('tableNext').disabled=tablePage>=pages-1;
+ set('tablePage',history.length?(offset+1)+'–'+Math.min(offset+limit,history.length)+' de '+history.length:'Nenhum registro');
+ set('tableDescription',interval===0?'Registros individuais, mais recentes primeiro':'Médias dos intervalos, mais recentes primeiro');
+ if(!history.length){const tr=tbody.insertRow(),td=tr.insertCell();td.colSpan=6;td.className='table-empty';td.textContent='Nenhuma medição no período. Tente outra data ou intervalo.';return;}
+ for(let j=offset;j<Math.min(offset+limit,history.length);j++){
+   const i=history.length-1-j,r=history[i],before=history[i-1],tr=tbody.insertRow(),dt=new Date(r.ts),td=tr.insertCell(),d=document.createElement('span'),time=document.createElement('span');
+   d.textContent=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});time.className='table-sub';time.textContent=dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});td.append(d,time);
+   for(const k of ['temperature','humidity'])tr.insertCell().textContent=unit(r[k],k==='humidity'?'%':'°C');
+   const pc=tr.insertCell();pc.textContent=validPressure(r.pressure)?unit(r.pressure,'hPa'):finite(r.pressureRaw)?unit(r.pressureRaw,'hPa'):'—';
+   if(r.invalidPressureCount){const note=document.createElement('span');note.className='table-sub bad-reading';note.textContent=r.invalidPressureCount+' inválida'+(r.invalidPressureCount===1?'':'s');pc.append(note);if(!validPressure(r.pressure))pc.className='bad-reading';}
+   if(r.sampleCount>1){const note=document.createElement('span');note.className='table-sub';note.textContent=r.sampleCount+' amostras';pc.append(note);}
+   const diff=tr.insertCell(),delta=validPressure(r.pressure)&&before&&validPressure(before.pressure)?r.pressure-before.pressure:null;
+   diff.textContent=signed(delta,'');if(finite(delta))diff.className=delta>.05?'delta-up':delta<-.05?'delta-down':'';
+   tr.insertCell().textContent=unit(r.motionScore,'pts',0);
+ }
+}
+function spanLabel(ms){const minutes=Math.floor(Math.max(0,ms)/60000);if(minutes<1)return 'menos de 1 min';const days=Math.floor(minutes/1440),hours=Math.floor((minutes%1440)/60),min=minutes%60;return (days?days+' d ':'')+(hours?hours+' h ':'')+(min?min+' min':'')||'0 min';}
+function renderHistory(){
+ const total=history.reduce((n,r)=>n+(r.sampleCount||1),0);
+ const validRows=history.filter(r=>validPressure(r.pressure)),tempRows=history.filter(r=>finite(r.temperature));
+ const samples=validRows.reduce((n,r)=>n+(r.pressureCount??1),0),invalid=history.reduce((n,r)=>n+(r.invalidPressureCount||0),0);
+ const p0=validRows[0],p1=validRows.at(-1),t0=tempRows[0],t1=tempRows.at(-1),first=history[0],last=history.at(-1);
+ const pressureDelta=p0&&p1&&p0!==p1?p1.pressure-p0.pressure:null,tempDelta=t0&&t1&&t0!==t1?t1.temperature-t0.temperature:null;
+ set('historyCount',total.toLocaleString('pt-BR')+(total===1?' registro salvo':' registros salvos'));
+ set('historyInterval',history.length?(interval===0?'Registros individuais':history.length+' grupos · '+(interval<60000?interval/1000+' s':interval<3600000?interval/60000+' min':interval/3600000+' h')):'Sem dados no período');
+ $('csv').disabled=!history.length;
+ set('totalSamples',total.toLocaleString('pt-BR'));set('sampleRange',first?'De '+date(first.firstTs||first.ts)+' até '+date(last.ts):'Nenhum registro no período');
+ set('periodDelta',signed(pressureDelta,'hPa'));set('periodDeltaDetail',p0&&p1&&p0!==p1?unit(p0.pressure,'hPa')+' → '+unit(p1.pressure,'hPa'):'São necessários pelo menos dois pontos válidos');
+ set('periodTempDelta',signed(tempDelta,'°C'));set('periodTempDetail',t0&&t1&&t0!==t1?unit(t0.temperature,'°C')+' → '+unit(t1.temperature,'°C'):'São necessários pelo menos dois pontos válidos');
+ const absent=Math.max(0,total-samples-invalid);
+ const gaps=history.slice(1).reduce((n,r,i)=>n+(r.ts-history[i].ts>gapLimit()?1:0),0);
+ const missing=Number(windowEnd)>0&&windowStart!=null&&first?Math.max(0,(first.firstTs||first.ts)-windowStart)+Math.max(0,windowEnd-last.ts):0;
+ const incomplete=first&&missing>Math.max(gapLimit(),(windowEnd-windowStart)*.025);
+ set('historyCoverage',first?'Período real de dados: '+spanLabel(last.ts-(first.firstTs||first.ts))+'. '+(gaps?gaps+' lacuna'+(gaps>1?'s':'')+' entre registros. ':'')+(incomplete?'O período solicitado tem trechos sem dados nas extremidades. O gráfico mostra somente a faixa com registros.':'O gráfico mostra a faixa com registros; linhas são interrompidas quando faltam amostras.'):endMode==='now'?'Sem dados neste período. Tente um período maior ou “Até último envio”.':'Sem dados na data e no intervalo selecionados.');
+ const stats=aggregateStats(history,'pressure'),humid=aggregateStats(history,'humidity');
+ let title='Resumo do período',detail='Sem registros para analisar.';
+ if(first){
+   if(!finite(pressureDelta)){title='Pressão sem comparação suficiente';detail=samples?'Há leitura válida, mas faltam dois pontos em horários diferentes.':'Não há pressão válida neste período.';}
+   else{title=Math.abs(pressureDelta)<.3?'Pressão pouco variável no período':pressureDelta<0?'Pressão caiu no período':'Pressão subiu no período';detail='Do primeiro ao último ponto válido ('+spanLabel(p1.ts-p0.ts)+'), a pressão mudou '+signed(pressureDelta,'hPa')+'. Faixa medida: '+fmt(stats.min)+' a '+fmt(stats.max)+' hPa.';}
+   if(humid)detail+=' Umidade média: '+unit(humid.avg,'%')+'.';
+   if(gaps||incomplete)detail+=' Existem trechos sem medições; a variação não demonstra uma tendência contínua.';
+   if(finite(pressureDelta)&&p1.ts-p0.ts>=3600000&&Math.abs(pressureDelta)>=.7)detail+=pressureDelta<0?' Queda pode acompanhar instabilidade.':'Elevação pode acompanhar melhora do tempo.';
+ }
+ set('historicTitle',title);set('historicDetails',detail);
+ set('historyQuality',total?'Pressão: '+samples+' leitura'+(samples===1?' válida':'s válidas')+(invalid?' · '+invalid+' fora da faixa (excluídas)':'')+(absent?' · '+absent+' sem leitura':'')+(interval===0?'. Registros individuais.':'. Valores agrupados não são medições individuais.'):'');
+ set('pressureChartLabel','Pressão local');renderTable();graphs(true);
+}
+function clearHistory(){history=[];selectedPeriod=null;windowStart=null;windowEnd=null;tablePage=0;for(const k in hover)delete hover[k];renderHistory();}
+function clearStation(){current=null;pressureSummary=null;currentDevice=devices.find(d=>d.id===$('device').value)||null;anchorEnd=null;endMode='now';$('historyDate').value='';renderLatest();clearHistory();}
+function endParam(){return endMode==='now'?'':endMode==='last'?String(anchorEnd||''):endMode==='date'&&$('historyDate').value?String(new Date($('historyDate').value+'T23:59:59.999').getTime()):'';}
 function selectStation(){connectionError=false;clearStation();renderStations();refresh(false);}
-async function refresh(relist=true,live=false){if(loading){if(!live)pending=true;return;}loading=true;$('refresh').disabled=true;try{if(relist||!listReady)await list();const selected=$('device').value,days=$('days').value;if(selected!==currentDevice?.id)clearStation();if(selected){const result=await api('readings?device='+encodeURIComponent(selected)+'&days='+encodeURIComponent(days)+(live?'&live=1':''));if(selected===$('device').value&&days===$('days').value){const oldKey=pressureKey(),oldTs=current?.ts;connectionError=false;currentDevice=result.device;current=result.latest||null;if(Array.isArray(result.history)){history=result.history.slice().sort((a,b)=>a.ts-b.ts);pressureSummary=result.pressureSummary||null;interval=result.interval;selectedPeriod=days;}renderLatest();if(!live||oldKey!==pressureKey()||oldTs==null)renderHistory();}}else clearStation();connectionError=false;alertMsg('');updateClock();}catch(e){connectionError=true;alertMsg(e.message);updateClock();}finally{loading=false;$('refresh').disabled=false;if(pending){pending=false;refresh(false);}}}
+async function refresh(relist=true,live=false){if(loading){if(!live)pending=true;return;}loading=true;$('refresh').disabled=true;try{if(relist||!listReady)await list();const selected=$('device').value,days=$('days').value;if(selected!==currentDevice?.id)clearStation();const end=endParam();if(selected){const result=await api('readings?device='+encodeURIComponent(selected)+'&days='+encodeURIComponent(days)+(end?'&end='+encodeURIComponent(end):'')+(live?'&live=1':''));if(selected===$('device').value&&days===$('days').value&&end===endParam()){const oldTs=current?.ts;connectionError=false;currentDevice=result.device;current=result.latest||null;if(Array.isArray(result.history)){history=result.history.slice().sort((a,b)=>a.ts-b.ts);pressureSummary=result.pressureSummary||null;interval=result.interval;selectedPeriod=days;windowStart=result.windowStart;windowEnd=result.windowEnd;}renderLatest();if(!live||oldTs==null)renderHistory();}}else clearStation();connectionError=false;alertMsg('');updateClock();}catch(e){connectionError=true;alertMsg(e.message);updateClock();}finally{loading=false;$('refresh').disabled=false;if(pending){pending=false;refresh(false);}}}
 let drawRequest=0;
 for(const id of ['chartTemp','chartHum','chartPress','chartMotion']){const c=$(id),redraw=()=>{if(drawRequest)cancelAnimationFrame(drawRequest);drawRequest=requestAnimationFrame(()=>{drawRequest=0;const s=specs().find(s=>s[0]===id);if(s)draw(...s);});},move=e=>{const r=c.getBoundingClientRect();hover[id]=(e.clientX-r.left)/r.width;redraw();};c.addEventListener('pointermove',move);c.addEventListener('pointerdown',move);c.addEventListener('pointerleave',()=>{delete hover[id];redraw();});c.addEventListener('pointercancel',()=>{delete hover[id];redraw();});}
 $('setup').onclick=async()=>{try{$('setup').disabled=true;await api('setup','POST',{});await refresh();}catch(e){alertMsg(e.message);}finally{$('setup').disabled=false;}};
@@ -185,14 +268,22 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('token').t
 $('hideToken').onclick=()=>{set('token','');$('tokenBox').hidden=true;set('copy','Copiar chave');};
 $('revoke').onclick=async()=>{const id=$('device').value;if(!id||!confirm('Desativar a chave desta estação? Ela deixará de enviar dados.'))return;try{$('revoke').disabled=true;await api('revoke','POST',{id});await refresh();}catch(e){alertMsg(e.message);}finally{renderStations();}};
 $('device').onchange=selectStation;
-$('days').onchange=()=>{history=[];selectedPeriod=null;for(const k in hover)delete hover[k];renderHistory();refresh(false);};
+function selectPeriod(){document.querySelectorAll('#periods button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.days===$('days').value)));clearHistory();refresh(false);}
+$('days').onchange=selectPeriod;
+document.querySelectorAll('#periods button').forEach(b=>b.onclick=()=>{$('days').value=b.dataset.days;selectPeriod();});
+{const d=new Date();$('historyDate').max=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+$('historyDate').onchange=()=>{endMode=$('historyDate').value?'date':'now';anchorEnd=null;clearHistory();refresh(false);};
+$('historyNow').onclick=()=>{endMode='now';anchorEnd=null;$('historyDate').value='';clearHistory();refresh(false);};
+$('historyLast').onclick=()=>{if(!current?.ts){alertMsg('A estação ainda não possui uma última transmissão.');return;}endMode='last';anchorEnd=current.ts;$('historyDate').value='';clearHistory();refresh(false);};
+$('tablePrev').onclick=()=>{tablePage--;renderTable();};
+$('tableNext').onclick=()=>{tablePage++;renderTable();};
 $('refresh').onclick=()=>refresh();
 $('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',String(auto));set('auto',auto?'Atualização automática':'Atualização pausada');updateClock();if(auto)refresh();};
-$('csv').onclick=()=>{if(!history.length){alertMsg('Não há dados para exportar.');return;}const keys=['ts','temperature','humidity','pressure','pressureMSL','dewPoint','heatIndex','motionScore','motionDetected','rssi'];const csv=[keys.join(';'),...history.map(r=>keys.map(k=>k==='ts'?new Date(r.ts).toISOString():r[k]??'').join(';'))].join('\n');const obj=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=obj;a.download='sentinela-historico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(obj),1000);};
+$('csv').onclick=()=>{if(!history.length){alertMsg('Não há dados para exportar.');return;}const keys=['ts','sampleCount','temperature','humidity','pressure','pressureMSL','pressureRaw','invalidPressureCount','dewPoint','heatIndex','motionScore','motionDetected','rssi'];const csv=[keys.join(';'),...history.map(r=>keys.map(k=>k==='ts'?new Date(r.ts).toISOString():r[k]??'').join(';'))].join('\n');const obj=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=obj;a.download='sentinela-historico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(obj),1000);};
 document.querySelectorAll('.nav-item').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',a===n));}));
 if('IntersectionObserver'in window){const sections=[...document.querySelectorAll('.section')];const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(visible)document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.hash==='#'+visible.target.id));},{rootMargin:'-12% 0px -50% 0px'});sections.forEach(s=>observer.observe(s));}
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>graphs(false),100);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auto)refresh();});
 refresh();setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);
-setInterval(()=>{if(auto&&!document.hidden&&Number($('days').value)<=1)refresh();},60000);setInterval(()=>{if(auto&&!document.hidden&&Number($('days').value)>1)refresh();},300000);
+setInterval(()=>{if(auto&&!document.hidden&&endMode==='now'&&Number($('days').value)<=1)refresh(false);},30000);setInterval(()=>{if(auto&&!document.hidden&&(endMode!=='now'||Number($('days').value)>1))refresh(false);},300000);
 </script></body></html>`;
