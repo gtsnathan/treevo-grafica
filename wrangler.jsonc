@@ -7,6 +7,8 @@
   "ai": { "binding": "AI" },
   // E-mail do próprio Cloudflare para avisar você dos pedidos do site
   "send_email": [{ "name": "EMAIL" }],
+  // Banco exclusivo do Sentinela Cloud
+  "d1_databases": [{ "binding": "SENTINELA_DB", "database_name": "sentinela-cloud", "database_id": "defd2801-00e0-4ade-aefc-2fed5dbd21e7" }],
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
