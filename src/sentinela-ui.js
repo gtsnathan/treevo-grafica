@@ -27,6 +27,7 @@ export const painel = String.raw`<!doctype html>
 /* Histórico legível no celular e análise meteorológica */
 .forecast{display:block;padding:21px}.forecast-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:15px}.outlook-badge{font-size:11px;font-weight:650;background:#0e251f;border:1px solid #3c6557;color:#b2eaca;border-radius:9px;padding:7px 10px;white-space:nowrap}.forecast .trend-grid{margin-top:18px;grid-template-columns:repeat(4,minmax(0,1fr))}.analysis-meta{font-size:11px;color:#b0c5ba;margin-top:9px}.history-toolbar{display:grid;gap:13px;padding:16px;margin-bottom:12px}.periods{display:flex;gap:6px;flex-wrap:wrap}.periods button{min-height:37px;min-width:43px;padding:7px 12px;font-size:12px;background:#14272d}.periods button[aria-pressed="true"]{color:#baf0d8;background:#214837;border-color:#5d9b80}.history-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.date-control{display:flex;flex-direction:column;gap:4px;flex:1;max-width:245px;min-width:150px}.date-control label{font-size:11px;color:var(--muted)}.date-control input{width:100%;min-width:0}.history-summary{margin:0 0 0;font-size:12px}.history-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 12px}.history-info .card{padding:13px;min-height:96px}.history-info small{display:block;font-size:11px}.history-info strong{display:block;font-variant-numeric:tabular-nums;font-size:19px;line-height:1.25;letter-spacing:-.4px;margin-top:7px;color:var(--ink);overflow-wrap:anywhere}.history-info .sub{font-size:11px;color:var(--muted);margin-top:5px}.historical-summary{padding:16px;margin:0 0 12px;background:linear-gradient(128deg,#152c28,#12242a);border-color:#36594d}.historical-summary h3{color:var(--mint);font-size:17px;margin-bottom:6px}.historical-summary p{color:#b9cfca;font-size:13px;margin-top:5px}.charts .pressure-main{grid-column:1/-1}.pressure-main .chart{height:285px}.chart-help{font-size:11px;color:var(--muted);margin-top:9px}.history-filter-note{font-size:11px;color:var(--muted)}.table-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 15px;border-top:1px solid var(--line);flex-wrap:wrap}.table-controls button{min-height:35px;font-size:12px;padding:7px 12px}.table-controls span{font-size:11px;color:var(--muted)}.delta-up{color:var(--mint)}.delta-down{color:var(--amber)}.table-sub{display:block;font-size:10px;color:var(--muted);margin-top:3px}.historical-note{color:var(--muted);font-size:12px;margin:8px 0 16px}.chart-stats strong{font-size:15px}.chart-stat-note{font-size:11px;color:var(--dim);margin-top:6px}.forecast-notes{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.forecast p{max-width:none}.forecast .footnote{margin-top:11px}.history-toolbar button{white-space:nowrap}.report-link{display:inline-block;border:1px solid #446957;border-radius:10px;padding:10px 12px;color:var(--mint);font-size:12px;font-weight:650;margin-top:12px}.report-link:hover{background:#193c30}.pressure-note{color:var(--muted);font-size:11px}.chart-selected{border-color:#426c59}.sample-caption{font-size:11px;color:var(--muted)}.history-progress{display:flex;justify-content:space-between;gap:8px;align-items:center}
 @media(max-width:620px){.forecast-main{grid-template-columns:1fr;gap:6px}.outlook-badge{justify-self:start}.forecast .trend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.forecast .trend strong{font-size:23px}.history-info{grid-template-columns:1fr 1fr}.history-info .card:first-child{grid-column:1/-1;min-height:auto}.history-info .card{padding:12px}.history-info strong{font-size:17px}.history-toolbar{padding:13px}.periods button{flex:1 0 auto;padding:7px 10px;min-width:43px}.history-controls .date-control{max-width:none}.history-controls button{flex:1}.pressure-main .chart{height:235px}.table-scroll table{white-space:normal;font-size:11px;min-width:0}.table-scroll td,.table-scroll th{padding:10px 7px;line-height:1.25}.table-scroll th:last-child,.table-scroll td:last-child{display:none}.table-scroll th:first-child{min-width:68px}.table-scroll td:first-child{font-size:11px}.historical-summary p{font-size:12px}.chart-stats strong{font-size:14px}}
+.pressure-config{margin-bottom:15px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pressure-config h3{font-size:16px;margin-bottom:5px}.pressure-config .value{font-size:30px;color:var(--mint);font-weight:750;font-variant-numeric:tabular-nums;margin:6px 0}.pressure-config .unit{font-size:14px;margin-left:4px;color:var(--muted)}.pressure-config .field-row input{min-width:80px;max-width:170px}.pressure-config .hint{margin-top:8px}.pressure-mode{font-size:12px;min-height:34px;padding:5px 9px;max-width:100%}.pressure-config .controls{margin-top:8px}@media(max-width:620px){.pressure-config{grid-template-columns:1fr;gap:12px}.pressure-config .value{font-size:27px}.pressure-config .field-row input{max-width:none}.pressure-mode{max-width:155px}}
 </style>
 </head>
 <body>
@@ -47,11 +48,12 @@ export const painel = String.raw`<!doctype html>
 <div class="controls-bar"><div class="station-picker"><label for="device">Estação</label><select id="device"><option value="">Nenhuma estação</option></select></div><div class="controls"><button id="auto" class="live-toggle" aria-pressed="true">Atualização automática</button><button id="refresh"><span class="refresh-icon" aria-hidden="true">↻</span>Atualizar</button></div></div>
 <div id="error" class="notice" role="status" hidden></div>
 <div id="empty" class="empty"><h2>Nenhuma medição ainda</h2><p>Cadastre uma estação e configure sua chave no ESP32 para começar a receber as medições.</p><a href="#stations">Gerenciar estações ↗</a></div>
+<article id="pressureConfig" class="card pressure-config" hidden><div><h3>Pressão ao nível do mar (estimada)</h3><div class="value" id="mslValue">—</div><div class="hint" id="mslInfo">Informe a altitude real do sensor para calcular.</div><div class="hint" id="firmwareMSL">Valor enviado pelo ESP32: —</div></div><div><label class="field-label" for="stationAltitude">Altitude do sensor acima do nível do mar (m)</label><div class="field-row"><input id="stationAltitude" type="number" min="-100" max="1500" step="0.1" placeholder="Ex.: 50" inputmode="decimal"><button id="saveAltitude" class="primary">Salvar altitude</button></div><div class="controls"><button id="clearAltitude" type="button">Limpar altitude</button></div><p class="hint" id="altitudeStatus" role="status">Configuração por estação, neste navegador. A pressão original permanece intacta.</p></div></article>
 <div id="liveMetrics" hidden>
 <div class="metric-grid">
 <article class="card metric temp"><div class="metric-label">Temperatura</div><div class="value" id="temperature">—</div><div class="hint" id="heatHint">Sensação térmica —</div><canvas id="sparkTemp" class="metric-spark" aria-hidden="true"></canvas></article>
 <article class="card metric hum"><div class="metric-label">Umidade relativa</div><div class="value" id="humidity">—</div><div class="hint" id="dewHint">Ponto de orvalho —</div><div class="track" aria-hidden="true"><span id="humidityBar"></span></div></article>
-<article id="pressureMetric" class="card metric press"><div class="metric-label">Pressão atmosférica</div><div class="value" id="pressure">—</div><div class="hint" id="pressureHint">Pressão local —</div><canvas id="sparkPress" class="metric-spark" aria-hidden="true"></canvas></article>
+<article id="pressureMetric" class="card metric press"><div class="metric-label">Pressão atmosférica local</div><div class="value" id="pressure">—</div><div class="hint" id="pressureHint">Pressão local —</div><canvas id="sparkPress" class="metric-spark" aria-hidden="true"></canvas></article>
 <article id="motionMetric" class="card metric motion"><div class="metric-label">Movimento estimado</div><div class="value" id="movement">—</div><div class="hint" id="motionHint">Estimativa por Wi-Fi</div><div class="track" aria-hidden="true"><span id="motionBar"></span></div></article>
 </div>
 <article class="card forecast"><div class="forecast-main"><div><div class="forecast-kicker">Tendência para as próximas horas</div><h2 id="weather">Coletando histórico</h2><p id="weatherDetail">Aguardando dados de pressão válidos.</p><p class="analysis-meta" id="forecastBasis">Origem: histórico de pressão da estação.</p></div><span class="outlook-badge" id="forecastConfidence">Aguardando dados</span></div>
@@ -76,7 +78,7 @@ export const painel = String.raw`<!doctype html>
 </div>
 <div class="card historical-summary"><h3 id="historicTitle">Resumo do período</h3><p id="historicDetails">Aguardando medições registradas.</p><p id="historyQuality" class="pressure-note"></p></div>
 <p class="historical-note" id="historyCoverage">As linhas são interrompidas quando faltam registros.</p>
-<div class="charts"><article class="card chart-card pressure-main" style="--accent:var(--mint)"><div class="chart-head"><h3 class="chart-label" id="pressureChartLabel">Pressão local</h3><span class="chart-unit">hPa</span></div><p class="chart-help">Pressão local em hPa · toque na linha para consultar valor e horário.</p><canvas class="chart" id="chartPress" role="img" aria-label="Histórico de pressão"></canvas><div class="chart-stats" id="statsPress"><span class="stat-empty">Sem dados</span></div></article>
+<div class="charts"><article class="card chart-card pressure-main" style="--accent:var(--mint)"><div class="chart-head"><h3 class="chart-label" id="pressureChartLabel">Pressão local</h3><select id="pressureMode" class="pressure-mode" aria-label="Tipo de pressão no gráfico"><option value="pressure">Pressão local</option><option value="pressureCorrected" disabled>Nível do mar (estimada)</option></select></div><p class="chart-help" id="pressureChartHelp">Pressão local em hPa · toque na linha para consultar valor e horário.</p><canvas class="chart" id="chartPress" role="img" aria-label="Histórico de pressão"></canvas><div class="chart-stats" id="statsPress"><span class="stat-empty">Sem dados</span></div></article>
 <article class="card chart-card" style="--accent:var(--amber)"><div class="chart-head"><h3 class="chart-label">Temperatura</h3><span class="chart-unit">°C</span></div><canvas class="chart" id="chartTemp" role="img" aria-label="Histórico de temperatura"></canvas><div class="chart-stats" id="statsTemp"><span class="stat-empty">Sem dados</span></div></article>
 <article class="card chart-card" style="--accent:var(--blue)"><div class="chart-head"><h3 class="chart-label">Umidade relativa</h3><span class="chart-unit">%</span></div><canvas class="chart" id="chartHum" role="img" aria-label="Histórico de umidade"></canvas><div class="chart-stats" id="statsHum"><span class="stat-empty">Sem dados</span></div></article>
 
@@ -121,7 +123,52 @@ function value(id,n,u,d=1){const el=$(id);el.textContent=fmt(n,d);if(finite(n)){
 function bar(id,n){$(id).style.width=clamp(finite(n)?n:0,0,100)+'%';}
 function ageText(ms){const s=Math.floor(Math.max(0,ms)/1000);return s<5?'Agora mesmo':s<60?'Há '+s+' s':s<3600?'Há '+Math.floor(s/60)+' min':s<86400?'Há '+Math.floor(s/3600)+' h':'Há '+Math.floor(s/86400)+' dias';}
 function signal(n){return !finite(n)?0:n>=-55?4:n>=-67?3:n>=-75?2:1;}
-function pressureKey(){return 'pressure';}
+let stationAltitude=null, altitudeDevice=null;
+function pressureKey(){return $('pressureMode').value==='pressureCorrected'&&stationAltitude!==null?'pressureCorrected':'pressure';}
+function validAltitude(n){return finite(n)&&n>=-100&&n<=1500;}
+function correctedPressure(r,h){
+ if(!r||!validPressure(r.pressure)||!validAltitude(h)||!finite(r.temperature)||r.temperature< -50||r.temperature>100)return null;
+ const t=r.temperature,kelvin=t+273.15;
+ const vapor=finite(r.humidity)&&r.humidity>=0&&r.humidity<=100?r.humidity/100*6.112*Math.exp(17.67*t/(t+243.5)):0;
+ const virtual=kelvin/(1-0.378*vapor/r.pressure);
+ const mean=virtual+0.00325*h;
+ const p=r.pressure*Math.exp(9.80665*h/(287.05*mean));
+ return finite(p)?p:null;
+}
+function altitudeKey(id){return 'sentinela.seaLevelAltitude.v1.'+id;}
+function loadAltitude(){
+ const id=currentDevice?.id||null;
+ if(id===altitudeDevice)return;
+ altitudeDevice=id;stationAltitude=null;
+ if(id){try{const raw=localStorage.getItem(altitudeKey(id));if(raw!==null&&raw.trim()!==''&&validAltitude(Number(raw)))stationAltitude=Number(raw);}catch{}}
+ $('stationAltitude').value=stationAltitude===null?'':stationAltitude;
+ $('pressureMode').value='pressure';
+ set('altitudeStatus','Configuração por estação, neste navegador. A pressão original permanece intacta.');
+}
+function derivePressure(){
+ for(const r of history){r.pressureCorrected=correctedPressure(r,stationAltitude);r.pressureCorrectedCount=finite(r.pressureCorrected)?(r.pressureCount??1):0;}
+}
+function updatePressureConfig(){
+ loadAltitude();$('pressureConfig').hidden=!currentDevice;
+ const r=current,p=correctedPressure(r,stationAltitude);
+ value('mslValue',p,'hPa');
+ set('mslInfo',stationAltitude===null?'Informe a altitude real do sensor para calcular.':finite(p)?'Altitude: '+fmt(stationAltitude)+' m · ajuste '+signed(p-r.pressure,'hPa')+' · '+(finite(r.humidity)?'temperatura e umidade':'temperatura (sem umidade)'):'Aguardando pressão e temperatura válidas.');
+ set('firmwareMSL','Valor enviado pelo ESP32: '+unit(validPressure(r?.pressureMSL)?r.pressureMSL:null,'hPa')+' (não recalculado)');
+ $('pressureMode').options[1].disabled=stationAltitude===null;
+ if(stationAltitude===null)$('pressureMode').value='pressure';
+}
+function updatePressureLabel(){
+ const corrected=pressureKey()==='pressureCorrected';
+ set('pressureChartLabel',corrected?'Pressão ao nível do mar (estimada)':'Pressão local');
+ set('pressureChartHelp',corrected?'Estimativa em hPa com a altitude cadastrada; grupos usam médias de temperatura e pressão.':'Pressão local em hPa · toque na linha para consultar valor e horário.');
+}
+function applyAltitude(h){
+ const id=currentDevice?.id;if(!id)return;
+ try{if(h===null)localStorage.removeItem(altitudeKey(id));else localStorage.setItem(altitudeKey(id),String(h));}catch{alertMsg('Não foi possível salvar a altitude neste navegador.');return;}
+ stationAltitude=h;$('stationAltitude').value=h===null?'':h;
+ set('altitudeStatus',h===null?'Altitude removida.':'Altitude salva para esta estação neste navegador.');
+ delete hover.chartPress;renderLatest();renderHistory();
+}
 function valid(r,key){return finite(r[key])&&(!(key==='pressure'||key==='pressureMSL')||(validPressure(r.pressure)&&validPressure(r[key])));}
 function trend(id,n,hide){const el=$(id);el.className=!finite(n)||hide?'unknown':n>=.3?'up':n<=-.3?'down':'';el.textContent=hide||!finite(n)?'—':(n>0?'+':'')+fmt(n);if(!hide&&finite(n)){const s=document.createElement('span');s.className='small-unit';s.textContent='hPa';el.append(s);}set(id+'label',hide||!finite(n)?'Sem histórico':n>=.3?'↗ Subindo':n<=-.3?'↘ Caindo':'→ Estável');}
 async function api(path,method='GET',data){const response=await fetch(BASE+path,{method,cache:'no-store',credentials:'same-origin',...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});let result;try{result=await response.json();}catch{throw Error('O servidor do Sentinela não respondeu.');}if(!response.ok)throw Error(result.erro||('Erro '+response.status));return result;}
@@ -146,14 +193,14 @@ function updateClock(){
 }
 function renderLatest(){
  const r=current,d=currentDevice;$('empty').hidden=!!r;$('liveMetrics').hidden=!r;set('stationLocation',r?.cityName||d?.name||'Selecione uma estação.');
- const suspect=r&&!validPressure(r.pressure),msl=r&&!suspect&&validPressure(r.pressureMSL);
- value('temperature',r?.temperature,'°C');value('humidity',r?.humidity,'%');value('pressure',msl?r.pressureMSL:r?.pressure,'hPa');
+ const suspect=r&&!validPressure(r.pressure);
+ value('temperature',r?.temperature,'°C');value('humidity',r?.humidity,'%');value('pressure',r?.pressure,'hPa');
  set('heatHint','Sensação térmica '+unit(r?.heatIndex,'°C'));set('dewHint','Ponto de orvalho '+unit(r?.dewPoint,'°C'));
- set('pressureHint',suspect?'Leitura suspeita · verificar sensor':msl?'Local: '+unit(r.pressure,'hPa')+' · Corrigida ao nível do mar':'Pressão local (sem correção)');
+ set('pressureHint',suspect?'Leitura suspeita · verificar sensor':'Pressão medida pelo sensor (sem correção)');
  $('pressureMetric').classList.toggle('problem',!!suspect);bar('humidityBar',r?.humidity);set('sensor',r?.sensorName||'—');set('sensorHealth',!r?'Aguardando dados':finite(r.temperature)&&finite(r.humidity)&&!suspect?'Leituras disponíveis':'Verifique as leituras');
  set('rssi',unit(r?.rssi,'dBm',0));const level=signal(r?.rssi);set('signalQuality',['Sem leitura','Fraco','Regular','Bom','Excelente'][level]);[...$('signalBars').children].forEach((el,i)=>el.classList.toggle('on',i<level));
  set('events',fmt(r?.motionEvents,0));set('qualityState',!r?'—':suspect?'Verificar':'Faixa válida');set('qualityDetail',!r?'Aguardando pressão':suspect?'Valor não utilizado na tendência meteorológica.':'Dentro da faixa de validação regional. Isso não confirma a calibração.');
- set('pressureChartLabel',pressureKey()==='pressureMSL'?'Pressão ao nível do mar':'Pressão local');
+ updatePressureConfig();updatePressureLabel();
  updateClock();
 }
 function aggregateStats(rows,key){
@@ -201,7 +248,7 @@ function draw(id,key,color,unitLabel,statId){
 
 const specs=()=>[['chartTemp','temperature','#f0b56f','°C','statsTemp'],['chartHum','humidity','#82c2ec','%','statsHum'],['chartPress',pressureKey(),'#92e4be','hPa','statsPress'],['chartMotion','motionScore','#c4a5f1','pts','statsMotion']];
 function spark(id,key,color){const c=$(id),rect=c.getBoundingClientRect();if(!rect.width)return;const w=rect.width,h=rect.height,dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);const a=history.filter(r=>valid(r,key)).slice(-40);if(!a.length)return;const nums=a.map(r=>r[key]),lo=Math.min(...nums),hi=Math.max(...nums);const first=a[0].ts,span=Math.max(1,a[a.length-1].ts-first),px=r=>3+(w-6)*(r.ts-first)/span,py=r=>hi===lo?h/2:4+(h-8)*(hi-r[key])/(hi-lo);x.strokeStyle=color;x.fillStyle=color;x.lineWidth=1.7;x.lineJoin='round';x.lineCap='round';if(a.length===1){x.beginPath();x.arc(w-5,h/2,2.5,0,Math.PI*2);x.fill();return;}const gap=gapLimit();x.beginPath();for(let i=0;i<a.length;i++){if(i===0||a[i].ts-a[i-1].ts>gap)x.moveTo(px(a[i]),py(a[i]));else x.lineTo(px(a[i]),py(a[i]));}x.stroke();x.beginPath();x.arc(px(a[a.length-1]),py(a[a.length-1]),2.5,0,Math.PI*2);x.fill();}
-function graphs(stats=false){for(const s of specs()){draw(...s);if(stats)renderStats(s[4],history,s[1],s[3]);}spark('sparkTemp','temperature','#f0b56f');spark('sparkPress',pressureKey(),'#92e4be');}
+function graphs(stats=false){for(const s of specs()){draw(...s);if(stats)renderStats(s[4],history,s[1],s[3]);}spark('sparkTemp','temperature','#f0b56f');spark('sparkPress','pressure','#92e4be');}
 
 function renderTable(){
  const tbody=$('historyRows');tbody.replaceChildren();
@@ -218,6 +265,7 @@ function renderTable(){
    const pc=tr.insertCell();pc.textContent=validPressure(r.pressure)?unit(r.pressure,'hPa'):finite(r.pressureRaw)?unit(r.pressureRaw,'hPa'):'—';
    if(r.invalidPressureCount){const note=document.createElement('span');note.className='table-sub bad-reading';note.textContent=r.invalidPressureCount+' inválida'+(r.invalidPressureCount===1?'':'s');pc.append(note);if(!validPressure(r.pressure))pc.className='bad-reading';}
    if(r.sampleCount>1){const note=document.createElement('span');note.className='table-sub';note.textContent=r.sampleCount+' amostras';pc.append(note);}
+   if(finite(r.pressureCorrected)){const note=document.createElement('span');note.className='table-sub';note.textContent='Nível do mar: '+unit(r.pressureCorrected,'hPa');pc.append(note);}
    const diff=tr.insertCell(),delta=validPressure(r.pressure)&&before&&validPressure(before.pressure)?r.pressure-before.pressure:null;
    diff.textContent=signed(delta,'');if(finite(delta))diff.className=delta>.05?'delta-up':delta<-.05?'delta-down':'';
    tr.insertCell().textContent=unit(r.motionScore,'pts',0);
@@ -225,6 +273,7 @@ function renderTable(){
 }
 function spanLabel(ms){const minutes=Math.floor(Math.max(0,ms)/60000);if(minutes<1)return 'menos de 1 min';const days=Math.floor(minutes/1440),hours=Math.floor((minutes%1440)/60),min=minutes%60;return (days?days+' d ':'')+(hours?hours+' h ':'')+(min?min+' min':'')||'0 min';}
 function renderHistory(){
+ derivePressure();
  const total=history.reduce((n,r)=>n+(r.sampleCount||1),0);
  const validRows=history.filter(r=>validPressure(r.pressure)),tempRows=history.filter(r=>finite(r.temperature));
  const samples=validRows.reduce((n,r)=>n+(r.pressureCount??1),0),invalid=history.reduce((n,r)=>n+(r.invalidPressureCount||0),0);
@@ -248,11 +297,11 @@ function renderHistory(){
    else{title=Math.abs(pressureDelta)<.3?'Pressão pouco variável no período':pressureDelta<0?'Pressão caiu no período':'Pressão subiu no período';detail='Do primeiro ao último ponto válido ('+spanLabel(p1.ts-p0.ts)+'), a pressão mudou '+signed(pressureDelta,'hPa')+'. Faixa medida: '+fmt(stats.min)+' a '+fmt(stats.max)+' hPa.';}
    if(humid)detail+=' Umidade média: '+unit(humid.avg,'%')+'.';
    if(gaps||incomplete)detail+=' Existem trechos sem medições; a variação não demonstra uma tendência contínua.';
-   if(finite(pressureDelta)&&p1.ts-p0.ts>=3600000&&Math.abs(pressureDelta)>=.7)detail+=pressureDelta<0?' Queda pode acompanhar instabilidade.':'Elevação pode acompanhar melhora do tempo.';
+   if(finite(pressureDelta)&&p1.ts-p0.ts>=3600000&&Math.abs(pressureDelta)>=.7)detail+=pressureDelta<0?' Queda pode acompanhar instabilidade.':'Elevação pode acompanhar melhora do tempo ou a chegada de ar frio e rajadas de uma tempestade.';
  }
  set('historicTitle',title);set('historicDetails',detail);
  set('historyQuality',total?'Pressão: '+samples+' leitura'+(samples===1?' válida':'s válidas')+(invalid?' · '+invalid+' fora da faixa (excluídas)':'')+(absent?' · '+absent+' sem leitura':'')+(interval===0?'. Registros individuais.':'. Valores agrupados não são medições individuais.'):'');
- set('pressureChartLabel','Pressão local');renderTable();graphs(true);
+ updatePressureLabel();renderTable();graphs(true);
 }
 function clearHistory(){history=[];selectedPeriod=null;windowStart=null;windowEnd=null;tablePage=0;for(const k in hover)delete hover[k];renderHistory();}
 function clearStation(){current=null;pressureSummary=null;currentDevice=devices.find(d=>d.id===$('device').value)||null;anchorEnd=null;endMode='now';$('historyDate').value='';renderLatest();clearHistory();}
@@ -267,6 +316,10 @@ $('newName').addEventListener('keydown',e=>{if(e.key==='Enter')$('create').click
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('token').textContent);set('copy','Copiada');}catch{alertMsg('Selecione e copie a chave manualmente.');}};
 $('hideToken').onclick=()=>{set('token','');$('tokenBox').hidden=true;set('copy','Copiar chave');};
 $('revoke').onclick=async()=>{const id=$('device').value;if(!id||!confirm('Desativar a chave desta estação? Ela deixará de enviar dados.'))return;try{$('revoke').disabled=true;await api('revoke','POST',{id});await refresh();}catch(e){alertMsg(e.message);}finally{renderStations();}};
+$('saveAltitude').onclick=()=>{const input=$('stationAltitude'),h=input.valueAsNumber;if(input.value.trim()===''||!validAltitude(h)){set('altitudeStatus','Informe uma altitude válida entre -100 e 1.500 metros.');input.focus();return;}applyAltitude(h);};
+$('stationAltitude').addEventListener('keydown',e=>{if(e.key==='Enter')$('saveAltitude').click();});
+$('clearAltitude').onclick=()=>applyAltitude(null);
+$('pressureMode').onchange=()=>{delete hover.chartPress;updatePressureLabel();graphs(true);};
 $('device').onchange=selectStation;
 function selectPeriod(){document.querySelectorAll('#periods button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.days===$('days').value)));clearHistory();refresh(false);}
 $('days').onchange=selectPeriod;
@@ -279,7 +332,7 @@ $('tablePrev').onclick=()=>{tablePage--;renderTable();};
 $('tableNext').onclick=()=>{tablePage++;renderTable();};
 $('refresh').onclick=()=>refresh();
 $('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',String(auto));set('auto',auto?'Atualização automática':'Atualização pausada');updateClock();if(auto)refresh();};
-$('csv').onclick=()=>{if(!history.length){alertMsg('Não há dados para exportar.');return;}const keys=['ts','sampleCount','temperature','humidity','pressure','pressureMSL','pressureRaw','invalidPressureCount','dewPoint','heatIndex','motionScore','motionDetected','rssi'];const csv=[keys.join(';'),...history.map(r=>keys.map(k=>k==='ts'?new Date(r.ts).toISOString():r[k]??'').join(';'))].join('\n');const obj=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=obj;a.download='sentinela-historico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(obj),1000);};
+$('csv').onclick=()=>{if(!history.length){alertMsg('Não há dados para exportar.');return;}const keys=['ts','sampleCount','temperature','humidity','pressure','pressureMSL','pressureCorrected','altitudeCorrectionM','pressureRaw','invalidPressureCount','dewPoint','heatIndex','motionScore','motionDetected','rssi'];const csv=[keys.join(';'),...history.map(r=>keys.map(k=>k==='ts'?new Date(r.ts).toISOString():k==='pressureCorrected'?(finite(r[k])?r[k].toFixed(2):''):k==='altitudeCorrectionM'?(stationAltitude??''):r[k]??'').join(';'))].join('\n');const obj=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=obj;a.download='sentinela-historico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(obj),1000);};
 document.querySelectorAll('.nav-item').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',a===n));}));
 if('IntersectionObserver'in window){const sections=[...document.querySelectorAll('.section')];const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(visible)document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.hash==='#'+visible.target.id));},{rootMargin:'-12% 0px -50% 0px'});sections.forEach(s=>observer.observe(s));}
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>graphs(false),100);});
