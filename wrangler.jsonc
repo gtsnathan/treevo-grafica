@@ -3,6 +3,7 @@
   "name": "treevo-grafica",
   "compatibility_date": "2026-12-01",
   "main": "src/worker.js",
+  "triggers": { "crons": ["*/30 * * * *"] },
   // IA da Cloudflare (Workers AI) para responder os e-mails
   "ai": { "binding": "AI" },
   // E-mail do próprio Cloudflare para avisar você dos pedidos do site
