@@ -1,6 +1,6 @@
 import { painel } from './sentinela-ui.js';
 import { rainAPI } from './sentinela-rain.js';
-import { OPEN_METEO_URL, normalizeOpenMeteo } from './sentinela-openmeteo.js';
+import { DEFAULT_WEATHER_LOCATION, weatherURL, validateWeatherLocation, geocodingURL, normalizeLocations, normalizeOpenMeteo } from './sentinela-openmeteo.js';
 
 const BASE = '/sentinela-cloud';
 const hdr = {'Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
@@ -112,7 +112,9 @@ async function publicWeather(req,db){
   if(cache&&key){try{await cache.put(key,response.clone());}catch{}}
   return response;
 }
+const WEATHER_LOCATION_TABLE='CREATE TABLE IF NOT EXISTS sentinela_weather_location (id INTEGER PRIMARY KEY CHECK(id=1), name TEXT NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, timezone TEXT NOT NULL)';
 const schema = [
+  WEATHER_LOCATION_TABLE,
   LIVE_TABLE,
   'CREATE TABLE IF NOT EXISTS sentinela_devices (id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)',
   'CREATE TABLE IF NOT EXISTS sentinela_readings (device_id TEXT NOT NULL REFERENCES sentinela_devices(id), ts INTEGER NOT NULL, bucket INTEGER NOT NULL, temperature REAL, humidity REAL, pressure REAL, pressureMSL REAL, dewPoint REAL, heatIndex REAL, trend3h REAL, trend6h REAL, trend24h REAL, motionScore REAL, motionEvents INTEGER, rssi REAL, motionDetected INTEGER, sensorName TEXT, cityName TEXT, PRIMARY KEY(device_id,bucket))',
@@ -166,135 +168,43 @@ async function ingest(req, db) {
   return json({ok:true,receivedAt:ts},202);
 }
 
-/* Dados regionais: credenciais exclusivamente nos secrets do Worker.
-   A estação física nunca é confundida com a estimativa numérica regional. */
+/* Apenas Open-Meteo. A configuração é privada, compartilhada pelos navegadores do painel. */
 const EXTERNAL_TTL=300000;
-let externalCache=null,externalPending=null;
-const numberIn=(v,min,max)=>{
-  if(v===null||v===undefined||typeof v==="boolean"||String(v).trim()==="")return null;
-  const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:null;
-};
-const extTimestamp=v=>{
-  if(typeof v==="number")return v*1000;
-  if(typeof v!=="string"||!/(Z|[+-][0-9]{2}:[0-9]{2})$/.test(v))return NaN;
-  return Date.parse(v);
-};
-const fresh=(ts,max=3600000)=>Number.isFinite(ts)&&ts<=Date.now()+300000&&Date.now()-ts<=max;
-const normalized=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-async function externalJSON(url,headers={}){
-  const r=await fetch(url,{headers:{Accept:"application/json",...headers},redirect:"error",signal:AbortSignal.timeout(8000)});
-  if(!r.ok)throw new Error("Fonte indisponível");
-  return r.json();
+let locationTableReady=false;
+async function ensureWeatherLocation(db){
+ if(!locationTableReady){await db.prepare(WEATHER_LOCATION_TABLE).run();locationTableReady=true;}
 }
-async function wsLocal(env){
-  if(!env.SENTINELA_WSCLIMA_TOKEN)return {status:"key_required"};
-  const headers={Authorization:"Bearer "+env.SENTINELA_WSCLIMA_TOKEN};
-  const root="https://api.wsclima.com.br/integrations/stations/";
-  const list=await externalJSON(root+"list",headers);
-  const stations=Array.isArray(list?.stations)?list.stations:[];
-  const s=stations.find(s=>/santa maria.*lomba grande ii(?: |$)/.test(normalized(s.name)));
-  if(!s)return {status:"not_authorized"};
-  const data=await externalJSON(root+encodeURIComponent(s.id)+"/data/current",headers);
-  const d=data?.data,ts=extTimestamp(d?.created_at);
-  if(!d||!fresh(ts))return {status:"stale"};
-  return {status:"online",kind:"observed",name:"Santa Maria · Lomba Grande II",source:"WS Clima",ts,
-    temperature:numberIn(d.temp,-50,65),humidity:numberIn(d.humidity,0,100),wind:numberIn(d.wind_speed,0,300),gust:numberIn(d.wind_gust,0,400),direction:numberIn(d.wind_dir,0,360),pressure:numberIn(d.pressure,850,1100),rain:numberIn(d.precip_total,0,1000),rainLabel:"Chuva no dia",rainRate:numberIn(d.precip_rate,0,500)};
+async function getWeatherLocation(db){
+ if(!db)return DEFAULT_WEATHER_LOCATION;
+ await ensureWeatherLocation(db);
+ const row=await db.prepare('SELECT name,latitude,longitude,timezone FROM sentinela_weather_location WHERE id=1').first();
+ return validateWeatherLocation(row)||DEFAULT_WEATHER_LOCATION;
 }
-async function wuLocal(env){
-  if(!env.SENTINELA_WU_API_KEY)return {status:"key_required"};
-  const q=new URLSearchParams({stationId:"INOVOH16",format:"json",units:"m",numericPrecision:"decimal",apiKey:env.SENTINELA_WU_API_KEY});
-  const data=await externalJSON("https://api.weather.com/v2/pws/observations/current?"+q);
-  const d=data?.observations?.find(o=>o.stationID==="INOVOH16"),m=d?.metric,ts=extTimestamp(d?.obsTimeUtc);
-  if(!m||!fresh(ts))return {status:"stale"};
-  return {status:"online",kind:"observed",name:"Lomba Grande · INOVOH16",source:"Weather Underground",ts,
-    temperature:numberIn(m.temp,-50,65),humidity:numberIn(d.humidity,0,100),wind:numberIn(m.windSpeed,0,300),gust:numberIn(m.windGust,0,400),direction:numberIn(d.winddir,0,360),pressure:numberIn(m.pressure,850,1100),rain:numberIn(m.precipTotal,0,1000),rainLabel:"Chuva no dia",rainRate:numberIn(m.precipRate,0,500)};
+async function saveWeatherLocation(db,location){
+ await ensureWeatherLocation(db);
+ await db.prepare('INSERT INTO sentinela_weather_location (id,name,latitude,longitude,timezone) VALUES (1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,latitude=excluded.latitude,longitude=excluded.longitude,timezone=excluded.timezone').bind(location.name,location.latitude,location.longitude,location.timezone).run();
 }
-let modelCache=null,modelPending=null;
-async function modelWeather(){
-  if(modelCache&&Date.now()-modelCache.at<(modelCache.data.ok?EXTERNAL_TTL:60000))return modelCache.data;
-  if(modelPending)return modelPending;
-  modelPending=(async()=>{
-    let data;
-    try{data=normalizeOpenMeteo(await externalJSON(OPEN_METEO_URL));}
-    catch{data={ok:false,reading:null,forecast:[],checkedAt:Date.now()};}
-    modelCache={at:Date.now(),data};
-    return data;
+async function externalJSON(url){
+ const r=await fetch(url,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error('Open-Meteo indisponível');
+ return r.json();
+}
+let modelCache=null;
+const modelPending=new Map();
+async function modelWeather(location){
+ const key=location.latitude+','+location.longitude;
+ if(modelCache?.key===key&&Date.now()-modelCache.at<(modelCache.data.ok?EXTERNAL_TTL:60000))return {...modelCache.data,location};
+ if(!modelPending.has(key)){
+  const pending=(async()=>{
+   let data;
+   try{data=normalizeOpenMeteo(await externalJSON(weatherURL(location)));}
+   catch{data={ok:false,reading:null,forecast:[],checkedAt:Date.now()};}
+   modelCache={key,at:Date.now(),data};return data;
   })();
-  try{return await modelPending;}finally{modelPending=null;}
+  modelPending.set(key,pending);
+ }
+ try{return {...await modelPending.get(key),location};}finally{modelPending.delete(key);}
 }
-async function regionalModel(){return (await modelWeather()).reading;}
-async function externalWeather(env){
-  if(externalCache&&Date.now()-externalCache.at<EXTERNAL_TTL)return externalCache.data;
-  if(externalPending)return externalPending;
-  externalPending=(async()=>{
-    const [ws,wu]=await Promise.all([wsLocal(env).catch(()=>({status:"unavailable"})),wuLocal(env).catch(()=>({status:"unavailable"}))]);
-    const usable=x=>x.status==="online"&&x.wind!==null;
-    const observation=usable(ws)?ws:usable(wu)?wu:null;
-    const reading=observation||await regionalModel().catch(()=>null);
-    const data={ok:true,reading,wsStatus:ws.status,wuStatus:wu.status,checkedAt:Date.now()};
-    externalCache={at:Date.now(),data};return data;
-  })();
-  try{return await externalPending;}finally{externalPending=null;}
-}
-
-
-/* Rede pública da Defesa Civil RS: consulta documentada, sem credenciais.
-   Não alteramos a seleção de campos: a API exige a consulta publicada. */
-const DC_QUERY="query Tags_data {\n      tags_data(clients: [\"casa-militar-defesa-civil-rs\"]) {\n        qualle_meteorologia {\n          codigo\n          name {\n            prefix\n            general\n            local\n          }\n          show\n          timestamp\n          position {\n            bacia\n            latitude\n            longitude\n            regiao\n            altitude\n            filtros {\n              outros {\n                crepdec {\n                  nome {\n                    value\n                  }\n                  codigo {\n                    value\n                  }\n                }\n              }\n            }\n          }\n          data {\n            rio {\n              rio_alarmes {\n                inundacao {\n                  ativo {\n                    value\n                  }\n                  status {\n                    value\n                  }\n                }\n              }\n              rio_nome {\n                value\n              }\n              rio_nivel {\n                value\n              }\n              rio_nivel_tendencia {\n                value\n              }\n              rio_area_drenagem {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            chuva {\n              acumulado {\n                min005 {\n                  value\n                }\n                h001 {\n                  value\n                }\n                h003 {\n                  value\n                }\n                h006 {\n                  value\n                }\n                h012 {\n                  value\n                }\n                h024 {\n                  value\n                }\n                h048 {\n                  value\n                }\n                h168 {\n                  value\n                }\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            pressaoatmos {\n              atual {\n                value\n              }\n              historico {\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n                diaatual {\n                  media {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            senstermica {\n              atual {\n                value\n              }\n              historico {\n                diaatual {\n                  media {\n                    value\n                  }\n                }\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            radiacaosolar {\n              atual {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            temperatura {\n              atual {\n                value\n              }\n              historico {\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n                diaatual {\n                  media {\n                    value\n                  }\n                  maxima {\n                    value\n                  }\n                  minima {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            umidade {\n              atual {\n                value\n              }\n              historico {\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n                diaatual {\n                  media {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            vento {\n              direcao {\n                value\n              }\n              velocidade_maxima {\n                value\n              }\n              velocidade_media {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n          }\n          type\n          filter {\n            relacao {\n              tem_chuva_acumulada\n              tem_nivel_do_rio\n              tem_pressao_atmosferica\n              tem_sensacao_termica\n              tem_umidade\n              tem_vazao_do_rio\n              tem_vento\n            }\n          }\n          resource {\n            estacao {\n              estado {\n                manutencao {\n                  value\n                }\n              }\n            }\n          }\n        }\n        proximaAtualizacaoEm\n      }\n    }";
-let dcCache=null,dcPending=null;
-const dcValue=(group,field,min,max)=>{
-  if(group?.homologacao?.relacao?.valido?.value===false)return null;
-  return numberIn(field?.value,min,max);
-};
-function dcTime(v){
-  if(typeof v!=="string")return NaN;
-  return /(?:Z|[+-]\d{2}:\d{2})$/.test(v)?Date.parse(v):/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(v)?Date.parse(v+"-03:00"):NaN;
-}
-function dcStations(data,now=Date.now()){
- const rows=data?.data?.tags_data?.qualle_meteorologia;
- if(!Array.isArray(rows)||data?.errors?.length)throw Error("Resposta inválida");
- return rows.flatMap(s=>{
-  if(!s||s.show===false||!/^DCRS-\d+$/.test(s.codigo||""))return [];
-  const lat=numberIn(s.position?.latitude,-90,90),lon=numberIn(s.position?.longitude,-180,180);
-  if(lat===null||lon===null)return [];
-  const d=s.data||{},flag=s.filter?.relacao||{};
-  // Prioriza estações meteorológicas completas (vento e chuva); não inclui pontos apenas fluviométricos.
-  if(!(flag.tem_vento===true||d.vento?.velocidade_media?.value!=null)||!(flag.tem_chuva_acumulada===true||d.chuva?.acumulado?.h001?.value!=null))return [];
-  const ts=dcTime(s.timestamp),maintenance=s.resource?.estacao?.estado?.manutencao?.value===true;
-  const recent=Number.isFinite(ts)&&ts<=now+300000&&now-ts<=20*60000&&!maintenance;
-  const label=[s.name?.general,s.name?.local].filter(v=>typeof v==="string"&&v.trim()).filter((v,i,arr)=>arr.indexOf(v)===i).join(" · ")||s.codigo;
-  const read=(g,f,min,max)=>recent?dcValue(g,f,min,max):null;
-  return [{code:s.codigo,name:label.slice(0,150),lat,lon,ts:Number.isFinite(ts)?ts:null,status:maintenance?"maintenance":recent?"recent":"stale",
-    temperature:read(d.temperatura,d.temperatura?.atual,-50,65),
-    humidity:read(d.umidade,d.umidade?.atual,0,100),
-    pressure:read(d.pressaoatmos,d.pressaoatmos?.atual,850,1100),
-    wind:read(d.vento,d.vento?.velocidade_media,0,300),
-    gust:read(d.vento,d.vento?.velocidade_maxima,0,400),
-    direction:read(d.vento,d.vento?.direcao,0,360),
-    rain5:read(d.chuva,d.chuva?.acumulado?.min005,0,300),
-    rain1h:read(d.chuva,d.chuva?.acumulado?.h001,0,500),
-    rain24h:read(d.chuva,d.chuva?.acumulado?.h024,0,1000)}];
- });
-}
-async function civilWeather(){
- const now=Date.now();
- if(dcCache&&now-dcCache.at<300000)return dcCache.data;
- if(dcPending)return dcPending;
- dcPending=(async()=>{
-  let result;
-  try{
-   const response=await fetch("https://redehidrometeorologica.defesacivil.rs.gov.br/graphql",{
-    method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},redirect:"error",
-    body:JSON.stringify({query:DC_QUERY,operationName:"Tags_data"}),signal:AbortSignal.timeout(12000)});
-   if(!response.ok)throw Error("Fonte indisponível");
-   const raw=await response.json(),stations=dcStations(raw);
-   result={ok:true,source:"Defesa Civil RS",stations,checkedAt:Date.now()};
-  }catch{result={ok:false,source:"Defesa Civil RS",stations:[],checkedAt:Date.now(),error:"Não foi possível obter os dados da rede oficial."};}
-  dcCache={at:Date.now(),data:result};return result;
- })();
- try{return await dcPending;}finally{dcPending=null;}
-}
-
 export async function sentinelaCloud(req,env,autorizado) {
   const url=new URL(req.url), path=url.pathname, method=req.method;
   if(url.protocol!=='https:')return erro('Use HTTPS.',403);
@@ -310,16 +220,31 @@ export async function sentinelaCloud(req,env,autorizado) {
   if(!autorizado(req,env))return new Response('Sentinela Cloud — acesso restrito.',{status:401,headers:{...hdr,'Content-Type':'text/plain; charset=utf-8','WWW-Authenticate':'Basic realm="Sentinela Cloud", charset="UTF-8"'}});
   if(path===BASE||path===BASE+'/'){
     if(method!=='GET'&&method!=='HEAD')return erro('Método inválido.',405);
-    return new Response(method==='HEAD'?null:painel,{headers:{...hdr,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
+    return new Response(method==='HEAD'?null:painel,{headers:{...hdr,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
   }
   if(!path.startsWith(BASE+'/api/'))return erro('Não encontrado.',404);
   if(method==='POST'&&!sameOrigin(req))return erro('Origem não permitida.',403);
-  if(path===BASE+'/api/defesa-civil'&&method==='GET')return json(await civilWeather());
-  if(path===BASE+'/api/external-weather'&&method==='GET')return json(await externalWeather(env));
-  if(path===BASE+'/api/open-meteo'&&method==='GET')return json(await modelWeather());
+  if(path===BASE+'/api/open-meteo/places'&&method==='GET'){
+    const q=(url.searchParams.get('q')||'').trim(),country=(url.searchParams.get('country')||'').toUpperCase();
+    if(q.length<2||q.length>100||(country&&!/^[A-Z]{2}$/.test(country)))return erro('Informe um município válido.');
+    try{return json({ok:true,locations:normalizeLocations(await externalJSON(geocodingURL(q,country)),validateWeatherLocation)});}
+    catch{return erro('Busca Open-Meteo temporariamente indisponível.',503);}
+  }
+  if(path===BASE+'/api/open-meteo'&&method==='GET'){
+    try{return json(await modelWeather(await getWeatherLocation(env.SENTINELA_DB)));}
+    catch{return erro('Não foi possível obter a localização configurada.',503);}
+  }
   const db=env.SENTINELA_DB;
   if(!db)return erro('Crie o banco D1 e vincule SENTINELA_DB ao Worker.',503);
   try {
+    if(path===BASE+'/api/open-meteo/location'&&method==='GET')return json({ok:true,location:await getWeatherLocation(db)});
+    if(path===BASE+'/api/open-meteo/location'&&method==='POST'){
+      let d;try{d=await body(req);}catch{return erro('JSON inválido.');}
+      const location=d.reset===true?DEFAULT_WEATHER_LOCATION:validateWeatherLocation(d.location);
+      if(!location)return erro('Localização inválida.');
+      await saveWeatherLocation(db,location);
+      return json({ok:true,location});
+    }
     if(path===BASE+'/api/rain'&&['GET','POST'].includes(method)){
       let d={};if(method==='POST'){try{d=await body(req);}catch{return erro('JSON inválido.');}}
       const id=method==='GET'?url.searchParams.get('device'):d.device;

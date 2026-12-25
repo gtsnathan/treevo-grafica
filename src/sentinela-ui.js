@@ -1,4 +1,4 @@
-import { OPEN_METEO_URL, normalizeOpenMeteo } from './sentinela-openmeteo.js';
+import { weatherURL, validateWeatherLocation, geocodingURL, normalizeLocations, normalizeOpenMeteo } from './sentinela-openmeteo.js';
 export const painel = String.raw`<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -34,9 +34,11 @@ export const painel = String.raw`<!doctype html>
 
 .external-card{margin:15px 0;padding:20px}.external-card .section-head{align-items:flex-start;gap:10px}.external-card .outlook-badge{white-space:normal;text-align:center}.external-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.external-grid>div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.external-grid strong{display:block;font-size:clamp(18px,2.2vw,25px);font-variant-numeric:tabular-nums;margin:3px 0;overflow-wrap:anywhere}.external-links{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:12px;margin-top:10px;color:var(--mint)}.external-links a{text-decoration:underline;text-underline-offset:3px}.external-card .footnote{margin-top:10px}.external-card .rain-note{margin-bottom:7px}@media(max-width:620px){.external-card{padding:14px}.external-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.external-card .section-head{flex-wrap:wrap}}
 
-.dc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.dc-station{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:14px;min-width:0}.dc-station h3{font-size:16px;overflow-wrap:anywhere}.dc-station .dc-meta{font-size:12px;margin:5px 0 12px;color:var(--muted)}.dc-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dc-metric{min-width:0;border-top:1px solid var(--line);padding-top:6px}.dc-metric small{display:block;font-size:11px}.dc-metric strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.dc-config{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.dc-config summary{cursor:pointer;color:var(--mint);font-weight:650}.dc-config .hint{margin:7px 0}.dc-fields{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.dc-fields label{flex:1;min-width:115px;font-size:12px;color:var(--muted)}.dc-fields input{display:block;width:100%;min-width:0;margin-top:4px}.dc-fields button{flex:none}@media(max-width:950px){.dc-grid{grid-template-columns:1fr}.dc-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.dc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .om-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#122f32,#18262b);border:1px solid var(--line);padding:16px;border-radius:13px}.om-summary strong,.om-summary .hint{display:block}.om-summary strong{font-size:clamp(20px,3vw,29px);margin:4px 0}.om-heading{font-size:15px;margin:22px 0 9px}.om-table-wrap{overflow-x:auto}.om-table{width:100%;border-collapse:collapse;min-width:320px;font-size:13px;font-variant-numeric:tabular-nums}.om-table th,.om-table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}.om-table thead th{color:#a7bcb9;font-size:11px}.om-table tbody th{font-weight:500}.om-table td:last-child{color:#9de3ce}.om-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.om-hour{display:flex;flex-direction:column;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.om-hour-time{font-weight:700;font-variant-numeric:tabular-nums}.om-hour strong{font-size:26px;color:#82d2ff}.om-hour small{line-height:1.4}.om-track{height:6px;background:#30464f;border-radius:6px;overflow:hidden;margin:2px 0 5px}.om-track i{display:block;height:100%;background:#62c6f4;border-radius:6px}@media(max-width:560px){.om-hours{grid-template-columns:1fr}.om-hour{padding:11px}.om-table th,.om-table td{padding:9px 5px;font-size:12px}.om-summary{padding:13px}}
+
+
+.om-config{margin:12px 0 16px;border:1px solid var(--line);background:var(--surface2);border-radius:13px;padding:12px 14px}.om-config summary{cursor:pointer;font-weight:680;color:var(--mint)}.om-config .hint{margin:8px 0;color:var(--muted)}.om-search,.om-search-result{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin:10px 0}.om-search label,.om-search-result label{display:grid;gap:5px;font-size:12px;color:var(--muted);flex:1;min-width:130px}.om-search label:first-child{flex:2}.om-search input,.om-search select,.om-search-result select{width:100%;min-width:0}.om-search-result[hidden]{display:none}.om-config-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.om-config-footer button{font-size:12px}.om-config-footer .hint{overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -80,7 +82,21 @@ export const painel = String.raw`<!doctype html>
 
 
 <article class="card external-card" id="openMeteoWeather">
-<div class="section-head"><div><h2>Tempo regional · Open-Meteo</h2><p>Lomba Grande, Novo Hamburgo · estimativa meteorológica</p></div><span class="outlook-badge" id="omBadge">Consultando</span></div>
+<div class="section-head"><div><h2>Tempo regional · Open-Meteo</h2><p id="omLocationName">Carregando localização configurada…</p></div><span class="outlook-badge" id="omBadge">Consultando</span></div>
+<details class="om-config" id="omConfig"><summary>Configurar município</summary>
+<p class="hint">A localização da previsão é compartilhada entre os dispositivos que acessam o painel.</p>
+<div class="om-search">
+<label for="omCitySearch">Município<input id="omCitySearch" type="search" maxlength="100" placeholder="Ex.: Novo Hamburgo" autocomplete="off"></label>
+<label for="omCountry">País<select id="omCountry"><option value="BR">Brasil</option><option value="">Todos os países</option></select></label>
+<button id="omSearch" type="button">Pesquisar</button>
+</div>
+<div class="om-search-result" id="omResultBox" hidden>
+<label for="omResults">Escolher município<select id="omResults"><option value="">Selecione o resultado</option></select></label>
+<button id="omSave" type="button" class="primary" disabled>Salvar localização</button>
+</div>
+<p id="omConfigStatus" class="hint" role="status"></p>
+<div class="om-config-footer"><span id="omCoordinates" class="hint">Aguardando localização</span><button id="omReset" type="button">Voltar para Lomba Grande</button></div>
+</details>
 <div class="om-summary"><div><small>Condição estimada</small><strong id="omCondition">—</strong><span class="hint" id="omTime">Aguardando consulta</span></div><button id="omRefresh">Atualizar</button></div>
 <div class="external-grid">
 <div><small>Vento a 10 m</small><strong id="omWind">—</strong><small id="omDirection">—</small></div>
@@ -105,25 +121,6 @@ export const painel = String.raw`<!doctype html>
 <div class="external-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Dados: Open-Meteo (CC BY 4.0) ↗</a></div>
 </article>
 
-<article id="civilWeather" class="card external-card"><div class="section-head"><div><h2>Estações próximas · Defesa Civil RS</h2><p>Três estações com sensores de vento e chuva, por distância em linha reta.</p></div><span class="outlook-badge" id="dcBadge">Consultando</span></div>
-<div id="dcSummary" class="rain-note" role="status">Buscando a rede oficial…</div>
-<div id="dcCards" class="dc-grid" aria-live="polite"></div>
-<details class="dc-config"><summary>Configurar ponto de referência</summary><p class="hint">Por padrão, usamos um ponto aproximado em Lomba Grande. Ajuste com as coordenadas exatas do sensor se desejar. São salvas apenas neste navegador.</p><div class="dc-fields"><label>Latitude<input id="dcLat" type="number" step="0.000001" min="-90" max="90" inputmode="decimal"></label><label>Longitude<input id="dcLon" type="number" step="0.000001" min="-180" max="180" inputmode="decimal"></label><button id="dcSave" class="primary">Salvar referência</button></div><p id="dcConfigStatus" class="hint"></p></details>
-<p class="footnote">Chuva em outra estação não confirma chuva no teu sensor. Leituras antigas, em manutenção ou não homologadas ficam sem valor. A rede é consultada a cada cinco minutos enquanto o painel está aberto.</p><div class="external-links"><a href="https://redehidrometeorologica.defesacivil.rs.gov.br/Mapa" target="_blank" rel="noopener noreferrer">Mapa da rede oficial ↗</a><a href="https://sistemas.defesacivil.rs.gov.br/api-redehidrometeorologica" target="_blank" rel="noopener noreferrer">Fonte e documentação ↗</a></div>
-</article>
-<article class="card external-card" id="externalWeather"><div class="section-head"><div><h2>Estação meteorológica externa</h2><p id="externalSource">Consultando Lomba Grande…</p></div><span id="externalBadge" class="outlook-badge">Aguardando</span></div>
-<div id="externalValues" class="external-grid">
-<div><small>Vento</small><strong id="extWind">—</strong><small id="extDirection">—</small></div>
-<div><small>Rajadas</small><strong id="extGust">—</strong></div>
-<div><small id="extRainLabel">Chuva</small><strong id="extRain">—</strong><small id="extRainRate">—</small></div>
-<div><small>Temperatura</small><strong id="extTemp">—</strong></div>
-<div><small>Umidade</small><strong id="extHumidity">—</strong></div>
-<div><small id="extPressureLabel">Pressão</small><strong id="extPressure">—</strong></div>
-</div>
-<p class="rain-note" id="externalStatus" role="status">Aguardando atualização.</p>
-<p class="footnote">Dados externos são separados dos sensores do Sentinela. Não confirmam chuva no teu endereço nem alimentam automaticamente os registros manuais de treinamento.</p>
-<div class="external-links"><a href="https://www.estacoesrs.com/estacoes" target="_blank" rel="noopener noreferrer">Ver estações da região · Estações RS ↗</a><a href="https://wsclima.com.br/integrations/documentation" target="_blank" rel="noopener noreferrer">API WS Clima ↗</a><a href="https://www.wunderground.com/dashboard/pws/INOVOH16" target="_blank" rel="noopener noreferrer">Estação INOVOH16 ↗</a><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Modelo: Open-Meteo ↗</a></div>
-</article>
 <article id="rainLab" class="card rain-lab" hidden><div class="section-head"><div><h2>Aprendizado de chuva</h2><p>Modelo local com validação por observações reais.</p></div><button id="mlTrain">Treinar agora</button></div>
 <div id="mlStatus" class="rain-note" role="status">Carregando modelo e registros…</div>
 <div class="rain-forecast-grid">
@@ -461,12 +458,12 @@ $('historyLast').onclick=()=>{if(!current?.ts){alertMsg('A estação ainda não 
 $('tablePrev').onclick=()=>{tablePage--;renderTable();};
 $('tableNext').onclick=()=>{tablePage++;renderTable();};
 $('refresh').onclick=()=>{refresh();refreshOpenMeteo(true);};
-$('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',String(auto));set('auto',auto?'Atualização automática':'Atualização pausada');updateClock();if(auto){weatherLastAttempt=0;refresh();}};
+$('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',String(auto));set('auto',auto?'Atualização automática':'Atualização pausada');updateClock();if(auto){weatherLastAttempt=0;refresh();refreshOpenMeteo();}};
 $('csv').onclick=()=>{if(!history.length){alertMsg('Não há dados para exportar.');return;}const keys=['ts','sampleCount','temperature','humidity','pressure','pressureMSL','pressureCorrected','altitudeCorrectionM','pressureRaw','invalidPressureCount','dewPoint','heatIndex','motionScore','motionDetected','rssi'];const csv=[keys.join(';'),...history.map(r=>keys.map(k=>k==='ts'?new Date(r.ts).toISOString():k==='pressureCorrected'?(finite(r[k])?r[k].toFixed(2):''):k==='altitudeCorrectionM'?(stationAltitude??''):r[k]??'').join(';'))].join('\n');const obj=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=obj;a.download='sentinela-historico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(obj),1000);};
 document.querySelectorAll('.nav-item').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',a===n));}));
 if('IntersectionObserver'in window){const sections=[...document.querySelectorAll('.section')];const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(visible)document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.hash==='#'+visible.target.id));},{rootMargin:'-12% 0px -50% 0px'});sections.forEach(s=>observer.observe(s));}
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>graphs(false),100);});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auto)refresh();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auto){refresh();refreshOpenMeteo();}});
 const rainHorizons=[30,60,120,180];let rainInfo=null,rainLoading=false,rainMutating=false,rainLast=0,rainStation=null,rainRequestSeq=0;
 const pct=x=>finite(x)?Math.round(x*100)+'%':'—';
 function rainTimeValue(){const raw=$('rainTime').value;if(!raw)return null;const at=new Date(raw).getTime();if(!Number.isFinite(at))throw Error('Informe um horário válido.');return at;}
@@ -515,8 +512,72 @@ $('mlTrain').onclick=()=>rainAction('train');
 
 let omData=null,omBusy=false,omLast=0,omDirect=false;
 const omNormalize=(${normalizeOpenMeteo.toString()});
-const omURL=${JSON.stringify(OPEN_METEO_URL)};
-const omClock=t=>new Date(t).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
+let omLocation=null,omLocations=[],omSearching=false,omSaving=false,omSeq=0,omSearchSeq=0;
+const omValidate=(${validateWeatherLocation.toString()});
+const omWeatherURL=(${weatherURL.toString()});
+const omGeoURL=(${geocodingURL.toString()});
+const omNormalizePlaces=(${normalizeLocations.toString()});
+function renderOmLocation(){
+ const loc=omLocation;
+ set('omLocationName',loc?loc.name+' · estimativa meteorológica':'Carregando localização configurada…');
+ set('omCoordinates',loc?'Coordenadas: '+loc.latitude.toFixed(4)+', '+loc.longitude.toFixed(4)+' · '+loc.timezone:'Localização ainda indisponível.');
+}
+function setOmLocation(loc){
+ const valid=omValidate(loc);
+ if(!valid)return false;
+ const changed=!omLocation||['name','latitude','longitude','timezone'].some(k=>valid[k]!==omLocation[k]);
+ omLocation=valid;renderOmLocation();
+ if(changed){omData=null;renderOpenMeteo();}
+ return true;
+}
+function syncOmControls(){
+ $('omSearch').disabled=omSearching||omSaving;$('omReset').disabled=omSaving;
+ $('omSave').disabled=omSearching||omSaving||$('omResults').value===''||!omLocations[Number($('omResults').value)];
+}
+function clearOmResults(){
+ omLocations=[];$('omResults').replaceChildren(new Option('Selecione o resultado',''));$('omResultBox').hidden=true;syncOmControls();
+}
+async function searchOmCity(){
+ const query=$('omCitySearch').value.trim(),country=$('omCountry').value;
+ if(query.length<2){set('omConfigStatus','Digite o nome do município.');return;}
+ const seq=++omSearchSeq;omSearching=true;clearOmResults();set('omConfigStatus','Pesquisando na Open-Meteo…');
+ try{
+  let locations=null;
+  try{const answer=await api('open-meteo/places?'+new URLSearchParams({q:query,country}));if(Array.isArray(answer.locations))locations=answer.locations;}catch{}
+  if(locations===null){
+   const response=await fetch(omGeoURL(query,country),{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+   if(!response.ok)throw Error('Busca indisponível');
+   locations=omNormalizePlaces(await response.json(),omValidate);
+  }
+  if(seq!==omSearchSeq)return;
+  omLocations=locations.map(omValidate).filter(Boolean);
+  omLocations.forEach((loc,i)=>$('omResults').add(new Option(loc.name,String(i))));
+  $('omResultBox').hidden=!omLocations.length;
+  set('omConfigStatus',omLocations.length?'Selecione o município e o estado corretos.':'Nenhum município encontrado. Tente outra grafia ou país.');
+ }catch{if(seq===omSearchSeq)set('omConfigStatus','Não foi possível consultar a Open-Meteo. Tente novamente.');}
+ finally{if(seq===omSearchSeq){omSearching=false;syncOmControls();}}
+}
+async function saveOmLocation(reset=false){
+ const loc=$('omResults').value===''?null:omLocations[Number($('omResults').value)];
+ if(omSaving||(!reset&&!loc))return;
+ omSaving=true;syncOmControls();set('omConfigStatus','Salvando localização…');
+ try{
+  const answer=await api('open-meteo/location','POST',reset?{reset:true}:{location:loc});
+  if(!setOmLocation(answer.location))throw Error('Resposta inválida.');
+  ++omSeq;++omSearchSeq;omSearching=false;omBusy=false;omData=null;omLast=0;clearOmResults();
+  set('omConfigStatus','Localização salva no site. Atualizando previsão.');renderOpenMeteo();
+  await refreshOpenMeteo(true);
+ }catch(e){set('omConfigStatus',e.message||'Não foi possível salvar a localização.');}
+ finally{omSaving=false;syncOmControls();}
+}
+$('omSearch').onclick=searchOmCity;
+$('omCitySearch').addEventListener('keydown',e=>{if(e.key==='Enter'&&!omSearching&&!omSaving){e.preventDefault();searchOmCity();}});
+$('omResults').onchange=syncOmControls;
+$('omCitySearch').oninput=$('omCountry').onchange=()=>{++omSearchSeq;omSearching=false;clearOmResults();set('omConfigStatus','');};
+$('omSave').onclick=()=>saveOmLocation(false);
+$('omReset').onclick=()=>saveOmLocation(true);
+
+const omClock=t=>new Date(t).toLocaleTimeString('pt-BR',{timeZone:omLocation?.timezone||'UTC',hour:'2-digit',minute:'2-digit'});
 function omCondition(c){
  if(c===0)return 'Céu limpo';if(c===1)return 'Predomínio de céu limpo';if(c===2)return 'Parcialmente nublado';if(c===3)return 'Nublado';
  if([45,48].includes(c))return 'Neblina';if([51,53,55,56,57].includes(c))return 'Garoa';
@@ -537,13 +598,13 @@ function renderComparison(){
  for(const [key,local,model,u,d] of [['Temp',t,r?.temperature,'°C','°C'],['Hum',h,r?.humidity,'%','p.p.'],['Pressure',p,r?.pressure,'hPa','hPa']]){
   set('cmpLocal'+key,unit(local,u));set('cmpModel'+key,unit(model,u));set('cmpDiff'+key,comparable&&finite(local)&&finite(model)?signed(local-model,d):'—');
  }
- set('omCompareNote',(!localFresh?'ESP32 sem transmissão recente. ':!r?'Open-Meteo indisponível. ':!comparable?'Horários muito diferentes para comparar. ':'Diferença = ESP32 − Open-Meteo. ')+(stationAltitude===null?'Cadastre a altitude real do sensor para comparar a pressão ao nível do mar (MSL).':'A pressão MSL do ESP32 é corrigida pela altitude cadastrada.'));
+ set('omCompareNote',(!localFresh?'ESP32 sem transmissão recente. ':!r?'Open-Meteo indisponível. ':!comparable?'Horários muito diferentes para comparar. ':'Diferença = ESP32 − Open-Meteo. Compare apenas locais próximos. ')+(stationAltitude===null?'Cadastre a altitude real do sensor para comparar a pressão ao nível do mar (MSL).':'A pressão MSL do ESP32 é corrigida pela altitude cadastrada.'));
  set('omSurface','Pressão local do ESP32: '+unit(localFresh&&validPressure(s.pressure)?s.pressure:null,'hPa')+' · Superfície do modelo: '+unit(r?.surfacePressure,'hPa')+(finite(r?.elevation)?' (elevação do modelo: '+fmt(r.elevation,0)+' m)':'')+'. Valores de superfície podem diferir pela altitude.');
 }
 function renderOpenMeteo(){
  const r=omRecent(),dirs=['N','NNE','NE','ENE','L','LSE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
  set('omBadge',r?'Modelo regional':'Indisponível');set('omCondition',r?omCondition(r.weatherCode):'Sem previsão disponível');
- set('omTime',r?'Horário do dado: '+new Date(r.ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem informação recente');
+ set('omTime',r?'Horário do dado: '+new Date(r.ts).toLocaleString('pt-BR',{timeZone:omLocation?.timezone||'UTC'}):'Sem informação recente');
  set('omWind',unit(r?.wind,'km/h'));set('omGust',unit(r?.gust,'km/h'));set('omDirection',finite(r?.direction)?dirs[Math.round(r.direction/22.5)%16]+' · '+fmt(r.direction,0)+'°':'—');
  set('omRainLabel','Precipitação estimada'+(r?.interval?' · '+Math.round(r.interval/60)+' min':''));
  set('omRain',unit(r?.rain,'mm'));set('omTemp',unit(r?.temperature,'°C'));set('omHum',unit(r?.humidity,'%'));set('omPressure',unit(r?.pressure,'hPa'));
@@ -565,86 +626,31 @@ function renderOpenMeteo(){
 }
 async function refreshOpenMeteo(force=false){
  if(omBusy||(!force&&Date.now()-omLast<(omData?.ok?300000:60000)))return;
- omBusy=true;omLast=Date.now();$('omRefresh').disabled=true;
+ const seq=++omSeq;omBusy=true;omLast=Date.now();$('omRefresh').disabled=true;
  try{
-  let data=null;omDirect=false;
+  let data=null,direct=false;
   try{data=await api('open-meteo');}catch{}
+  if(seq!==omSeq)return;
+  if(data?.location)setOmLocation(data.location);
   if(!data?.ok){
-   // Somente ponto aproximado, sem credenciais ou dados do ESP32.
-   try{const res=await fetch(omURL,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});if(res.ok){data=omNormalize(await res.json());omDirect=true;}}catch{}
+   // Sempre usar a seleção salva, nunca trocar silenciosamente para outra cidade.
+   if(!data?.location){
+    try{const settings=await api('open-meteo/location');if(seq!==omSeq)return;setOmLocation(settings.location);}catch{}
+   }
+   if(omLocation){
+    try{
+     const res=await fetch(omWeatherURL(omLocation),{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+     if(res.ok){data=omNormalize(await res.json());direct=true;}
+    }catch{}
+   }
   }
-  omData=data;renderOpenMeteo();
- }finally{omBusy=false;$('omRefresh').disabled=false;}
+  if(seq!==omSeq)return;
+  omDirect=direct;omData=data;renderOpenMeteo();
+ }finally{if(seq===omSeq){omBusy=false;$('omRefresh').disabled=false;}}
 }
 $('omRefresh').onclick=()=>refreshOpenMeteo(true);
 
-let externalLoading=false,externalLast=0;
-const externalStatusText={key_required:'chave de acesso pendente',not_authorized:'estação não liberada para a chave',unavailable:'fonte indisponível',stale:'sem leitura recente',online:'leitura disponível'};
-function renderExternal(a){
- const r=a?.reading?.kind==='observed'?a.reading:null;
- const label=r?.kind==='observed'?'Medição externa':r?.kind==='model'?'Estimativa de modelo':'Sem dados';
- set('externalBadge',label);
- set('externalSource',r?r.name+' · '+r.source:'Estações físicas · Lomba Grande');
- set('extWind',unit(r?.wind,'km/h'));set('extGust',unit(r?.gust,'km/h'));
- const dirs=['N','NNE','NE','ENE','L','LSE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
- set('extDirection',finite(r?.direction)?dirs[Math.round(r.direction/22.5)%16]+' · '+fmt(r.direction,0)+'°':'—');
- set('extRainLabel',r?.kind==='model'?'Chuva estimada'+(r.interval?' · '+Math.round(r.interval/60)+' min':''):r?.rainLabel||'Chuva');
- set('extRain',unit(r?.rain,'mm'));set('extRainRate',finite(r?.rainRate)?unit(r.rainRate,'mm/h'):'');
- set('extTemp',unit(r?.temperature,'°C'));set('extHumidity',unit(r?.humidity,'%',0));
- set('extPressureLabel',r?.kind==='model'?'Pressão estimada ao nível do mar':'Pressão externa');
- set('extPressure',unit(r?.pressure,'hPa'));
- const info=a?'WS Clima: '+(externalStatusText[a.wsStatus]||'indisponível')+' · INOVOH16: '+(externalStatusText[a.wuStatus]||'indisponível'):'Não foi possível consultar as fontes.';
- const at=r?.ts?new Date(r.ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
- set('externalStatus',(!r?'Sem medição física recente; consulte o Open-Meteo acima. ':'')+(r?(r.kind==='model'?'Estimativa regional (não é medição de uma estação física). ':'Medição de outra estação, não do teu sensor. ')+'Horário do dado: '+at+' · ':'')+info+'.');
-}
-async function refreshExternal(force=false){
- if(externalLoading||(!force&&Date.now()-externalLast<300000))return;
- externalLoading=true;externalLast=Date.now();
- try{renderExternal(await api('external-weather'));}catch{renderExternal(null);}finally{externalLoading=false;}
-}
-
-
-let dcReference={lat:-29.76,lon:-51.01},dcPayload=null,dcBusy=false,dcLast=0;
-try{const saved=JSON.parse(localStorage.getItem('sentinela-dc-reference-v1')||'null');if(saved&&finite(saved.lat)&&Math.abs(saved.lat)<=90&&finite(saved.lon)&&Math.abs(saved.lon)<=180)dcReference=saved;}catch{}
-$('dcLat').value=dcReference.lat;$('dcLon').value=dcReference.lon;
-function dcDistance(lat,lon){
- const rad=x=>x*Math.PI/180,p=rad(lat-dcReference.lat),l=rad(lon-dcReference.lon);
- const h=Math.sin(p/2)**2+Math.cos(rad(dcReference.lat))*Math.cos(rad(lat))*Math.sin(l/2)**2;
- return 6371*2*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))));
-}
-function dcCard(s){
- const el=document.createElement('div');el.className='dc-station';
- const h=document.createElement('h3');h.textContent=s.name;el.append(h);
- const meta=document.createElement('p');meta.className='dc-meta';const status=s.status==='maintenance'?'Em manutenção':s.status==='recent'?'Leitura recente':'Sem leitura recente';
- meta.textContent=s.code+' · '+fmt(s.distance)+' km · '+status+(s.ts?' · '+new Date(s.ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'');el.append(meta);
- const grid=document.createElement('div');grid.className='dc-metrics';
- const dir=['N','NNE','NE','ENE','L','LSE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
- const metrics=[['Vento médio',unit(s.wind,'km/h')],['Rajada máxima',unit(s.gust,'km/h')],['Direção',finite(s.direction)?dir[Math.round(s.direction/22.5)%16]+' · '+fmt(s.direction,0)+'°':'—'],['Chuva · 5 min',unit(s.rain5,'mm')],['Chuva · 1 h',unit(s.rain1h,'mm')],['Chuva · 24 h',unit(s.rain24h,'mm')],['Temperatura',unit(s.temperature,'°C')],['Umidade',unit(s.humidity,'%',0)],['Pressão',unit(s.pressure,'hPa')]];
- for(const [name,v] of metrics){const cell=document.createElement('div');cell.className='dc-metric';const label=document.createElement('small');label.textContent=name;const value=document.createElement('strong');value.textContent=v;cell.append(label,value);grid.append(cell);}
- el.append(grid);return el;
-}
-function renderCivil(){
- const parent=$('dcCards');parent.replaceChildren();
- if(!dcPayload?.ok){set('dcBadge','Fonte indisponível');set('dcSummary','Não foi possível consultar a rede oficial. Os dados do ESP32 e a alternativa Open-Meteo continuam independentes.');return;}
- const rows=(dcPayload.stations||[]).filter(s=>finite(s.lat)&&finite(s.lon)).map(s=>({...s,distance:dcDistance(s.lat,s.lon)})).sort((a,b)=>a.distance-b.distance||String(a.code).localeCompare(String(b.code))).slice(0,3);
- for(const s of rows)parent.append(dcCard(s));
- const valid=rows.filter(s=>s.status==='recent'&&finite(s.rain1h));const rain=valid.filter(s=>s.rain1h>0);
- set('dcBadge',rows.length+' estaç'+(rows.length===1?'ão':'ões'));
- set('dcSummary',rows.length?(valid.length?rain.length+' de '+valid.length+' estações com chuva registrada na última hora.':'Sem registro de precipitação recente disponível nas estações selecionadas.')+' Consulta às '+new Date(dcPayload.checkedAt).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Nenhuma estação meteorológica com vento e chuva retornada.');
-}
-$('dcSave').onclick=()=>{
- const lat=Number($('dcLat').value),lon=Number($('dcLon').value);
- if(!$('dcLat').value.trim()||!$('dcLon').value.trim()||!finite(lat)||!finite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){set('dcConfigStatus','Coordenadas inválidas.');return;}
- dcReference={lat,lon};try{localStorage.setItem('sentinela-dc-reference-v1',JSON.stringify(dcReference));set('dcConfigStatus','Referência salva neste navegador.');}catch{set('dcConfigStatus','Referência aplicada nesta sessão.');}if(dcPayload)renderCivil();
-};
-async function refreshCivil(force=false){
- if(dcBusy||(!force&&Date.now()-dcLast<300000))return;
- dcBusy=true;dcLast=Date.now();try{dcPayload=await api('defesa-civil');renderCivil();}catch{dcPayload=null;renderCivil();}finally{dcBusy=false;}
-}
-refreshCivil(true);setInterval(()=>{if(auto&&!document.hidden)refreshCivil();},60000);
-
 refreshOpenMeteo(true);setInterval(()=>{if(auto&&!document.hidden)refreshOpenMeteo();},60000);
-refreshExternal(true);setInterval(()=>{if(auto&&!document.hidden)refreshExternal();},60000);
 refresh();setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);
 setInterval(()=>{if(auto&&!document.hidden&&endMode==='now'&&Number($('days').value)<=1)refresh(false);},30000);setInterval(()=>{if(auto&&!document.hidden&&(endMode!=='now'||Number($('days').value)>1))refresh(false);},300000);
 </script></body></html>`;

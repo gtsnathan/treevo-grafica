@@ -1,9 +1,37 @@
-// Ponto aproximado de Lomba Grande, não um endereço particular.
-export const OPEN_METEO_URL='https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({
- latitude:'-29.76',longitude:'-51.01',current:'temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,surface_pressure,precipitation,weather_code',
+// Local inicial aproximado de Lomba Grande, não um endereço particular.
+export const DEFAULT_WEATHER_LOCATION={name:'Lomba Grande · Novo Hamburgo · RS',latitude:-29.76,longitude:-51.01,timezone:'America/Sao_Paulo'};
+export function validateWeatherLocation(v){
+ if(!v||typeof v.name!=='string'||!v.name.trim()||v.name.length>180)return null;
+ if(typeof v.latitude!=='number'||!Number.isFinite(v.latitude)||Math.abs(v.latitude)>90||typeof v.longitude!=='number'||!Number.isFinite(v.longitude)||Math.abs(v.longitude)>180)return null;
+ let timezone=typeof v.timezone==='string'&&v.timezone.length<=80?v.timezone:'UTC';
+ try{new Intl.DateTimeFormat('pt-BR',{timeZone:timezone});}catch{timezone='UTC';}
+ return {name:v.name.trim(),latitude:Math.round(v.latitude*100000)/100000,longitude:Math.round(v.longitude*100000)/100000,timezone};
+}
+export function weatherURL(location){
+ return 'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({
+ latitude:String(location.latitude),longitude:String(location.longitude),current:'temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,surface_pressure,precipitation,weather_code',
  hourly:'precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code',
- wind_speed_unit:'kmh',temperature_unit:'celsius',precipitation_unit:'mm',timezone:'UTC',timeformat:'unixtime',forecast_days:'2'
-});
+ wind_speed_unit:'kmh',temperature_unit:'celsius',precipitation_unit:'mm',timezone:'auto',timeformat:'unixtime',forecast_days:'2'
+ });
+}
+export function geocodingURL(query,country){
+ const params=new URLSearchParams({name:query,count:'12',language:'pt',format:'json'});
+ if(country)params.set('countryCode',country);
+ return 'https://geocoding-api.open-meteo.com/v1/search?'+params;
+}
+export function normalizeLocations(raw,validate){
+ const rows=Array.isArray(raw?.results)?raw.results:[],out=[],seen=new Set();
+ for(const r of rows){
+  if(!r||typeof r.name!=='string')continue;
+  const name=[r.name,r.admin1,r.country].filter(x=>typeof x==='string'&&x.trim()).join(' · ');
+  const location=validate({name,latitude:r.latitude,longitude:r.longitude,timezone:r.timezone});
+  if(!location)continue;
+  const key=location.name+'|'+location.latitude+'|'+location.longitude;
+  if(!seen.has(key)){out.push(location);seen.add(key);}
+  if(out.length>=12)break;
+ }
+ return out;
+}
 // Autocontida: também usada pelo navegador em caso de falha no Worker.
 export function normalizeOpenMeteo(raw,now=Date.now()){
  const num=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?v:null;
@@ -11,7 +39,7 @@ export function normalizeOpenMeteo(raw,now=Date.now()){
  const fail={ok:false,reading:null,forecast:[],checkedAt:now};
  const d=raw?.current,ts=timestamp(d?.time);
  if(!d||ts===null||ts>now+300000||now-ts>5400000)return fail;
- const reading={kind:'model',name:'Lomba Grande · estimativa regional',source:'Open-Meteo',ts,
+ const reading={kind:'model',name:'Estimativa regional',source:'Open-Meteo',ts,
   temperature:num(d.temperature_2m,-50,65),humidity:num(d.relative_humidity_2m,0,100),
   wind:num(d.wind_speed_10m,0,300),gust:num(d.wind_gusts_10m,0,400),direction:num(d.wind_direction_10m,0,360),
   pressure:num(d.pressure_msl,850,1100),surfacePressure:num(d.surface_pressure,300,1100),rain:num(d.precipitation,0,500),
