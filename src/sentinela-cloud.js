@@ -1,4 +1,5 @@
 import { painel } from './sentinela-ui.js';
+import { rainAPI } from './sentinela-rain.js';
 
 const BASE = '/sentinela-cloud';
 const hdr = {'Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
@@ -185,6 +186,15 @@ export async function sentinelaCloud(req,env,autorizado) {
   const db=env.SENTINELA_DB;
   if(!db)return erro('Crie o banco D1 e vincule SENTINELA_DB ao Worker.',503);
   try {
+    if(path===BASE+'/api/rain'&&['GET','POST'].includes(method)){
+      let d={};if(method==='POST'){try{d=await body(req);}catch{return erro('JSON inválido.');}}
+      const id=method==='GET'?url.searchParams.get('device'):d.device;
+      if(!idOk(id))return erro('Estação inválida.');
+      const action=method==='GET'?'overview':d.operation;
+      if(!['overview','record','train'].includes(action)||method==='POST'&&action==='overview')return erro('Ação inválida.');
+      const result=await rainAPI(db,id,action,d);
+      return json(result,result.ok?200:400);
+    }
     if(path===BASE+'/api/setup'&&method==='POST'){
       await db.batch(schema.map(s=>db.prepare(s)));return json({ok:true});
     }
