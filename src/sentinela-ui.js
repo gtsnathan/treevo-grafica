@@ -30,6 +30,8 @@ export const painel = String.raw`<!doctype html>
 .pressure-config{margin-bottom:15px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pressure-config h3{font-size:16px;margin-bottom:5px}.pressure-config .value{font-size:30px;color:var(--mint);font-weight:750;font-variant-numeric:tabular-nums;margin:6px 0}.pressure-config .unit{font-size:14px;margin-left:4px;color:var(--muted)}.pressure-config .field-row input{min-width:80px;max-width:170px}.pressure-config .hint{margin-top:8px}.pressure-mode{font-size:12px;min-height:34px;padding:5px 9px;max-width:100%}.pressure-config .controls{margin-top:8px}@media(max-width:620px){.pressure-config{grid-template-columns:1fr;gap:12px}.pressure-config .value{font-size:27px}.pressure-config .field-row input{max-width:none}.pressure-mode{max-width:155px}}
 .weather-heading{display:flex;gap:14px;align-items:center}.weather-icon{display:grid;place-items:center;flex:none;width:76px;height:76px;border-radius:18px;background:#172c32;border:1px solid #415e64;font-size:43px;line-height:1}.forecast[data-level="change"]{border-color:#b98b51;background:linear-gradient(125deg,#3b2c24,#14272b 62%)}.forecast[data-level="change"] .weather-icon{background:#483421;border-color:#b98b51}.forecast[data-level="watch"] .weather-icon{background:#263e49;border-color:#587989}.forecast[data-level="stable"] .weather-icon{background:#193b31;border-color:#49745e}.forecast[data-level="change"] .outlook-badge{background:#4a3222;color:#ffdcaa;border-color:#b98b51}.weather-signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}.weather-signals>div{background:#0e20248c;border:1px solid #35524c;border-radius:11px;padding:10px}.weather-signals small{display:block;font-size:12px}.weather-signals strong{display:block;font-size:18px;margin-top:3px;font-variant-numeric:tabular-nums}.weather-evidence{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.weather-evidence span{display:block;border:1px solid #45615d;background:#172b2d;color:#d0e6e2;border-radius:8px;padding:6px 9px;font-size:12px}.forecast .trend-grid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:620px){.weather-icon{width:57px;height:57px;font-size:33px}.weather-heading{gap:10px}.weather-signals{grid-template-columns:1fr 1fr}.forecast .trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rain-lab{margin-top:15px;display:grid;gap:14px}.rain-lab .section-head{margin:0}.rain-lab .rain-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.rain-lab .rain-block{padding:14px;background:#14262b;border:1px solid var(--line);border-radius:13px}.rain-lab .rain-block h3{font-size:16px;margin-bottom:5px}.rain-lab .rain-block p{color:var(--muted);font-size:13px;margin:5px 0 10px}.rain-lab .rain-block input,.rain-lab .rain-block select{width:100%;min-width:0}.rain-lab .rain-block .field-row{margin-top:8px}.rain-lab .rain-block button{flex:1}.rain-lab .rain-status{font-size:14px;color:var(--mint);font-weight:650;margin:6px 0 10px}.rain-lab .rain-forecast-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.rain-lab .rain-prob{padding:12px;border:1px solid #34564d;background:#142a27;border-radius:12px;min-width:0}.rain-lab .rain-prob strong{display:block;font-size:26px;color:var(--mint);margin:4px 0;line-height:1.2;font-variant-numeric:tabular-nums}.rain-lab .rain-prob small{font-size:12px;line-height:1.4;display:block}.rain-lab .rain-bar{height:5px;border-radius:9px;background:#304442;overflow:hidden;margin:8px 0}.rain-lab .rain-bar i{height:100%;width:0;display:block;background:var(--mint);border-radius:9px}.rain-lab .rain-events{display:grid;gap:6px}.rain-lab .rain-event{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px;border-top:1px solid var(--line);font-size:13px}.rain-lab .rain-event button{min-height:32px;padding:5px 9px;font-size:12px}.rain-lab .rain-event small{display:block}.rain-lab .rain-note{font-size:13px;color:var(--muted)}.rain-lab .rain-metrics{overflow:auto}.rain-lab .rain-metrics td,.rain-lab .rain-metrics th{padding:8px;font-size:12px}.rain-lab .rain-metrics th{white-space:normal}.rain-lab .rain-metrics td{white-space:nowrap}@media(max-width:620px){.rain-lab .rain-controls{grid-template-columns:1fr}.rain-lab .rain-forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rain-lab .rain-event{align-items:flex-start}.rain-lab{padding:13px}}
+
+.external-card{margin:15px 0;padding:20px}.external-card .section-head{align-items:flex-start;gap:10px}.external-card .outlook-badge{white-space:normal;text-align:center}.external-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.external-grid>div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.external-grid strong{display:block;font-size:clamp(18px,2.2vw,25px);font-variant-numeric:tabular-nums;margin:3px 0;overflow-wrap:anywhere}.external-links{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:12px;margin-top:10px;color:var(--mint)}.external-links a{text-decoration:underline;text-underline-offset:3px}.external-card .footnote{margin-top:10px}.external-card .rain-note{margin-bottom:7px}@media(max-width:620px){.external-card{padding:14px}.external-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.external-card .section-head{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -69,6 +71,20 @@ export const painel = String.raw`<!doctype html>
 <div class="trend"><span>Últimas 24 h</span><strong id="trend24" class="unknown">—</strong><span id="trend24label">Sem histórico</span></div></div>
 <p class="footnote">Estimativa experimental por pressão local, temperatura e umidade. Os ícones representam sinais, não observação do céu. Não confirma chuva, vento, raios ou tempestade; consulte os avisos meteorológicos oficiais. Limiares iniciais sujeitos a calibração com dados reais.</p><a class="report-link" href="#history">Ver histórico e medições ↓</a></article>
 </div>
+
+<article class="card external-card" id="externalWeather"><div class="section-head"><div><h2>Estação meteorológica externa</h2><p id="externalSource">Consultando Lomba Grande…</p></div><span id="externalBadge" class="outlook-badge">Aguardando</span></div>
+<div id="externalValues" class="external-grid">
+<div><small>Vento</small><strong id="extWind">—</strong><small id="extDirection">—</small></div>
+<div><small>Rajadas</small><strong id="extGust">—</strong></div>
+<div><small id="extRainLabel">Chuva</small><strong id="extRain">—</strong><small id="extRainRate">—</small></div>
+<div><small>Temperatura</small><strong id="extTemp">—</strong></div>
+<div><small>Umidade</small><strong id="extHumidity">—</strong></div>
+<div><small id="extPressureLabel">Pressão</small><strong id="extPressure">—</strong></div>
+</div>
+<p class="rain-note" id="externalStatus" role="status">Aguardando atualização.</p>
+<p class="footnote">Dados externos são separados dos sensores do Sentinela. Não confirmam chuva no teu endereço nem alimentam automaticamente os registros manuais de treinamento.</p>
+<div class="external-links"><a href="https://www.estacoesrs.com/estacoes" target="_blank" rel="noopener noreferrer">Ver estações da região · Estações RS ↗</a><a href="https://wsclima.com.br/integrations/documentation" target="_blank" rel="noopener noreferrer">API WS Clima ↗</a><a href="https://www.wunderground.com/dashboard/pws/INOVOH16" target="_blank" rel="noopener noreferrer">Estação INOVOH16 ↗</a><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Modelo: Open-Meteo ↗</a></div>
+</article>
 <article id="rainLab" class="card rain-lab" hidden><div class="section-head"><div><h2>Aprendizado de chuva</h2><p>Modelo local com validação por observações reais.</p></div><button id="mlTrain">Treinar agora</button></div>
 <div id="mlStatus" class="rain-note" role="status">Carregando modelo e registros…</div>
 <div class="rain-forecast-grid">
@@ -456,6 +472,33 @@ $('rainEnd').onclick=()=>{try{rainAction('record',{action:'end',at:rainTimeValue
 $('rainDry').onclick=()=>{try{if(confirm('Confirma que não choveu durante todo o período escolhido?'))rainAction('record',{action:'dry',duration:Number($('dryDuration').value),at:rainTimeValue()});}catch(e){set('mlStatus',e.message);}};
 $('mlTrain').onclick=()=>rainAction('train');
 
+
+let externalLoading=false,externalLast=0;
+const externalStatusText={key_required:'chave de acesso pendente',not_authorized:'estação não liberada para a chave',unavailable:'fonte indisponível',stale:'sem leitura recente',online:'leitura disponível'};
+function renderExternal(a){
+ const r=a?.reading;
+ const label=r?.kind==='observed'?'Medição externa':r?.kind==='model'?'Estimativa de modelo':'Sem dados';
+ set('externalBadge',label);
+ set('externalSource',r?r.name+' · '+r.source:'Santa Maria · Lomba Grande II');
+ set('extWind',unit(r?.wind,'km/h'));set('extGust',unit(r?.gust,'km/h'));
+ const dirs=['N','NNE','NE','ENE','L','LSE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+ set('extDirection',finite(r?.direction)?dirs[Math.round(r.direction/22.5)%16]+' · '+fmt(r.direction,0)+'°':'—');
+ set('extRainLabel',r?.kind==='model'?'Chuva estimada'+(r.interval?' · '+Math.round(r.interval/60)+' min':''):r?.rainLabel||'Chuva');
+ set('extRain',unit(r?.rain,'mm'));set('extRainRate',finite(r?.rainRate)?unit(r.rainRate,'mm/h'):'');
+ set('extTemp',unit(r?.temperature,'°C'));set('extHumidity',unit(r?.humidity,'%',0));
+ set('extPressureLabel',r?.kind==='model'?'Pressão estimada ao nível do mar':'Pressão externa');
+ set('extPressure',unit(r?.pressure,'hPa'));
+ const info=a?'WS Clima: '+(externalStatusText[a.wsStatus]||'indisponível')+' · INOVOH16: '+(externalStatusText[a.wuStatus]||'indisponível'):'Não foi possível consultar as fontes.';
+ const at=r?.ts?new Date(r.ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
+ set('externalStatus',(r?(r.kind==='model'?'Estimativa regional (não é medição de uma estação física). ':'Medição de outra estação, não do teu sensor. ')+'Horário do dado: '+at+' · ':'')+info+'.');
+}
+async function refreshExternal(force=false){
+ if(externalLoading||(!force&&Date.now()-externalLast<300000))return;
+ externalLoading=true;externalLast=Date.now();
+ try{renderExternal(await api('external-weather'));}catch{renderExternal(null);}finally{externalLoading=false;}
+}
+
+refreshExternal(true);setInterval(()=>{if(auto&&!document.hidden)refreshExternal();},60000);
 refresh();setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);
 setInterval(()=>{if(auto&&!document.hidden&&endMode==='now'&&Number($('days').value)<=1)refresh(false);},30000);setInterval(()=>{if(auto&&!document.hidden&&(endMode!=='now'||Number($('days').value)>1))refresh(false);},300000);
 </script></body></html>`;
