@@ -231,6 +231,64 @@ async function externalWeather(env){
   try{return await externalPending;}finally{externalPending=null;}
 }
 
+
+/* Rede pública da Defesa Civil RS: consulta documentada, sem credenciais.
+   Não alteramos a seleção de campos: a API exige a consulta publicada. */
+const DC_QUERY="query Tags_data {\n      tags_data(clients: [\"casa-militar-defesa-civil-rs\"]) {\n        qualle_meteorologia {\n          codigo\n          name {\n            prefix\n            general\n            local\n          }\n          show\n          timestamp\n          position {\n            bacia\n            latitude\n            longitude\n            regiao\n            altitude\n            filtros {\n              outros {\n                crepdec {\n                  nome {\n                    value\n                  }\n                  codigo {\n                    value\n                  }\n                }\n              }\n            }\n          }\n          data {\n            rio {\n              rio_alarmes {\n                inundacao {\n                  ativo {\n                    value\n                  }\n                  status {\n                    value\n                  }\n                }\n              }\n              rio_nome {\n                value\n              }\n              rio_nivel {\n                value\n              }\n              rio_nivel_tendencia {\n                value\n              }\n              rio_area_drenagem {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            chuva {\n              acumulado {\n                min005 {\n                  value\n                }\n                h001 {\n                  value\n                }\n                h003 {\n                  value\n                }\n                h006 {\n                  value\n                }\n                h012 {\n                  value\n                }\n                h024 {\n                  value\n                }\n                h048 {\n                  value\n                }\n                h168 {\n                  value\n                }\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            pressaoatmos {\n              atual {\n                value\n              }\n              historico {\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n                diaatual {\n                  media {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            senstermica {\n              atual {\n                value\n              }\n              historico {\n                diaatual {\n                  media {\n                    value\n                  }\n                }\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            radiacaosolar {\n              atual {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            temperatura {\n              atual {\n                value\n              }\n              historico {\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n                diaatual {\n                  media {\n                    value\n                  }\n                  maxima {\n                    value\n                  }\n                  minima {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            umidade {\n              atual {\n                value\n              }\n              historico {\n                diaanterior {\n                  media {\n                    value\n                  }\n                }\n                diaatual {\n                  media {\n                    value\n                  }\n                }\n              }\n              tendencia {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n            vento {\n              direcao {\n                value\n              }\n              velocidade_maxima {\n                value\n              }\n              velocidade_media {\n                value\n              }\n              homologacao {\n                relacao {\n                  valido {\n                    value\n                  }\n                }\n              }\n            }\n          }\n          type\n          filter {\n            relacao {\n              tem_chuva_acumulada\n              tem_nivel_do_rio\n              tem_pressao_atmosferica\n              tem_sensacao_termica\n              tem_umidade\n              tem_vazao_do_rio\n              tem_vento\n            }\n          }\n          resource {\n            estacao {\n              estado {\n                manutencao {\n                  value\n                }\n              }\n            }\n          }\n        }\n        proximaAtualizacaoEm\n      }\n    }";
+let dcCache=null,dcPending=null;
+const dcValue=(group,field,min,max)=>{
+  if(group?.homologacao?.relacao?.valido?.value===false)return null;
+  return numberIn(field?.value,min,max);
+};
+function dcTime(v){
+  if(typeof v!=="string")return NaN;
+  return /(?:Z|[+-]\d{2}:\d{2})$/.test(v)?Date.parse(v):/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(v)?Date.parse(v+"-03:00"):NaN;
+}
+function dcStations(data,now=Date.now()){
+ const rows=data?.data?.tags_data?.qualle_meteorologia;
+ if(!Array.isArray(rows)||data?.errors?.length)throw Error("Resposta inválida");
+ return rows.flatMap(s=>{
+  if(!s||s.show===false||!/^DCRS-\d+$/.test(s.codigo||""))return [];
+  const lat=numberIn(s.position?.latitude,-90,90),lon=numberIn(s.position?.longitude,-180,180);
+  if(lat===null||lon===null)return [];
+  const d=s.data||{},flag=s.filter?.relacao||{};
+  // Prioriza estações meteorológicas completas (vento e chuva); não inclui pontos apenas fluviométricos.
+  if(!(flag.tem_vento===true||d.vento?.velocidade_media?.value!=null)||!(flag.tem_chuva_acumulada===true||d.chuva?.acumulado?.h001?.value!=null))return [];
+  const ts=dcTime(s.timestamp),maintenance=s.resource?.estacao?.estado?.manutencao?.value===true;
+  const recent=Number.isFinite(ts)&&ts<=now+300000&&now-ts<=20*60000&&!maintenance;
+  const label=[s.name?.general,s.name?.local].filter(v=>typeof v==="string"&&v.trim()).filter((v,i,arr)=>arr.indexOf(v)===i).join(" · ")||s.codigo;
+  const read=(g,f,min,max)=>recent?dcValue(g,f,min,max):null;
+  return [{code:s.codigo,name:label.slice(0,150),lat,lon,ts:Number.isFinite(ts)?ts:null,status:maintenance?"maintenance":recent?"recent":"stale",
+    temperature:read(d.temperatura,d.temperatura?.atual,-50,65),
+    humidity:read(d.umidade,d.umidade?.atual,0,100),
+    pressure:read(d.pressaoatmos,d.pressaoatmos?.atual,850,1100),
+    wind:read(d.vento,d.vento?.velocidade_media,0,300),
+    gust:read(d.vento,d.vento?.velocidade_maxima,0,400),
+    direction:read(d.vento,d.vento?.direcao,0,360),
+    rain5:read(d.chuva,d.chuva?.acumulado?.min005,0,300),
+    rain1h:read(d.chuva,d.chuva?.acumulado?.h001,0,500),
+    rain24h:read(d.chuva,d.chuva?.acumulado?.h024,0,1000)}];
+ });
+}
+async function civilWeather(){
+ const now=Date.now();
+ if(dcCache&&now-dcCache.at<300000)return dcCache.data;
+ if(dcPending)return dcPending;
+ dcPending=(async()=>{
+  let result;
+  try{
+   const response=await fetch("https://redehidrometeorologica.defesacivil.rs.gov.br/graphql",{
+    method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},redirect:"error",
+    body:JSON.stringify({query:DC_QUERY,operationName:"Tags_data"}),signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw Error("Fonte indisponível");
+   const raw=await response.json(),stations=dcStations(raw);
+   result={ok:true,source:"Defesa Civil RS",stations,checkedAt:Date.now()};
+  }catch{result={ok:false,source:"Defesa Civil RS",stations:[],checkedAt:Date.now(),error:"Não foi possível obter os dados da rede oficial."};}
+  dcCache={at:Date.now(),data:result};return result;
+ })();
+ try{return await dcPending;}finally{dcPending=null;}
+}
+
 export async function sentinelaCloud(req,env,autorizado) {
   const url=new URL(req.url), path=url.pathname, method=req.method;
   if(url.protocol!=='https:')return erro('Use HTTPS.',403);
@@ -250,6 +308,7 @@ export async function sentinelaCloud(req,env,autorizado) {
   }
   if(!path.startsWith(BASE+'/api/'))return erro('Não encontrado.',404);
   if(method==='POST'&&!sameOrigin(req))return erro('Origem não permitida.',403);
+  if(path===BASE+'/api/defesa-civil'&&method==='GET')return json(await civilWeather());
   if(path===BASE+'/api/external-weather'&&method==='GET')return json(await externalWeather(env));
   const db=env.SENTINELA_DB;
   if(!db)return erro('Crie o banco D1 e vincule SENTINELA_DB ao Worker.',503);
