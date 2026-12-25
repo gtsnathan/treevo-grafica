@@ -32,6 +32,8 @@ export const painel = String.raw`<!doctype html>
 .rain-lab{margin-top:15px;display:grid;gap:14px}.rain-lab .section-head{margin:0}.rain-lab .rain-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.rain-lab .rain-block{padding:14px;background:#14262b;border:1px solid var(--line);border-radius:13px}.rain-lab .rain-block h3{font-size:16px;margin-bottom:5px}.rain-lab .rain-block p{color:var(--muted);font-size:13px;margin:5px 0 10px}.rain-lab .rain-block input,.rain-lab .rain-block select{width:100%;min-width:0}.rain-lab .rain-block .field-row{margin-top:8px}.rain-lab .rain-block button{flex:1}.rain-lab .rain-status{font-size:14px;color:var(--mint);font-weight:650;margin:6px 0 10px}.rain-lab .rain-forecast-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.rain-lab .rain-prob{padding:12px;border:1px solid #34564d;background:#142a27;border-radius:12px;min-width:0}.rain-lab .rain-prob strong{display:block;font-size:26px;color:var(--mint);margin:4px 0;line-height:1.2;font-variant-numeric:tabular-nums}.rain-lab .rain-prob small{font-size:12px;line-height:1.4;display:block}.rain-lab .rain-bar{height:5px;border-radius:9px;background:#304442;overflow:hidden;margin:8px 0}.rain-lab .rain-bar i{height:100%;width:0;display:block;background:var(--mint);border-radius:9px}.rain-lab .rain-events{display:grid;gap:6px}.rain-lab .rain-event{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px;border-top:1px solid var(--line);font-size:13px}.rain-lab .rain-event button{min-height:32px;padding:5px 9px;font-size:12px}.rain-lab .rain-event small{display:block}.rain-lab .rain-note{font-size:13px;color:var(--muted)}.rain-lab .rain-metrics{overflow:auto}.rain-lab .rain-metrics td,.rain-lab .rain-metrics th{padding:8px;font-size:12px}.rain-lab .rain-metrics th{white-space:normal}.rain-lab .rain-metrics td{white-space:nowrap}@media(max-width:620px){.rain-lab .rain-controls{grid-template-columns:1fr}.rain-lab .rain-forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rain-lab .rain-event{align-items:flex-start}.rain-lab{padding:13px}}
 
 .external-card{margin:15px 0;padding:20px}.external-card .section-head{align-items:flex-start;gap:10px}.external-card .outlook-badge{white-space:normal;text-align:center}.external-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.external-grid>div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.external-grid strong{display:block;font-size:clamp(18px,2.2vw,25px);font-variant-numeric:tabular-nums;margin:3px 0;overflow-wrap:anywhere}.external-links{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:12px;margin-top:10px;color:var(--mint)}.external-links a{text-decoration:underline;text-underline-offset:3px}.external-card .footnote{margin-top:10px}.external-card .rain-note{margin-bottom:7px}@media(max-width:620px){.external-card{padding:14px}.external-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.external-card .section-head{flex-wrap:wrap}}
+
+.dc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.dc-station{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:14px;min-width:0}.dc-station h3{font-size:16px;overflow-wrap:anywhere}.dc-station .dc-meta{font-size:12px;margin:5px 0 12px;color:var(--muted)}.dc-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dc-metric{min-width:0;border-top:1px solid var(--line);padding-top:6px}.dc-metric small{display:block;font-size:11px}.dc-metric strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.dc-config{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.dc-config summary{cursor:pointer;color:var(--mint);font-weight:650}.dc-config .hint{margin:7px 0}.dc-fields{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.dc-fields label{flex:1;min-width:115px;font-size:12px;color:var(--muted)}.dc-fields input{display:block;width:100%;min-width:0;margin-top:4px}.dc-fields button{flex:none}@media(max-width:950px){.dc-grid{grid-template-columns:1fr}.dc-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.dc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -72,6 +74,13 @@ export const painel = String.raw`<!doctype html>
 <p class="footnote">Estimativa experimental por pressão local, temperatura e umidade. Os ícones representam sinais, não observação do céu. Não confirma chuva, vento, raios ou tempestade; consulte os avisos meteorológicos oficiais. Limiares iniciais sujeitos a calibração com dados reais.</p><a class="report-link" href="#history">Ver histórico e medições ↓</a></article>
 </div>
 
+
+<article id="civilWeather" class="card external-card"><div class="section-head"><div><h2>Estações próximas · Defesa Civil RS</h2><p>Três estações com sensores de vento e chuva, por distância em linha reta.</p></div><span class="outlook-badge" id="dcBadge">Consultando</span></div>
+<div id="dcSummary" class="rain-note" role="status">Buscando a rede oficial…</div>
+<div id="dcCards" class="dc-grid" aria-live="polite"></div>
+<details class="dc-config"><summary>Configurar ponto de referência</summary><p class="hint">Por padrão, usamos um ponto aproximado em Lomba Grande. Ajuste com as coordenadas exatas do sensor se desejar. São salvas apenas neste navegador.</p><div class="dc-fields"><label>Latitude<input id="dcLat" type="number" step="0.000001" min="-90" max="90" inputmode="decimal"></label><label>Longitude<input id="dcLon" type="number" step="0.000001" min="-180" max="180" inputmode="decimal"></label><button id="dcSave" class="primary">Salvar referência</button></div><p id="dcConfigStatus" class="hint"></p></details>
+<p class="footnote">Chuva em outra estação não confirma chuva no teu sensor. Leituras antigas, em manutenção ou não homologadas ficam sem valor. A rede é consultada a cada cinco minutos enquanto o painel está aberto.</p><div class="external-links"><a href="https://redehidrometeorologica.defesacivil.rs.gov.br/Mapa" target="_blank" rel="noopener noreferrer">Mapa da rede oficial ↗</a><a href="https://sistemas.defesacivil.rs.gov.br/api-redehidrometeorologica" target="_blank" rel="noopener noreferrer">Fonte e documentação ↗</a></div>
+</article>
 <article class="card external-card" id="externalWeather"><div class="section-head"><div><h2>Estação meteorológica externa</h2><p id="externalSource">Consultando Lomba Grande…</p></div><span id="externalBadge" class="outlook-badge">Aguardando</span></div>
 <div id="externalValues" class="external-grid">
 <div><small>Vento</small><strong id="extWind">—</strong><small id="extDirection">—</small></div>
@@ -497,6 +506,46 @@ async function refreshExternal(force=false){
  externalLoading=true;externalLast=Date.now();
  try{renderExternal(await api('external-weather'));}catch{renderExternal(null);}finally{externalLoading=false;}
 }
+
+
+let dcReference={lat:-29.76,lon:-51.01},dcPayload=null,dcBusy=false,dcLast=0;
+try{const saved=JSON.parse(localStorage.getItem('sentinela-dc-reference-v1')||'null');if(saved&&finite(saved.lat)&&Math.abs(saved.lat)<=90&&finite(saved.lon)&&Math.abs(saved.lon)<=180)dcReference=saved;}catch{}
+$('dcLat').value=dcReference.lat;$('dcLon').value=dcReference.lon;
+function dcDistance(lat,lon){
+ const rad=x=>x*Math.PI/180,p=rad(lat-dcReference.lat),l=rad(lon-dcReference.lon);
+ const h=Math.sin(p/2)**2+Math.cos(rad(dcReference.lat))*Math.cos(rad(lat))*Math.sin(l/2)**2;
+ return 6371*2*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))));
+}
+function dcCard(s){
+ const el=document.createElement('div');el.className='dc-station';
+ const h=document.createElement('h3');h.textContent=s.name;el.append(h);
+ const meta=document.createElement('p');meta.className='dc-meta';const status=s.status==='maintenance'?'Em manutenção':s.status==='recent'?'Leitura recente':'Sem leitura recente';
+ meta.textContent=s.code+' · '+fmt(s.distance)+' km · '+status+(s.ts?' · '+new Date(s.ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'');el.append(meta);
+ const grid=document.createElement('div');grid.className='dc-metrics';
+ const dir=['N','NNE','NE','ENE','L','LSE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+ const metrics=[['Vento médio',unit(s.wind,'km/h')],['Rajada máxima',unit(s.gust,'km/h')],['Direção',finite(s.direction)?dir[Math.round(s.direction/22.5)%16]+' · '+fmt(s.direction,0)+'°':'—'],['Chuva · 5 min',unit(s.rain5,'mm')],['Chuva · 1 h',unit(s.rain1h,'mm')],['Chuva · 24 h',unit(s.rain24h,'mm')],['Temperatura',unit(s.temperature,'°C')],['Umidade',unit(s.humidity,'%',0)],['Pressão',unit(s.pressure,'hPa')]];
+ for(const [name,v] of metrics){const cell=document.createElement('div');cell.className='dc-metric';const label=document.createElement('small');label.textContent=name;const value=document.createElement('strong');value.textContent=v;cell.append(label,value);grid.append(cell);}
+ el.append(grid);return el;
+}
+function renderCivil(){
+ const parent=$('dcCards');parent.replaceChildren();
+ if(!dcPayload?.ok){set('dcBadge','Fonte indisponível');set('dcSummary','Não foi possível consultar a rede oficial. Os dados do ESP32 e a alternativa Open-Meteo continuam independentes.');return;}
+ const rows=(dcPayload.stations||[]).filter(s=>finite(s.lat)&&finite(s.lon)).map(s=>({...s,distance:dcDistance(s.lat,s.lon)})).sort((a,b)=>a.distance-b.distance||String(a.code).localeCompare(String(b.code))).slice(0,3);
+ for(const s of rows)parent.append(dcCard(s));
+ const valid=rows.filter(s=>s.status==='recent'&&finite(s.rain1h));const rain=valid.filter(s=>s.rain1h>0);
+ set('dcBadge',rows.length+' estaç'+(rows.length===1?'ão':'ões'));
+ set('dcSummary',rows.length?(valid.length?rain.length+' de '+valid.length+' estações com chuva registrada na última hora.':'Sem registro de precipitação recente disponível nas estações selecionadas.')+' Consulta às '+new Date(dcPayload.checkedAt).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Nenhuma estação meteorológica com vento e chuva retornada.');
+}
+$('dcSave').onclick=()=>{
+ const lat=Number($('dcLat').value),lon=Number($('dcLon').value);
+ if(!$('dcLat').value.trim()||!$('dcLon').value.trim()||!finite(lat)||!finite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){set('dcConfigStatus','Coordenadas inválidas.');return;}
+ dcReference={lat,lon};try{localStorage.setItem('sentinela-dc-reference-v1',JSON.stringify(dcReference));set('dcConfigStatus','Referência salva neste navegador.');}catch{set('dcConfigStatus','Referência aplicada nesta sessão.');}if(dcPayload)renderCivil();
+};
+async function refreshCivil(force=false){
+ if(dcBusy||(!force&&Date.now()-dcLast<300000))return;
+ dcBusy=true;dcLast=Date.now();try{dcPayload=await api('defesa-civil');renderCivil();}catch{dcPayload=null;renderCivil();}finally{dcBusy=false;}
+}
+refreshCivil(true);setInterval(()=>{if(auto&&!document.hidden)refreshCivil();},60000);
 
 refreshExternal(true);setInterval(()=>{if(auto&&!document.hidden)refreshExternal();},60000);
 refresh();setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);
