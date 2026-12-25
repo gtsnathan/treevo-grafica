@@ -1,5 +1,6 @@
 import { painel } from './sentinela-ui.js';
 import { rainAPI } from './sentinela-rain.js';
+import { OPEN_METEO_URL, normalizeOpenMeteo } from './sentinela-openmeteo.js';
 
 const BASE = '/sentinela-cloud';
 const hdr = {'Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
@@ -208,15 +209,20 @@ async function wuLocal(env){
   return {status:"online",kind:"observed",name:"Lomba Grande · INOVOH16",source:"Weather Underground",ts,
     temperature:numberIn(m.temp,-50,65),humidity:numberIn(d.humidity,0,100),wind:numberIn(m.windSpeed,0,300),gust:numberIn(m.windGust,0,400),direction:numberIn(d.winddir,0,360),pressure:numberIn(m.pressure,850,1100),rain:numberIn(m.precipTotal,0,1000),rainLabel:"Chuva no dia",rainRate:numberIn(m.precipRate,0,500)};
 }
-async function regionalModel(){
-  // Coordenadas públicas aproximadas do bairro, não as coordenadas da residência.
-  const q=new URLSearchParams({latitude:"-29.76",longitude:"-51.03",current:"temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,precipitation",wind_speed_unit:"kmh",timezone:"UTC",timeformat:"unixtime",forecast_days:"1"});
-  const a=await externalJSON("https://api.open-meteo.com/v1/forecast?"+q);
-  const d=a?.current,ts=extTimestamp(d?.time);
-  if(!d||!fresh(ts,5400000))return null;
-  return {kind:"model",name:"Lomba Grande · estimativa regional",source:"Open-Meteo",ts,
-    temperature:numberIn(d.temperature_2m,-50,65),humidity:numberIn(d.relative_humidity_2m,0,100),wind:numberIn(d.wind_speed_10m,0,300),gust:numberIn(d.wind_gusts_10m,0,400),direction:numberIn(d.wind_direction_10m,0,360),pressure:numberIn(d.pressure_msl,850,1100),rain:numberIn(d.precipitation,0,500),rainLabel:"Chuva estimada no intervalo",interval:numberIn(d.interval,1,3600)};
+let modelCache=null,modelPending=null;
+async function modelWeather(){
+  if(modelCache&&Date.now()-modelCache.at<(modelCache.data.ok?EXTERNAL_TTL:60000))return modelCache.data;
+  if(modelPending)return modelPending;
+  modelPending=(async()=>{
+    let data;
+    try{data=normalizeOpenMeteo(await externalJSON(OPEN_METEO_URL));}
+    catch{data={ok:false,reading:null,forecast:[],checkedAt:Date.now()};}
+    modelCache={at:Date.now(),data};
+    return data;
+  })();
+  try{return await modelPending;}finally{modelPending=null;}
 }
+async function regionalModel(){return (await modelWeather()).reading;}
 async function externalWeather(env){
   if(externalCache&&Date.now()-externalCache.at<EXTERNAL_TTL)return externalCache.data;
   if(externalPending)return externalPending;
@@ -304,12 +310,13 @@ export async function sentinelaCloud(req,env,autorizado) {
   if(!autorizado(req,env))return new Response('Sentinela Cloud — acesso restrito.',{status:401,headers:{...hdr,'Content-Type':'text/plain; charset=utf-8','WWW-Authenticate':'Basic realm="Sentinela Cloud", charset="UTF-8"'}});
   if(path===BASE||path===BASE+'/'){
     if(method!=='GET'&&method!=='HEAD')return erro('Método inválido.',405);
-    return new Response(method==='HEAD'?null:painel,{headers:{...hdr,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
+    return new Response(method==='HEAD'?null:painel,{headers:{...hdr,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
   }
   if(!path.startsWith(BASE+'/api/'))return erro('Não encontrado.',404);
   if(method==='POST'&&!sameOrigin(req))return erro('Origem não permitida.',403);
   if(path===BASE+'/api/defesa-civil'&&method==='GET')return json(await civilWeather());
   if(path===BASE+'/api/external-weather'&&method==='GET')return json(await externalWeather(env));
+  if(path===BASE+'/api/open-meteo'&&method==='GET')return json(await modelWeather());
   const db=env.SENTINELA_DB;
   if(!db)return erro('Crie o banco D1 e vincule SENTINELA_DB ao Worker.',503);
   try {
@@ -368,3 +375,4 @@ export async function sentinelaCloud(req,env,autorizado) {
     return erro('Não encontrado ou método inválido.',404);
   }catch(e){console.log('Sentinela Cloud: falha de banco',e?.name);return erro('Banco indisponível ou não inicializado. Use a opção Inicializar banco.',503);}
 }
+
