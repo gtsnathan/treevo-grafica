@@ -17,6 +17,7 @@
 // Sem os secrets do admin, a área do admin fica sempre bloqueada.
 
 import { sentinelaCloud } from './sentinela-cloud.js';
+import { scheduledRain } from './sentinela-rain.js';
 import { tratarEmail, prazoTexto } from './email-ia.js';
 import { criarCobranca, webhookMP, paginaPix } from './mercadopago.js';
 
@@ -155,6 +156,7 @@ async function orcamento(request, env) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) { await scheduledRain(env.SENTINELA_DB, controller.scheduledTime); },
   // E-mails que chegam no endereço ligado a este Worker (Email Routing): resposta automática com IA
   async email(message, env, ctx) {
     await tratarEmail(message, env);
