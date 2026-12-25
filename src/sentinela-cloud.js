@@ -164,6 +164,73 @@ async function ingest(req, db) {
   await db.batch(writes);
   return json({ok:true,receivedAt:ts},202);
 }
+
+/* Dados regionais: credenciais exclusivamente nos secrets do Worker.
+   A estação física nunca é confundida com a estimativa numérica regional. */
+const EXTERNAL_TTL=300000;
+let externalCache=null,externalPending=null;
+const numberIn=(v,min,max)=>{
+  if(v===null||v===undefined||typeof v==="boolean"||String(v).trim()==="")return null;
+  const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:null;
+};
+const extTimestamp=v=>{
+  if(typeof v==="number")return v*1000;
+  if(typeof v!=="string"||!/(Z|[+-][0-9]{2}:[0-9]{2})$/.test(v))return NaN;
+  return Date.parse(v);
+};
+const fresh=(ts,max=3600000)=>Number.isFinite(ts)&&ts<=Date.now()+300000&&Date.now()-ts<=max;
+const normalized=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+async function externalJSON(url,headers={}){
+  const r=await fetch(url,{headers:{Accept:"application/json",...headers},redirect:"error",signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw new Error("Fonte indisponível");
+  return r.json();
+}
+async function wsLocal(env){
+  if(!env.SENTINELA_WSCLIMA_TOKEN)return {status:"key_required"};
+  const headers={Authorization:"Bearer "+env.SENTINELA_WSCLIMA_TOKEN};
+  const root="https://api.wsclima.com.br/integrations/stations/";
+  const list=await externalJSON(root+"list",headers);
+  const stations=Array.isArray(list?.stations)?list.stations:[];
+  const s=stations.find(s=>/santa maria.*lomba grande ii(?: |$)/.test(normalized(s.name)));
+  if(!s)return {status:"not_authorized"};
+  const data=await externalJSON(root+encodeURIComponent(s.id)+"/data/current",headers);
+  const d=data?.data,ts=extTimestamp(d?.created_at);
+  if(!d||!fresh(ts))return {status:"stale"};
+  return {status:"online",kind:"observed",name:"Santa Maria · Lomba Grande II",source:"WS Clima",ts,
+    temperature:numberIn(d.temp,-50,65),humidity:numberIn(d.humidity,0,100),wind:numberIn(d.wind_speed,0,300),gust:numberIn(d.wind_gust,0,400),direction:numberIn(d.wind_dir,0,360),pressure:numberIn(d.pressure,850,1100),rain:numberIn(d.precip_total,0,1000),rainLabel:"Chuva no dia",rainRate:numberIn(d.precip_rate,0,500)};
+}
+async function wuLocal(env){
+  if(!env.SENTINELA_WU_API_KEY)return {status:"key_required"};
+  const q=new URLSearchParams({stationId:"INOVOH16",format:"json",units:"m",numericPrecision:"decimal",apiKey:env.SENTINELA_WU_API_KEY});
+  const data=await externalJSON("https://api.weather.com/v2/pws/observations/current?"+q);
+  const d=data?.observations?.find(o=>o.stationID==="INOVOH16"),m=d?.metric,ts=extTimestamp(d?.obsTimeUtc);
+  if(!m||!fresh(ts))return {status:"stale"};
+  return {status:"online",kind:"observed",name:"Lomba Grande · INOVOH16",source:"Weather Underground",ts,
+    temperature:numberIn(m.temp,-50,65),humidity:numberIn(d.humidity,0,100),wind:numberIn(m.windSpeed,0,300),gust:numberIn(m.windGust,0,400),direction:numberIn(d.winddir,0,360),pressure:numberIn(m.pressure,850,1100),rain:numberIn(m.precipTotal,0,1000),rainLabel:"Chuva no dia",rainRate:numberIn(m.precipRate,0,500)};
+}
+async function regionalModel(){
+  // Coordenadas públicas aproximadas do bairro, não as coordenadas da residência.
+  const q=new URLSearchParams({latitude:"-29.76",longitude:"-51.03",current:"temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,precipitation",wind_speed_unit:"kmh",timezone:"UTC",timeformat:"unixtime",forecast_days:"1"});
+  const a=await externalJSON("https://api.open-meteo.com/v1/forecast?"+q);
+  const d=a?.current,ts=extTimestamp(d?.time);
+  if(!d||!fresh(ts,5400000))return null;
+  return {kind:"model",name:"Lomba Grande · estimativa regional",source:"Open-Meteo",ts,
+    temperature:numberIn(d.temperature_2m,-50,65),humidity:numberIn(d.relative_humidity_2m,0,100),wind:numberIn(d.wind_speed_10m,0,300),gust:numberIn(d.wind_gusts_10m,0,400),direction:numberIn(d.wind_direction_10m,0,360),pressure:numberIn(d.pressure_msl,850,1100),rain:numberIn(d.precipitation,0,500),rainLabel:"Chuva estimada no intervalo",interval:numberIn(d.interval,1,3600)};
+}
+async function externalWeather(env){
+  if(externalCache&&Date.now()-externalCache.at<EXTERNAL_TTL)return externalCache.data;
+  if(externalPending)return externalPending;
+  externalPending=(async()=>{
+    const [ws,wu]=await Promise.all([wsLocal(env).catch(()=>({status:"unavailable"})),wuLocal(env).catch(()=>({status:"unavailable"}))]);
+    const usable=x=>x.status==="online"&&x.wind!==null;
+    const observation=usable(ws)?ws:usable(wu)?wu:null;
+    const reading=observation||await regionalModel().catch(()=>null);
+    const data={ok:true,reading,wsStatus:ws.status,wuStatus:wu.status,checkedAt:Date.now()};
+    externalCache={at:Date.now(),data};return data;
+  })();
+  try{return await externalPending;}finally{externalPending=null;}
+}
+
 export async function sentinelaCloud(req,env,autorizado) {
   const url=new URL(req.url), path=url.pathname, method=req.method;
   if(url.protocol!=='https:')return erro('Use HTTPS.',403);
@@ -183,6 +250,7 @@ export async function sentinelaCloud(req,env,autorizado) {
   }
   if(!path.startsWith(BASE+'/api/'))return erro('Não encontrado.',404);
   if(method==='POST'&&!sameOrigin(req))return erro('Origem não permitida.',403);
+  if(path===BASE+'/api/external-weather'&&method==='GET')return json(await externalWeather(env));
   const db=env.SENTINELA_DB;
   if(!db)return erro('Crie o banco D1 e vincule SENTINELA_DB ao Worker.',503);
   try {
