@@ -40,20 +40,20 @@ function significantChange(before, after) {
 const PUBLIC_DEVICE = 'estacao do sitio';
 const normName = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const plausiblePressure = p => typeof p==='number'&&Number.isFinite(p)&&p>=850&&p<=1100;
-const HISTORY_WINDOWS = [0,3,6,24];
+const HISTORY_WINDOWS = [0,3,6,24,12];
 async function getPressureSummary(db,id,latest,details=false) {
-  const insufficient={title:'Coletando histórico',detail:'Aguardando pelo menos 3 horas de medições válidas.',trend3:null,trend6:null,trend24:null};
-  if(!latest||(!details&&Date.now()-latest.ts>=90000))return {...insufficient,title:'Sem dados recentes',detail:'A estação precisa voltar a transmitir.'};
+  const insufficient={title:'Coletando histórico',detail:'Aguardando pelo menos 3 horas de medições válidas.',trend3:null,trend6:null,trend12:null,trend24:null};
+  if(!latest||(!details&&Date.now()-latest.ts>=600000))return {...insufficient,title:'Sem dados recentes',detail:'A estação precisa voltar a transmitir.'};
   if(!plausiblePressure(latest.pressure))return {...insufficient,title:'Pressão em verificação',detail:'Leitura fora da faixa esperada para a região. Tendência indisponível.'};
   const end=latest.ts;
-  // Médias de janelas de 15 minutos, deslocadas em 3, 6 e 24 horas.
+  // Médias de janelas de 15 minutos, deslocadas em 3, 6, 12 e 24 horas.
   // Amostras implausíveis ficam visíveis no diagnóstico privado, mas não entram na tendência.
   const q='SELECT AVG(pressure) mean, COUNT(*) n, MIN(ts) first, MAX(ts) last FROM sentinela_readings WHERE device_id=? AND ts>=? AND ts<=? AND pressure BETWEEN 850 AND 1100';
   const hours=details?[...HISTORY_WINDOWS,1]:HISTORY_WINDOWS;
   const windows=await db.batch(hours.map(h=>db.prepare(q).bind(id,end-h*3600000-900000,end-h*3600000)));
   const means=windows.map(w=>{const a=w.results?.[0];return a&&a.n>=2&&a.last-a.first>=60000&&plausiblePressure(a.mean)?a.mean:null;});
   const delta=i=>means[0]==null||means[i]==null?null:Math.round((means[0]-means[i])*100)/100;
-  const trend3=delta(1),trend6=delta(2),trend24=delta(3);
+  const trend3=delta(1),trend6=delta(2),trend24=delta(3),trend12=delta(4);
   let title=insufficient.title,detail=insufficient.detail;
   if(trend3!=null){
     if(trend3<=-2){title='Pressão em queda';detail='Pode indicar aumento da instabilidade e possibilidade de chuva.';}
@@ -64,8 +64,8 @@ async function getPressureSummary(db,id,latest,details=false) {
     else if(plausiblePressure(latest.pressureMSL)&&latest.pressureMSL<=1005){title='Pressão baixa e estável';detail='Condição que pode favorecer instabilidade.';}
     else {title='Pressão relativamente estável';detail='Não há sinal barométrico forte de mudança nas últimas 3 horas.';}
   }
-  if(!details)return {title,detail,trend3,trend6,trend24};
-  const trend1=delta(4);
+  if(!details)return {title,detail,trend3,trend6,trend12,trend24};
+  const trend1=delta(5);
   const basis=trend3!=null?3:trend1!=null?1:trend6!=null?6:trend24!=null?24:null;
   let outlook='Dados insuficientes',explanation='Ainda não há duas janelas de pressão válidas para estimar a tendência. Continue coletando dados.';
   if(trend3!=null){
@@ -81,7 +81,7 @@ async function getPressureSummary(db,id,latest,details=false) {
     outlook=trend1<=-.7?'Pressão começando a cair':trend1>=.7?'Pressão começando a subir':'Pressão pouco variável';
     explanation='Sinal preliminar baseado somente na última hora. Aguarde 3 horas de histórico para uma interpretação mais consistente.';
   }else if(basis!=null){outlook='Tendência de curto prazo indisponível';explanation='Existem dados antigos para comparação, mas faltam janelas válidas de 1 ou 3 horas.';}
-  return {title,detail,trend1,trend3,trend6,trend24,outlook,explanation,basis,referenceTs:end,windowMinutes:15,windows:Object.fromEntries(hours.map((h,i)=>[h,{mean:means[i],count:windows[i].results?.[0]?.n||0}]))};
+  return {title,detail,trend1,trend3,trend6,trend12,trend24,outlook,explanation,basis,referenceTs:end,windowMinutes:15,windows:Object.fromEntries(hours.map((h,i)=>[h,{mean:means[i],count:windows[i].results?.[0]?.n||0}]))};
 }
 async function latestReading(db,id){
   await ensureLiveTable(db);
@@ -113,8 +113,9 @@ async function publicWeather(req,db){
   return response;
 }
 const WEATHER_LOCATION_TABLE='CREATE TABLE IF NOT EXISTS sentinela_weather_location (id INTEGER PRIMARY KEY CHECK(id=1), name TEXT NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, timezone TEXT NOT NULL)';
+const WEATHER_CACHE_TABLE='CREATE TABLE IF NOT EXISTS sentinela_openmeteo_cache (location_key TEXT PRIMARY KEY,last_attempt INTEGER NOT NULL,last_success INTEGER,payload TEXT,error TEXT)';
 const schema = [
-  WEATHER_LOCATION_TABLE,
+  WEATHER_LOCATION_TABLE, WEATHER_CACHE_TABLE,
   LIVE_TABLE,
   'CREATE TABLE IF NOT EXISTS sentinela_devices (id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)',
   'CREATE TABLE IF NOT EXISTS sentinela_readings (device_id TEXT NOT NULL REFERENCES sentinela_devices(id), ts INTEGER NOT NULL, bucket INTEGER NOT NULL, temperature REAL, humidity REAL, pressure REAL, pressureMSL REAL, dewPoint REAL, heatIndex REAL, trend3h REAL, trend6h REAL, trend24h REAL, motionScore REAL, motionEvents INTEGER, rssi REAL, motionDetected INTEGER, sensorName TEXT, cityName TEXT, PRIMARY KEY(device_id,bucket))',
@@ -168,9 +169,9 @@ async function ingest(req, db) {
   return json({ok:true,receivedAt:ts},202);
 }
 
-/* Apenas Open-Meteo. A configuração é privada, compartilhada pelos navegadores do painel. */
+/* Open-Meteo: snapshot privado no D1, separado do histórico do ESP32. */
 const EXTERNAL_TTL=300000;
-let locationTableReady=false;
+let locationTableReady=false,weatherCacheReady=false;
 async function ensureWeatherLocation(db){
  if(!locationTableReady){await db.prepare(WEATHER_LOCATION_TABLE).run();locationTableReady=true;}
 }
@@ -185,26 +186,77 @@ async function saveWeatherLocation(db,location){
  await db.prepare('INSERT INTO sentinela_weather_location (id,name,latitude,longitude,timezone) VALUES (1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,latitude=excluded.latitude,longitude=excluded.longitude,timezone=excluded.timezone').bind(location.name,location.latitude,location.longitude,location.timezone).run();
 }
 async function externalJSON(url){
- const r=await fetch(url,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error('Open-Meteo indisponível');
- return r.json();
+ const r=await fetch(url,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(12000)});
+ if(!r.ok){const e=Error('Open-Meteo HTTP '+r.status);e.weatherCode='http_'+r.status;throw e;}
+ try{return await r.json();}catch{const e=Error('JSON inválido');e.weatherCode='invalid_response';throw e;}
 }
-let modelCache=null;
-const modelPending=new Map();
-async function modelWeather(location){
- const key=location.latitude+','+location.longitude;
- if(modelCache?.key===key&&Date.now()-modelCache.at<(modelCache.data.ok?EXTERNAL_TTL:60000))return {...modelCache.data,location};
+const weatherError=e=>e?.weatherCode||(e?.name==='TimeoutError'||e?.name==='AbortError'?'timeout':'network');
+async function queryWeather(location){
+ let data;
+ try{data=normalizeOpenMeteo(await externalJSON(weatherURL(location)));}
+ catch(e){data={ok:false,error:weatherError(e)};}
+ // Uma solicitação reduzida atende mesmo se um campo ou a previsão horária for rejeitado.
+ // Não repetir quando houver limite ou indisponibilidade de rede.
+ if(!data.ok&&['http_400','invalid_response','no_current_data'].includes(data.error)){
+  try{data=normalizeOpenMeteo(await externalJSON(weatherURL(location,true)));}
+  catch(e){data={ok:false,error:weatherError(e)};}
+ }
+ return data;
+}
+const modelMemory=new Map(),modelPending=new Map();
+const keyOf=location=>location.latitude+','+location.longitude;
+function rememberWeather(key,value){
+ modelMemory.set(key,value);if(modelMemory.size>8)modelMemory.delete(modelMemory.keys().next().value);
+}
+async function readWeatherCache(db,key){
+ let record=modelMemory.get(key)||null;
+ if(!db)return record;
+ try{
+  if(!weatherCacheReady){await db.prepare(WEATHER_CACHE_TABLE).run();weatherCacheReady=true;}
+  const row=await db.prepare('SELECT last_attempt,last_success,payload,error FROM sentinela_openmeteo_cache WHERE location_key=?').bind(key).first();
+  if(row&&(!record||row.last_attempt>=record.lastAttempt)){
+   const payload=row.payload?JSON.parse(row.payload):null;
+   record={lastAttempt:row.last_attempt,lastSuccess:row.last_success,payload,error:row.error};rememberWeather(key,record);
+  }
+ }catch(e){console.log('Sentinela Open-Meteo: cache indisponível',e?.name);}
+ return record;
+}
+async function writeWeatherCache(db,key,record,success){
+ rememberWeather(key,record);if(!db)return;
+ try{
+  if(!weatherCacheReady){await db.prepare(WEATHER_CACHE_TABLE).run();weatherCacheReady=true;}
+  await db.prepare('INSERT INTO sentinela_openmeteo_cache (location_key,last_attempt,last_success,payload,error) VALUES (?,?,?,?,?) ON CONFLICT(location_key) DO UPDATE SET last_attempt=excluded.last_attempt,last_success=MAX(COALESCE(sentinela_openmeteo_cache.last_success,0),COALESCE(excluded.last_success,0)),payload=COALESCE(excluded.payload,sentinela_openmeteo_cache.payload),error=excluded.error WHERE excluded.last_attempt>=sentinela_openmeteo_cache.last_attempt').bind(key,record.lastAttempt,record.lastSuccess||null,success?JSON.stringify(record.payload):null,record.error||null).run();
+ }catch(e){console.log('Sentinela Open-Meteo: falha ao salvar consulta',e?.name);}
+}
+function weatherResponse(record,location){
+ const payload=record?.payload;
+ const now=Date.now(),reading=payload?.reading||null;
+ const stale=!!reading&&(!!record.error||now-reading.ts>5400000);
+ return {ok:!!reading,reading,forecast:payload?.forecast||[],location,checkedAt:record?.lastSuccess||null,lastAttempt:record?.lastAttempt||null,nextSyncAt:record?.lastAttempt?record.lastAttempt+EXTERNAL_TTL:null,stale,error:record?.error||(!reading?'no_current_data':null),source:'server'};
+}
+async function modelWeather(db,location,force=false){
+ const key=keyOf(location);
+ if(modelPending.has(key))return weatherResponse(await modelPending.get(key),location);
+ const before=await readWeatherCache(db,key);
+ if(before&&Date.now()-before.lastAttempt<(force?60000:EXTERNAL_TTL))return weatherResponse(before,location);
  if(!modelPending.has(key)){
   const pending=(async()=>{
-   let data;
-   try{data=normalizeOpenMeteo(await externalJSON(weatherURL(location)));}
-   catch{data={ok:false,reading:null,forecast:[],history:[],checkedAt:Date.now()};}
-   modelCache={key,at:Date.now(),data};return data;
+   const attempt=Date.now(),data=await queryWeather(location),success=data.ok===true;
+   const record={lastAttempt:attempt,lastSuccess:success?Date.now():before?.lastSuccess||null,payload:success?data:before?.payload||null,error:success?null:data.error||'invalid_response'};
+   await writeWeatherCache(db,key,record,success);
+   console.log('Sentinela Open-Meteo: '+(success?'sincronizado':record.error));
+   return record;
   })();
   modelPending.set(key,pending);
  }
- try{return {...await modelPending.get(key),location};}finally{modelPending.delete(key);}
+ try{return weatherResponse(await modelPending.get(key),location);}finally{modelPending.delete(key);}
 }
+export async function scheduledWeather(db){
+ if(!db)return;
+ try{await modelWeather(db,await getWeatherLocation(db),true);}
+ catch(e){console.log('Sentinela Open-Meteo: erro de sincronização',e?.name);}
+}
+
 export async function sentinelaCloud(req,env,autorizado) {
   const url=new URL(req.url), path=url.pathname, method=req.method;
   if(url.protocol!=='https:')return erro('Use HTTPS.',403);
@@ -231,7 +283,7 @@ export async function sentinelaCloud(req,env,autorizado) {
     catch{return erro('Busca Open-Meteo temporariamente indisponível.',503);}
   }
   if(path===BASE+'/api/open-meteo'&&method==='GET'){
-    try{return json(await modelWeather(await getWeatherLocation(env.SENTINELA_DB)));}
+    try{return json(await modelWeather(env.SENTINELA_DB,await getWeatherLocation(env.SENTINELA_DB),url.searchParams.get('refresh')==='1'));}
     catch{return erro('Não foi possível obter a localização configurada.',503);}
   }
   const db=env.SENTINELA_DB;
@@ -262,19 +314,6 @@ export async function sentinelaCloud(req,env,autorizado) {
       const includeDisabled=url.searchParams.get('includeDisabled')==='1';
       const {results}=await db.prepare('SELECT d.id,d.name,d.enabled,d.created_at,(SELECT MAX(r.ts) FROM sentinela_readings r WHERE r.device_id=d.id) last_seen FROM sentinela_devices d '+(includeDisabled?'':'WHERE d.enabled=1 ')+'ORDER BY d.enabled DESC,last_seen DESC,d.created_at DESC,d.id ASC').all();
       return json({devices:results});
-    }
-    if(path===BASE+'/api/compare-history'&&method==='GET'){
-      const id=url.searchParams.get('device'),hours=Number(url.searchParams.get('hours')||24);
-      if(!idOk(id)||![3,6,12,24,72,168].includes(hours))return erro('Parâmetros inválidos.');
-      const device=await db.prepare('SELECT id,name FROM sentinela_devices WHERE id=? AND enabled=1').bind(id).first();
-      if(!device)return erro('Estação ativa não encontrada.',404);
-      const now=Date.now(),end=Math.floor(now/3600000)*3600000,start=end-(hours-1)*3600000;
-      // Média de leituras até 15 min de cada hora UTC do modelo; não preencher lacunas.
-      // A tabela e as amostras originais permanecem intactas.
-      const anchor='CAST((ts+1800000)/3600000 AS INTEGER)*3600000';
-      const sql='SELECT '+anchor+' AS ts, AVG(CASE WHEN temperature BETWEEN -50 AND 100 THEN temperature END) temperature, AVG(CASE WHEN humidity BETWEEN 0 AND 100 THEN humidity END) humidity, AVG(CASE WHEN pressure BETWEEN 850 AND 1100 THEN pressure END) pressure, COUNT(*) sampleCount FROM sentinela_readings WHERE device_id=? AND ts>=? AND ts<=? AND ABS(ts-('+anchor+'))<=900000 GROUP BY '+anchor+' HAVING '+anchor+'>=? AND '+anchor+'<=? ORDER BY '+anchor;
-      const {results}=await db.prepare(sql).bind(id,start-900000,Math.min(now,end+900000),start,end).all();
-      return json({ok:true,device,start,end,hours,rows:results});
     }
     if(path===BASE+'/api/devices'&&method==='POST'){
       let d;try{d=await body(req);}catch{return erro('JSON inválido.');}
@@ -316,5 +355,6 @@ export async function sentinelaCloud(req,env,autorizado) {
     return erro('Não encontrado ou método inválido.',404);
   }catch(e){console.log('Sentinela Cloud: falha de banco',e?.name);return erro('Banco indisponível ou não inicializado. Use a opção Inicializar banco.',503);}
 }
+
 
 
