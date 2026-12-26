@@ -198,7 +198,7 @@ async function modelWeather(location){
   const pending=(async()=>{
    let data;
    try{data=normalizeOpenMeteo(await externalJSON(weatherURL(location)));}
-   catch{data={ok:false,reading:null,forecast:[],checkedAt:Date.now()};}
+   catch{data={ok:false,reading:null,forecast:[],history:[],checkedAt:Date.now()};}
    modelCache={key,at:Date.now(),data};return data;
   })();
   modelPending.set(key,pending);
@@ -258,7 +258,23 @@ export async function sentinelaCloud(req,env,autorizado) {
       await db.batch(schema.map(s=>db.prepare(s)));return json({ok:true});
     }
     if(path===BASE+'/api/devices'&&method==='GET'){
-      const {results}=await db.prepare('SELECT d.id,d.name,d.enabled,d.created_at,(SELECT MAX(r.ts) FROM sentinela_readings r WHERE r.device_id=d.id) last_seen FROM sentinela_devices d ORDER BY d.created_at DESC').all();return json({devices:results});
+      // Estações revogadas ficam fora da seleção normal; o arquivo continua consultável explicitamente.
+      const includeDisabled=url.searchParams.get('includeDisabled')==='1';
+      const {results}=await db.prepare('SELECT d.id,d.name,d.enabled,d.created_at,(SELECT MAX(r.ts) FROM sentinela_readings r WHERE r.device_id=d.id) last_seen FROM sentinela_devices d '+(includeDisabled?'':'WHERE d.enabled=1 ')+'ORDER BY d.enabled DESC,last_seen DESC,d.created_at DESC,d.id ASC').all();
+      return json({devices:results});
+    }
+    if(path===BASE+'/api/compare-history'&&method==='GET'){
+      const id=url.searchParams.get('device'),hours=Number(url.searchParams.get('hours')||24);
+      if(!idOk(id)||![3,6,12,24,72,168].includes(hours))return erro('Parâmetros inválidos.');
+      const device=await db.prepare('SELECT id,name FROM sentinela_devices WHERE id=? AND enabled=1').bind(id).first();
+      if(!device)return erro('Estação ativa não encontrada.',404);
+      const now=Date.now(),end=Math.floor(now/3600000)*3600000,start=end-(hours-1)*3600000;
+      // Média de leituras até 15 min de cada hora UTC do modelo; não preencher lacunas.
+      // A tabela e as amostras originais permanecem intactas.
+      const anchor='CAST((ts+1800000)/3600000 AS INTEGER)*3600000';
+      const sql='SELECT '+anchor+' AS ts, AVG(CASE WHEN temperature BETWEEN -50 AND 100 THEN temperature END) temperature, AVG(CASE WHEN humidity BETWEEN 0 AND 100 THEN humidity END) humidity, AVG(CASE WHEN pressure BETWEEN 850 AND 1100 THEN pressure END) pressure, COUNT(*) sampleCount FROM sentinela_readings WHERE device_id=? AND ts>=? AND ts<=? AND ABS(ts-('+anchor+'))<=900000 GROUP BY '+anchor+' HAVING '+anchor+'>=? AND '+anchor+'<=? ORDER BY '+anchor;
+      const {results}=await db.prepare(sql).bind(id,start-900000,Math.min(now,end+900000),start,end).all();
+      return json({ok:true,device,start,end,hours,rows:results});
     }
     if(path===BASE+'/api/devices'&&method==='POST'){
       let d;try{d=await body(req);}catch{return erro('JSON inválido.');}
@@ -300,4 +316,5 @@ export async function sentinelaCloud(req,env,autorizado) {
     return erro('Não encontrado ou método inválido.',404);
   }catch(e){console.log('Sentinela Cloud: falha de banco',e?.name);return erro('Banco indisponível ou não inicializado. Use a opção Inicializar banco.',503);}
 }
+
 

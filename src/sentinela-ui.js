@@ -40,6 +40,9 @@ export const painel = String.raw`<!doctype html>
 
 .om-config{margin:12px 0 16px;border:1px solid var(--line);background:var(--surface2);border-radius:13px;padding:12px 14px}.om-config summary{cursor:pointer;font-weight:680;color:var(--mint)}.om-config .hint{margin:8px 0;color:var(--muted)}.om-search,.om-search-result{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin:10px 0}.om-search label,.om-search-result label{display:grid;gap:5px;font-size:12px;color:var(--muted);flex:1;min-width:130px}.om-search label:first-child{flex:2}.om-search input,.om-search select,.om-search-result select{width:100%;min-width:0}.om-search-result[hidden]{display:none}.om-config-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.om-config-footer button{font-size:12px}.om-config-footer .hint{overflow-wrap:anywhere}
 
+
+.station-auto{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid #365b50;border-radius:9px;background:#142b27;color:var(--mint);font-weight:680}.station-auto[hidden]{display:none}.cmp-history{margin-top:25px;padding-top:18px;border-top:1px solid var(--line)}.cmp-history h3{font-size:16px}.cmp-period{display:grid;gap:4px;font-size:12px;color:var(--muted)}.cmp-legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:11px;margin:12px 0}.cmp-legend span{display:flex;align-items:center;gap:6px}.cmp-dot{display:block;width:10px;height:10px;border-radius:50%}.cmp-dot.local{background:#92e4be}.cmp-dot.model{background:#82c2ec}.cmp-dot.gust{background:#f0b56f}.cmp-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.cmp-chart{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:14px}.cmp-chart h4{font-size:14px;margin:0 0 6px}.cmp-chart p{min-height:28px;margin-bottom:8px}.cmp-chart canvas{display:block;width:100%;height:180px}.cmp-chart .cmp-legend{margin:3px 0 0}.cmp-history>.hint{margin-top:10px}.om-table td:last-child{font-variant-numeric:tabular-nums}@media(max-width:650px){.cmp-charts{grid-template-columns:1fr}.cmp-chart canvas{height:174px}.station-auto{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -57,7 +60,7 @@ export const painel = String.raw`<!doctype html>
 <main class="main">
 <section id="overview" class="section">
 <div class="hero"><div class="hero-copy"><h1>Monitoramento ambiental</h1><p id="stationLocation">Selecione uma estação.</p></div><div class="hero-meta"><strong id="lastSeen">Aguardando dados</strong><span id="updated">Última transmissão —</span></div></div>
-<div class="controls-bar"><div class="station-picker"><label for="device">Estação</label><select id="device"><option value="">Nenhuma estação</option></select></div><div class="controls"><button id="auto" class="live-toggle" aria-pressed="true">Atualização automática</button><button id="refresh"><span class="refresh-icon" aria-hidden="true">↻</span>Atualizar</button></div></div>
+<div class="controls-bar"><div class="station-picker"><label for="device" id="stationPickerLabel">Estação</label><span id="stationAuto" class="station-auto" hidden></span><select id="device"><option value="">Nenhuma estação</option></select></div><div class="controls"><button id="auto" class="live-toggle" aria-pressed="true">Atualização automática</button><button id="refresh"><span class="refresh-icon" aria-hidden="true">↻</span>Atualizar</button></div></div>
 <div id="error" class="notice" role="status" hidden></div>
 <div id="empty" class="empty"><h2>Nenhuma medição ainda</h2><p>Cadastre uma estação e configure sua chave no ESP32 para começar a receber as medições.</p><a href="#stations">Gerenciar estações ↗</a></div>
 <article id="pressureConfig" class="card pressure-config" hidden><div><h3>Pressão ao nível do mar (estimada)</h3><div class="value" id="mslValue">—</div><div class="hint" id="mslInfo">Informe a altitude real do sensor para calcular.</div><div class="hint" id="firmwareMSL">Valor enviado pelo ESP32: —</div></div><div><label class="field-label" for="stationAltitude">Altitude do sensor acima do nível do mar (m)</label><div class="field-row"><input id="stationAltitude" type="number" min="-100" max="1500" step="0.1" placeholder="Ex.: 50" inputmode="decimal"><button id="saveAltitude" class="primary">Salvar altitude</button></div><div class="controls"><button id="clearAltitude" type="button">Limpar altitude</button></div><p class="hint" id="altitudeStatus" role="status">Configuração por estação, neste navegador. A pressão original permanece intacta.</p></div></article>
@@ -110,10 +113,29 @@ export const painel = String.raw`<!doctype html>
 <div class="om-table-wrap"><table class="om-table"><thead><tr><th>Medição</th><th>ESP32</th><th>Open-Meteo</th><th>Diferença</th></tr></thead><tbody>
 <tr><th>Temperatura</th><td id="cmpLocalTemp">—</td><td id="cmpModelTemp">—</td><td id="cmpDiffTemp">—</td></tr>
 <tr><th>Umidade</th><td id="cmpLocalHum">—</td><td id="cmpModelHum">—</td><td id="cmpDiffHum">—</td></tr>
-<tr><th>Pressão MSL</th><td id="cmpLocalPressure">—</td><td id="cmpModelPressure">—</td><td id="cmpDiffPressure">—</td></tr>
+<tr><th>Pressão local / superfície</th><td id="cmpLocalRawPressure">—</td><td id="cmpModelRawPressure">—</td><td id="cmpDiffRawPressure">—</td></tr>
+<tr><th>Pressão ao nível do mar</th><td id="cmpLocalPressure">—</td><td id="cmpModelPressure">—</td><td id="cmpDiffPressure">—</td></tr>
+<tr><th>Vento a 10 m</th><td>Sem sensor</td><td id="cmpModelWind">—</td><td>—</td></tr>
+<tr><th>Rajadas</th><td>Sem sensor</td><td id="cmpModelGust">—</td><td>—</td></tr>
+<tr><th>Direção</th><td>Sem sensor</td><td id="cmpModelDirection">—</td><td>—</td></tr>
 </tbody></table></div>
 <p class="hint" id="omCompareNote">A diferença usa ESP32 menos Open-Meteo, com leituras recentes.</p>
 <p class="hint" id="omSurface">Pressão local e pressão de superfície do modelo: —</p>
+<p class="hint" id="cmpTimes"></p>
+<div class="cmp-history" id="cmpHistory">
+ <div class="section-head"><div><h3>Comparação do histórico</h3><p>ESP32 e Open-Meteo no mesmo horário.</p></div><label class="cmp-period" for="cmpHours">Período<select id="cmpHours"><option value="3">3 horas</option><option value="6">6 horas</option><option value="12">12 horas</option><option value="24" selected>24 horas</option><option value="72">3 dias</option><option value="168">7 dias</option></select></label></div>
+ <p class="hint" id="cmpHistoryStatus" role="status">Buscando séries horárias…</p>
+ <div class="cmp-legend"><span><i class="cmp-dot local"></i> ESP32 · medido</span><span><i class="cmp-dot model"></i> Open-Meteo · modelo</span></div>
+ <div class="cmp-charts">
+ <article class="cmp-chart"><h4>Temperatura · °C</h4><p id="cmpStatTemp" class="hint">—</p><canvas id="cmpChartTemp" role="img" aria-label="Temperatura: ESP32 e Open-Meteo por hora"></canvas></article>
+ <article class="cmp-chart"><h4>Umidade · %</h4><p id="cmpStatHum" class="hint">—</p><canvas id="cmpChartHum" role="img" aria-label="Umidade: ESP32 e Open-Meteo por hora"></canvas></article>
+ <article class="cmp-chart"><h4 id="cmpPressureTitle">Pressão · hPa</h4><p id="cmpStatPressure" class="hint">—</p><canvas id="cmpChartPressure" role="img" aria-label="Pressão: ESP32 e Open-Meteo por hora"></canvas></article>
+ <article class="cmp-chart"><h4>Vento e rajadas · km/h</h4><p id="cmpStatWind" class="hint">—</p><canvas id="cmpChartWind" role="img" aria-label="Vento e rajadas estimados pela Open-Meteo, por hora"></canvas><div class="cmp-legend"><span><i class="cmp-dot model"></i> Vento</span><span><i class="cmp-dot gust"></i> Rajadas</span></div></article>
+ </div>
+ <p class="hint" id="cmpPressureHistoryNote"></p>
+ <p class="footnote">Pontos horários: média das leituras válidas do ESP32 até 15 minutos antes ou depois de cada horário do modelo. Ausências ficam em branco; a diferença média considera somente pares válidos. Histórico da Open-Meteo é uma estimativa de modelo, não leitura de sensor.</p>
+</div>
+
 <h3 class="om-heading">Previsão · próximas três janelas horárias</h3>
 <div id="omForecast" class="om-hours" aria-live="polite"></div>
 <p class="footnote">Probabilidade de precipitação e volume previstos para a hora indicada. Vento e rajadas são estimativas regionais, não medições no sítio. A previsão não altera o histórico nem o aprendizado dos sensores.</p>
@@ -171,7 +193,7 @@ export const painel = String.raw`<!doctype html>
 <div class="card"><h3>Cadastrar um ESP32</h3><p class="muted" style="font-size:12px;margin-top:4px">Gere uma chave para a nova estação.</p><div class="field-row"><label class="field-label" for="newName" hidden>Nome da estação</label><input id="newName" maxlength="80" aria-label="Nome da nova estação" placeholder="Ex.: Estação do sítio"><button class="primary" id="create">Cadastrar</button></div>
 <div id="tokenBox" class="token-holder" hidden><small>Copie a chave agora. Ela será exibida uma única vez.</small><div class="token" id="token"></div><div class="controls"><button id="copy">Copiar chave</button><button id="hideToken">Ocultar chave</button></div></div>
 </div>
-<div class="card"><div class="section-head" style="margin-bottom:2px"><h3>Estações cadastradas</h3><span id="stationCount" class="muted">0</span></div><div id="stationList" class="station-list"><p class="muted">Aguardando consulta…</p></div><div class="admin-actions"><button id="revoke" class="danger" disabled>Desativar selecionada</button><small>Interrompe novos envios, sem apagar os dados.</small></div></div>
+<div class="card"><div class="section-head" style="margin-bottom:2px"><h3>Estações ativas</h3><span id="stationCount" class="muted">0</span></div><div id="stationList" class="station-list"><p class="muted">Aguardando consulta…</p></div><div class="admin-actions"><button id="revoke" class="danger" disabled>Desativar selecionada</button><small>Interrompe novos envios, sem apagar os dados.</small></div></div>
 </div>
 </section>
 <footer class="footer"><span>Sentinela Cloud · Dados da estação ESP32, armazenados na Cloudflare.</span><span>Uso experimental. Movimento por Wi-Fi não confirma ocupação ou identificação de pessoas.</span></footer>
@@ -237,13 +259,22 @@ function applyAltitude(h){
  try{if(h===null)localStorage.removeItem(altitudeKey(id));else localStorage.setItem(altitudeKey(id),String(h));}catch{alertMsg('Não foi possível salvar a altitude neste navegador.');return;}
  stationAltitude=h;$('stationAltitude').value=h===null?'':h;
  set('altitudeStatus',h===null?'Altitude removida.':'Altitude salva para esta estação neste navegador.');
- delete hover.chartPress;renderLatest();renderHistory();
+ delete hover.chartPress;renderLatest();renderHistory();renderCompareHistory();
 }
 function valid(r,key){return finite(r[key])&&(!(key==='pressure'||key==='pressureMSL')||(validPressure(r.pressure)&&validPressure(r[key])));}
 function trend(id,n,hide){const el=$(id);el.className=!finite(n)||hide?'unknown':n>=.3?'up':n<=-.3?'down':'';el.textContent=hide||!finite(n)?'—':(n>0?'+':'')+fmt(n);if(!hide&&finite(n)){const s=document.createElement('span');s.className='small-unit';s.textContent='hPa';el.append(s);}set(id+'label',hide||!finite(n)?'Sem histórico':n>=.3?'↗ Subindo':n<=-.3?'↘ Caindo':'→ Estável');}
 async function api(path,method='GET',data){const response=await fetch(BASE+path,{method,cache:'no-store',credentials:'same-origin',...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});let result;try{result=await response.json();}catch{throw Error('O servidor do Sentinela não respondeu.');}if(!response.ok)throw Error(result.erro||('Erro '+response.status));return result;}
-function renderStations(){const box=$('stationList');box.replaceChildren();set('stationCount',devices.length+' cadastrada'+(devices.length===1?'':'s'));if(!devices.length){let p=document.createElement('p');p.className='muted';p.textContent='Nenhuma estação cadastrada.';box.append(p);}for(const d of devices){const entry=document.createElement('div');entry.className='station-entry';const details=document.createElement('div'),name=document.createElement('div'),hint=document.createElement('small'),button=document.createElement('button');name.className='station-name';name.textContent=d.name;hint.textContent=(d.enabled?'Ativa':'Desativada')+(d.last_seen?' · '+date(d.last_seen):' · Sem envio');details.append(name,hint);button.textContent=d.id===$('device').value?'Selecionada':'Selecionar';button.disabled=d.id===$('device').value;button.onclick=()=>{$('device').value=d.id;selectStation();document.getElementById('overview').scrollIntoView();};entry.append(details,button);box.append(entry);}const d=devices.find(d=>d.id===$('device').value);$('revoke').disabled=!d||!d.enabled;}
-async function list(){const r=await api('devices');devices=Array.isArray(r.devices)?r.devices:[];listReady=true;const old=$('device').value,sel=$('device');sel.replaceChildren();if(!devices.length)sel.add(new Option('Nenhuma estação',''));for(const d of devices)sel.add(new Option(d.name+(d.enabled?'':' (desativada)'),d.id));if(devices.some(d=>d.id===old))sel.value=old;renderStations();}
+function renderStations(){const box=$('stationList');box.replaceChildren();set('stationCount',devices.length+' ativa'+(devices.length===1?'':'s'));if(!devices.length){let p=document.createElement('p');p.className='muted';p.textContent='Nenhuma estação ativa. Cadastre um ESP32 para começar.';box.append(p);}for(const d of devices){const entry=document.createElement('div');entry.className='station-entry';const details=document.createElement('div'),name=document.createElement('div'),hint=document.createElement('small'),button=document.createElement('button');name.className='station-name';name.textContent=d.name;hint.textContent=(d.enabled?'Ativa':'Desativada')+(d.last_seen?' · '+date(d.last_seen):' · Sem envio');details.append(name,hint);button.textContent=d.id===$('device').value?'Selecionada':'Selecionar';button.disabled=d.id===$('device').value;button.onclick=()=>{$('device').value=d.id;selectStation();document.getElementById('overview').scrollIntoView();};entry.append(details,button);box.append(entry);}const d=devices.find(d=>d.id===$('device').value);$('revoke').disabled=!d||!d.enabled;}
+async function list(){
+ const r=await api('devices');
+ devices=(Array.isArray(r.devices)?r.devices:[]).filter(d=>d.enabled===1||d.enabled===true).sort((a,b)=>(b.last_seen||0)-(a.last_seen||0)||(b.created_at||0)-(a.created_at||0)||String(a.id).localeCompare(String(b.id)));
+ listReady=true;const old=$('device').value,sel=$('device');sel.replaceChildren();
+ if(!devices.length)sel.add(new Option('Nenhuma estação ativa',''));
+ for(const d of devices)sel.add(new Option(d.name,d.id));
+ sel.value=devices.some(d=>d.id===old)?old:(devices[0]?.id||'');
+ sel.hidden=devices.length===1;$('stationAuto').hidden=devices.length!==1;$('stationPickerLabel').hidden=devices.length===1;
+ set('stationAuto',devices.length===1?devices[0].name+' · seleção automática':'');renderStations();
+}
 let weatherSnapshot=null,weatherRequest=null,weatherLastAttempt=0;
 function windowMean(rows,key,end){
  const check=key==='pressure'?validPressure:key==='humidity'?v=>finite(v)&&v>=0&&v<=100:v=>finite(v)&&v>=-50&&v<=100;
@@ -431,10 +462,10 @@ function renderHistory(){
  updatePressureLabel();renderTable();graphs(true);
 }
 function clearHistory(){history=[];selectedPeriod=null;windowStart=null;windowEnd=null;tablePage=0;for(const k in hover)delete hover[k];renderHistory();}
-function clearStation(){clearRain();weatherSnapshot=null;weatherRequest=null;weatherLastAttempt=0;current=null;pressureSummary=null;currentDevice=devices.find(d=>d.id===$('device').value)||null;renderRain();anchorEnd=null;endMode='now';$('historyDate').value='';renderLatest();clearHistory();}
+function clearStation(){clearCompareHistory();clearRain();weatherSnapshot=null;weatherRequest=null;weatherLastAttempt=0;current=null;pressureSummary=null;currentDevice=devices.find(d=>d.id===$('device').value)||null;renderRain();anchorEnd=null;endMode='now';$('historyDate').value='';renderLatest();clearHistory();renderCompareHistory();}
 function endParam(){return endMode==='now'?'':endMode==='last'?String(anchorEnd||''):endMode==='date'&&$('historyDate').value?String(new Date($('historyDate').value+'T23:59:59.999').getTime()):'';}
 function selectStation(){connectionError=false;clearStation();renderStations();refresh(false);}
-async function refresh(relist=true,live=false){if(loading){if(!live)pending=true;return;}loading=true;$('refresh').disabled=true;try{if(relist||!listReady)await list();const selected=$('device').value,days=$('days').value;if(selected!==currentDevice?.id)clearStation();const end=endParam();if(selected){const result=await api('readings?device='+encodeURIComponent(selected)+'&days='+encodeURIComponent(days)+(end?'&end='+encodeURIComponent(end):'')+(live?'&live=1':''));if(selected===$('device').value&&days===$('days').value&&end===endParam()){const oldTs=current?.ts;connectionError=false;currentDevice=result.device;current=result.latest||null;if(Array.isArray(result.history)){history=result.history.slice().sort((a,b)=>a.ts-b.ts);pressureSummary=result.pressureSummary||null;interval=result.interval;selectedPeriod=days;windowStart=result.windowStart;windowEnd=result.windowEnd;}renderLatest();if(!live||oldTs==null)renderHistory();refreshWeather();refreshRain();}}else clearStation();connectionError=false;alertMsg('');updateClock();}catch(e){connectionError=true;alertMsg(e.message);updateClock();}finally{loading=false;$('refresh').disabled=false;if(pending){pending=false;refresh(false);}}}
+async function refresh(relist=true,live=false){if(loading){if(!live)pending=true;return;}loading=true;$('refresh').disabled=true;try{if(relist||!listReady)await list();const selected=$('device').value,days=$('days').value;if(selected!==currentDevice?.id)clearStation();const end=endParam();if(selected){const result=await api('readings?device='+encodeURIComponent(selected)+'&days='+encodeURIComponent(days)+(end?'&end='+encodeURIComponent(end):'')+(live?'&live=1':''));if(selected===$('device').value&&days===$('days').value&&end===endParam()){const oldTs=current?.ts;connectionError=false;currentDevice=result.device;current=result.latest||null;if(Array.isArray(result.history)){history=result.history.slice().sort((a,b)=>a.ts-b.ts);pressureSummary=result.pressureSummary||null;interval=result.interval;selectedPeriod=days;windowStart=result.windowStart;windowEnd=result.windowEnd;}renderLatest();refreshCompareHistory();if(!live||oldTs==null)renderHistory();refreshWeather();refreshRain();}}else clearStation();connectionError=false;alertMsg('');updateClock();}catch(e){connectionError=true;alertMsg(e.message);updateClock();}finally{loading=false;$('refresh').disabled=false;if(pending){pending=false;refresh(false);}}}
 let drawRequest=0;
 for(const id of ['chartTemp','chartHum','chartPress','chartMotion']){const c=$(id),redraw=()=>{if(drawRequest)cancelAnimationFrame(drawRequest);drawRequest=requestAnimationFrame(()=>{drawRequest=0;const s=specs().find(s=>s[0]===id);if(s)draw(...s);});},move=e=>{const r=c.getBoundingClientRect();hover[id]=(e.clientX-r.left)/r.width;redraw();};c.addEventListener('pointermove',move);c.addEventListener('pointerdown',move);c.addEventListener('pointerleave',()=>{delete hover[id];redraw();});c.addEventListener('pointercancel',()=>{delete hover[id];redraw();});}
 $('setup').onclick=async()=>{try{$('setup').disabled=true;await api('setup','POST',{});await refresh();}catch(e){alertMsg(e.message);}finally{$('setup').disabled=false;}};
@@ -457,7 +488,7 @@ $('historyNow').onclick=()=>{endMode='now';anchorEnd=null;$('historyDate').value
 $('historyLast').onclick=()=>{if(!current?.ts){alertMsg('A estação ainda não possui uma última transmissão.');return;}endMode='last';anchorEnd=current.ts;$('historyDate').value='';clearHistory();refresh(false);};
 $('tablePrev').onclick=()=>{tablePage--;renderTable();};
 $('tableNext').onclick=()=>{tablePage++;renderTable();};
-$('refresh').onclick=()=>{refresh();refreshOpenMeteo(true);};
+$('refresh').onclick=()=>{refresh();refreshOpenMeteo(true);refreshCompareHistory(true);};
 $('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',String(auto));set('auto',auto?'Atualização automática':'Atualização pausada');updateClock();if(auto){weatherLastAttempt=0;refresh();refreshOpenMeteo();}};
 $('csv').onclick=()=>{if(!history.length){alertMsg('Não há dados para exportar.');return;}const keys=['ts','sampleCount','temperature','humidity','pressure','pressureMSL','pressureCorrected','altitudeCorrectionM','pressureRaw','invalidPressureCount','dewPoint','heatIndex','motionScore','motionDetected','rssi'];const csv=[keys.join(';'),...history.map(r=>keys.map(k=>k==='ts'?new Date(r.ts).toISOString():k==='pressureCorrected'?(finite(r[k])?r[k].toFixed(2):''):k==='altitudeCorrectionM'?(stationAltitude??''):r[k]??'').join(';'))].join('\n');const obj=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=obj;a.download='sentinela-historico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(obj),1000);};
 document.querySelectorAll('.nav-item').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',a===n));}));
@@ -591,15 +622,20 @@ function omRecent(){
 function renderComparison(){
  const r=omRecent(),s=current,n=Date.now();
  const localFresh=!!(s&&finite(s.ts)&&s.ts<=n+30000&&n-s.ts<=120000);
- const comparable=localFresh&&r&&Math.abs(s.ts-r.ts)<=3600000;
+ const comparable=localFresh&&r&&Math.abs(s.ts-r.ts)<=1800000;
  const t=localFresh&&finite(s.temperature)&&s.temperature>=-50&&s.temperature<=100?s.temperature:null;
  const h=localFresh&&finite(s.humidity)&&s.humidity>=0&&s.humidity<=100?s.humidity:null;
  const p=localFresh?correctedPressure(s,stationAltitude):null;
- for(const [key,local,model,u,d] of [['Temp',t,r?.temperature,'°C','°C'],['Hum',h,r?.humidity,'%','p.p.'],['Pressure',p,r?.pressure,'hPa','hPa']]){
+ const rawP=localFresh&&validPressure(s.pressure)?s.pressure:null;
+ for(const [key,local,model,u,d] of [['Temp',t,r?.temperature,'°C','°C'],['Hum',h,r?.humidity,'%','p.p.'],['Pressure',p,r?.pressure,'hPa','hPa'],['RawPressure',rawP,r?.surfacePressure,'hPa','hPa']]){
   set('cmpLocal'+key,unit(local,u));set('cmpModel'+key,unit(model,u));set('cmpDiff'+key,comparable&&finite(local)&&finite(model)?signed(local-model,d):'—');
  }
+ const dirs=['N','NNE','NE','ENE','L','LSE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+ set('cmpModelWind',unit(r?.wind,'km/h'));set('cmpModelGust',unit(r?.gust,'km/h'));
+ set('cmpModelDirection',finite(r?.direction)?dirs[Math.round(r.direction/22.5)%16]+' · '+fmt(r.direction,0)+'°':'—');
+ set('cmpTimes','ESP32: '+(s?.ts?new Date(s.ts).toLocaleString('pt-BR',{timeZone:omLocation?.timezone||'UTC'}):'—')+' · Open-Meteo: '+(r?.ts?new Date(r.ts).toLocaleString('pt-BR',{timeZone:omLocation?.timezone||'UTC'}):'—'));
  set('omCompareNote',(!localFresh?'ESP32 sem transmissão recente. ':!r?'Open-Meteo indisponível. ':!comparable?'Horários muito diferentes para comparar. ':'Diferença = ESP32 − Open-Meteo. Compare apenas locais próximos. ')+(stationAltitude===null?'Cadastre a altitude real do sensor para comparar a pressão ao nível do mar (MSL).':'A pressão MSL do ESP32 é corrigida pela altitude cadastrada.'));
- set('omSurface','Pressão local do ESP32: '+unit(localFresh&&validPressure(s.pressure)?s.pressure:null,'hPa')+' · Superfície do modelo: '+unit(r?.surfacePressure,'hPa')+(finite(r?.elevation)?' (elevação do modelo: '+fmt(r.elevation,0)+' m)':'')+'. Valores de superfície podem diferir pela altitude.');
+ set('omSurface','Pressão local do ESP32: '+unit(localFresh&&validPressure(s.pressure)?s.pressure:null,'hPa')+' · Superfície do modelo: '+unit(r?.surfacePressure,'hPa')+(finite(r?.elevation)?' (elevação do modelo: '+fmt(r.elevation,0)+' m)':'')+'. A diferença bruta de superfície pode refletir a altitude, não erro do sensor.');
 }
 function renderOpenMeteo(){
  const r=omRecent(),dirs=['N','NNE','NE','ENE','L','LSE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
@@ -622,7 +658,7 @@ function renderOpenMeteo(){
  }
  if(!forecast.children.length){const p=document.createElement('p');p.className='hint';p.textContent='Previsão horária indisponível no momento.';forecast.append(p);}
  set('omStatus',r?'Consulta às '+omClock(omData.checkedAt)+(omDirect?' · via navegador':' · via servidor')+' · atualização automática a cada 5 min com o painel aberto.':'Não foi possível obter uma previsão recente. Os dados do ESP32 continuam independentes.');
- renderComparison();
+ renderComparison();renderCompareHistory();
 }
 async function refreshOpenMeteo(force=false){
  if(omBusy||(!force&&Date.now()-omLast<(omData?.ok?300000:60000)))return;
@@ -650,8 +686,89 @@ async function refreshOpenMeteo(force=false){
 }
 $('omRefresh').onclick=()=>refreshOpenMeteo(true);
 
+let cmpPayload=null,cmpKey='',cmpLast=0,cmpBusy=false,cmpSeq=0,cmpError=false,cmpDisplay=[];
+function cmpSelectedKey(){return $('device').value+'|'+$('cmpHours').value;}
+function clearCompareHistory(){
+ ++cmpSeq;cmpPayload=null;cmpKey='';cmpLast=0;cmpBusy=false;cmpError=false;
+}
+function cmpTime(t,full=false){return new Date(t).toLocaleString('pt-BR',{timeZone:omLocation?.timezone||'UTC',...(full?{day:'2-digit',month:'2-digit'}:{}),hour:'2-digit',minute:'2-digit'});}
+function cmpDraw(id,rows,series,minZero=false){
+ const canvas=$(id),w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ const scale=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h);ctx.font='11px system-ui';
+ const vals=rows.flatMap(r=>series.map(s=>r[s.key])).filter(finite);
+ if(!vals.length){ctx.fillStyle='#9cafb2';ctx.textAlign='center';ctx.fillText('Sem dados neste período',w/2,h/2);return;}
+ let lo=minZero?0:Math.min(...vals),hi=Math.max(...vals);
+ const pad=Math.max((hi-lo)*.12,.5);if(!minZero)lo-=pad;hi+=pad;
+ const left=46,right=w-14,top=12,bottom=h-31;
+ const xp=i=>left+(right-left)*i/Math.max(1,rows.length-1),yp=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
+ ctx.lineWidth=1;ctx.strokeStyle='#31464b';ctx.fillStyle='#9cafb2';ctx.textAlign='right';
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=yp(v);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillText(fmt(v,1),left-5,y+4);}
+ const indices=[0,Math.floor((rows.length-1)/2),rows.length-1].filter((v,i,a)=>a.indexOf(v)===i);
+ for(const i of indices){ctx.textAlign=i===0?'left':i===rows.length-1?'right':'center';ctx.fillText(cmpTime(rows[i].ts,rows.length>24),xp(i),h-9);}
+ for(const s of series){
+  ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;ctx.setLineDash(s.dash||[]);ctx.beginPath();let open=false;
+  rows.forEach((r,i)=>{const v=r[s.key];if(!finite(v)){open=false;return;}const x=xp(i),y=yp(v);if(open)ctx.lineTo(x,y);else ctx.moveTo(x,y);open=true;});
+  ctx.stroke();ctx.setLineDash([]);
+  if(rows.length<=24)rows.forEach((r,i)=>{if(finite(r[s.key])){ctx.beginPath();ctx.arc(xp(i),yp(r[s.key]),2.6,0,Math.PI*2);ctx.fill();}});
+  else rows.forEach((r,i)=>{if(finite(r[s.key])&&!finite(rows[i-1]?.[s.key])&&!finite(rows[i+1]?.[s.key])){ctx.beginPath();ctx.arc(xp(i),yp(r[s.key]),2.6,0,Math.PI*2);ctx.fill();}});
+ }
+ ctx.setLineDash([]);
+}
+function cmpStat(rows,a,b,u,brute=false){
+ const paired=rows.filter(r=>finite(r[a])&&finite(r[b]));
+ if(!paired.length)return 'Sem pares válidos neste período';
+ const mean=paired.reduce((n,r)=>n+r[a]-r[b],0)/paired.length;
+ return 'Diferença média'+(brute?' bruta':'')+': '+signed(mean,u)+' · '+paired.length+' hora'+(paired.length===1?'':'s')+' em comum';
+}
+function renderCompareHistory(){
+ const hours=Number($('cmpHours').value),key=cmpSelectedKey();
+ const validPayload=cmpKey===key&&cmpPayload?.ok?cmpPayload:null;
+ const end=validPayload?.end??Math.floor(Date.now()/3600000)*3600000,start=end-(hours-1)*3600000;
+ const local=new Map((validPayload?.rows||[]).map(r=>[r.ts,r]));
+ const model=new Map((omData?.ok&&Array.isArray(omData.history)?omData.history:[]).map(r=>[r.ts,r]));
+ const corrected=validAltitude(stationAltitude);
+ const rows=Array.from({length:hours},(_,i)=>{
+  const ts=start+i*3600000,a=local.get(ts),b=model.get(ts);
+  return {ts,lt:a?.temperature,mt:b?.temperature,lh:a?.humidity,mh:b?.humidity,
+   lp:corrected?correctedPressure(a,stationAltitude):a?.pressure,mp:corrected?b?.pressure:b?.surfacePressure,
+   wind:b?.wind,gust:b?.gust};
+ });
+ cmpDisplay=rows;
+ const localHours=rows.filter(r=>[r.lt,r.lh,r.lp].some(finite)).length,modelHours=rows.filter(r=>[r.mt,r.mh,r.mp,r.wind,r.gust].some(finite)).length;
+ set('cmpHistoryStatus',($('device').value?(cmpError?'Falha ao consultar os registros do ESP32. ':cmpBusy?'Buscando registros da estação… ':localHours+' de '+hours+' horas com leitura local · '):'Nenhuma estação ativa · ')+modelHours+' de '+hours+' horas com dados do modelo'+(omLocation?' · '+omLocation.name:'')+'.');
+ set('cmpStatTemp',cmpStat(rows,'lt','mt','°C'));set('cmpStatHum',cmpStat(rows,'lh','mh','p.p.'));
+ set('cmpPressureTitle',corrected?'Pressão ao nível do mar · hPa':'Pressão local / superfície · hPa');
+ set('cmpStatPressure',cmpStat(rows,'lp','mp','hPa',!corrected));
+ set('cmpPressureHistoryNote',corrected?'Pressão do ESP32 corrigida pela altitude cadastrada, comparada com a pressão ao nível do mar da Open-Meteo.':'Pressão bruta do ESP32 e de superfície do modelo. A diferença depende também da altitude; informe a altitude do sensor para comparar ao nível do mar.');
+ const wind=rows.map(r=>r.wind).filter(finite),gust=rows.map(r=>r.gust).filter(finite);
+ set('cmpStatWind',wind.length||gust.length?'Vento médio '+unit(wind.length?wind.reduce((s,v)=>s+v,0)/wind.length:null,'km/h')+' · Maior rajada '+unit(gust.length?Math.max(...gust):null,'km/h')+' · Sem anemômetro local':'Sem estimativa de vento neste período');
+ drawCompareCharts();
+}
+function drawCompareCharts(){
+ const rows=cmpDisplay;if(!rows.length)return;
+ const pair=(a,b)=>[{key:a,color:'#92e4be'},{key:b,color:'#82c2ec',dash:[5,3]}];
+ cmpDraw('cmpChartTemp',rows,pair('lt','mt'));cmpDraw('cmpChartHum',rows,pair('lh','mh'));cmpDraw('cmpChartPressure',rows,pair('lp','mp'));
+ cmpDraw('cmpChartWind',rows,[{key:'wind',color:'#82c2ec'},{key:'gust',color:'#f0b56f',dash:[5,3]}],true);
+}
+async function refreshCompareHistory(force=false){
+ const id=$('device').value,key=cmpSelectedKey();
+ if(!id){if(cmpKey)clearCompareHistory();renderCompareHistory();return;}
+ if(cmpKey!==key){clearCompareHistory();cmpKey=key;}
+ if(cmpBusy||(!force&&Date.now()-cmpLast<(cmpError?60000:300000)))return;
+ const seq=++cmpSeq;cmpBusy=true;cmpLast=Date.now();cmpError=false;renderCompareHistory();
+ try{const result=await api('compare-history?device='+encodeURIComponent(id)+'&hours='+encodeURIComponent($('cmpHours').value));if(seq===cmpSeq){cmpPayload=result;cmpError=false;}}
+ catch{if(seq===cmpSeq){cmpPayload=null;cmpError=true;}}
+ finally{if(seq===cmpSeq){cmpBusy=false;renderCompareHistory();}}
+}
+$('cmpHours').onchange=()=>refreshCompareHistory(true);
+window.addEventListener('resize',drawCompareCharts);
+
 refreshOpenMeteo(true);setInterval(()=>{if(auto&&!document.hidden)refreshOpenMeteo();},60000);
-refresh();setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);
+refresh();setInterval(()=>{if(auto&&!document.hidden)refresh(true,true);},60000);setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);
 setInterval(()=>{if(auto&&!document.hidden&&endMode==='now'&&Number($('days').value)<=1)refresh(false);},30000);setInterval(()=>{if(auto&&!document.hidden&&(endMode!=='now'||Number($('days').value)>1))refresh(false);},300000);
 </script></body></html>`;
+
 

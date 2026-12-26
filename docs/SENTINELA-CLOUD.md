@@ -82,3 +82,12 @@ No painel privado, abra **Tempo regional · Open-Meteo → Configurar município
 O painel consulta a previsão a cada cinco minutos quando aberto, com atualização manual. Hora e previsão acompanham o fuso do local selecionado. O ESP32 continua transmitindo independentemente. As estimativas não são registradas como medições do ESP32 e não treinam o modelo de chuva local. A pressão MSL é comparada somente com a pressão do sensor corrigida pela altitude. Os dados são estimativas regionais, não observações no sítio. Uso pessoal não comercial, com atribuição a Open-Meteo.
 
 Teste local (Node 22.13+): `node test/openmeteo.test.mjs`.
+
+
+## Comparação direta com a estação ativa
+
+Estações desativadas ficam fora da listagem e do seletor normal. Se houver apenas uma ativa, é selecionada automaticamente; se houver várias, a estação com transmissão mais recente é a seleção inicial. A desativação não apaga dados nem chaves revogadas. A rota administrativa de listagem aceita `includeDisabled=1` para inventário histórico.
+
+O painel compara temperatura, umidade e pressão lado a lado, com horários, diferenças e gráficos de 3 h a 7 dias. A Open-Meteo fornece dados horários de modelo dos últimos sete dias (consulta de previsão com `past_days=7` e horários UTC), combinados com médias de leituras válidas do ESP32 na janela de ±15 minutos de cada hora. Horários sem dados não são preenchidos, e diferenças médias usam somente pares válidos. Pressão local é comparada à pressão de superfície, com diferença bruta sujeita à altitude; informe a altitude real do sensor para comparar pressão ao nível do mar. Vento, direção e rajadas vêm da Open-Meteo; sem anemômetro, nenhuma leitura local de vento é exibida. O histórico original e o aprendizado de chuva continuam independentes.
+
+Teste da interface (DOM/canvas simulados): `node test/sentinela-compare-ui.test.mjs`.
