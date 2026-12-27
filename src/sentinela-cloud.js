@@ -1,4 +1,5 @@
 import { painel } from './sentinela-ui.js';
+import { networkOverview } from './sentinela-network.js';
 import { rainAPI } from './sentinela-rain.js';
 import { DEFAULT_WEATHER_LOCATION, weatherURL, validateWeatherLocation, geocodingURL, normalizeLocations, normalizeOpenMeteo } from './sentinela-openmeteo.js';
 
@@ -327,6 +328,13 @@ export async function sentinelaCloud(req,env,autorizado) {
       if(!idOk(d.id))return erro('Dispositivo inválido.');
       await db.prepare('UPDATE sentinela_devices SET enabled=0 WHERE id=?').bind(d.id).run();return json({ok:true});
     }
+    if(path===BASE+'/api/network'&&method==='GET'){
+      const id=url.searchParams.get('device'),hours=Number(url.searchParams.get('hours')||24);
+      if(!idOk(id)||![24,168].includes(hours))return erro('Parâmetros inválidos.');
+      const device=await db.prepare('SELECT id,name,enabled FROM sentinela_devices WHERE id=? AND enabled=1').bind(id).first();
+      if(!device)return erro('Estação ativa não encontrada.',404);
+      return json(await networkOverview(db,device,await latestReading(db,id),hours));
+    }
     if(path===BASE+'/api/readings'&&method==='GET'){
       const id=url.searchParams.get('device'),days=Number(url.searchParams.get('days')||1);
       if(!idOk(id)||![1/24,3/24,6/24,12/24,1,7,30].includes(days))return erro('Parâmetros inválidos.');
@@ -355,6 +363,7 @@ export async function sentinelaCloud(req,env,autorizado) {
     return erro('Não encontrado ou método inválido.',404);
   }catch(e){console.log('Sentinela Cloud: falha de banco',e?.name);return erro('Banco indisponível ou não inicializado. Use a opção Inicializar banco.',503);}
 }
+
 
 
 

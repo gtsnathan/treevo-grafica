@@ -92,3 +92,10 @@ O painel compara apenas as leituras mais recentes de temperatura, umidade e pres
 
 Teste da interface (DOM/canvas simulados): `node test/sentinela-compare-ui.test.mjs`.
 
+
+
+## Sentinela Network
+
+A nova aba privada **Rede** (`/sentinela-cloud/#network`) usa exclusivamente as transmissões já recebidas do ESP32. Exibe a última transmissão (horário de Brasília), o sinal Wi-Fi informado no payload, a média do sinal, a quantidade de registros e os intervalos entre transmissões de pelo menos dez minutos, com filtro de 24 horas ou 7 dias. O registro imediatamente anterior ao período é usado para identificar recuperações dentro da janela. O estado corrente é atualizado pelo mesmo endpoint de leitura ao vivo. O histórico de comunicação é consultado quando a área está visível, com atualização manual. Não modifica nem apaga dados meteorológicos.
+
+A rota privada `GET /api/network?device=<id>&hours=24|168` exige a autenticação administrativa existente e uma estação ativa; nenhuma informação de rede é incluída no widget público. Os intervalos representam ausência de transmissões gravadas, não uma medição de falta de energia, perda de pacotes ou indisponibilidade do computador. O firmware atual não envia IPs da LAN nem estado do PC e não recebe comandos Wake-on-LAN. Esses recursos exigem atualização futura do firmware e configuração autorizada dos equipamentos monitorados. Não há novo comando remoto nesta versão. Teste: `node test/sentinela-network.test.mjs`.

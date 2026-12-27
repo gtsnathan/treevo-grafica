@@ -47,6 +47,9 @@ export const painel = String.raw`<!doctype html>
 .metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.metric-grid .metric{min-height:145px}.open-compact{margin:12px 0 18px;padding:16px}.open-compact .section-head{margin-bottom:8px}.open-condition{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 12px}.open-condition strong{display:block;font-size:19px;color:var(--ink)}.open-condition small{display:block;font-size:11px;color:var(--muted);margin-top:4px}.compact-compare{min-width:0;font-size:12px;font-variant-numeric:tabular-nums}.compact-compare th,.compact-compare td{padding:10px 5px}.compact-compare th:first-child{font-weight:600}.compact-compare td:last-child{color:var(--mint)}.open-wind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.open-wind>div{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2)}.open-wind small{display:block;color:var(--muted);font-size:11px}.open-wind strong{display:block;font-size:clamp(14px,2.2vw,20px);margin-top:5px;overflow-wrap:anywhere}.open-status{padding:8px 0;font-size:12px;color:var(--muted)}.open-status[data-state=error]{color:var(--amber)}.open-status[data-state=ok]{color:var(--mint)}.small-details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.small-details summary,.advanced-fold summary{font-weight:650;cursor:pointer;color:var(--muted);font-size:13px}.small-details[open] summary,.advanced-fold[open] summary{color:var(--mint);margin-bottom:10px}.om-config.small-details{background:none;padding:10px 0 0;border:0;border-top:1px solid var(--line);border-radius:0}.small-details .om-hours{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.small-details .om-hour{padding:9px;gap:4px}.small-details .om-hour strong{font-size:20px}.small-details .om-hour small{font-size:11px}.forecast .main-trends{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.forecast .trend{padding:10px}.forecast .trend strong{font-size:20px}.forecast .weather-icon{width:50px;height:50px;font-size:23px}.forecast .footnote{font-size:11px;margin-top:9px}.chart-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chart-tabs button{flex:1;min-width:80px;color:var(--muted);font-size:12px}.chart-tabs button[aria-pressed=true]{color:var(--mint);border-color:#527b68;background:#19332a}.charts{display:block}.charts .chart-card{margin-bottom:12px;min-width:0}.charts .chart{height:236px}.advanced-fold{margin:12px 0;padding:14px}.advanced-fold .pressure-config{margin-bottom:0}.advanced-fold .history-info{margin-top:10px}.advanced-fold .station-tools{margin-top:12px}.advanced-fold #motionMetric{margin-bottom:10px;min-height:95px}.advanced-fold .health-grid{margin-top:10px}.rain-lab:not([open]){display:block}.history-summary{margin-top:8px}.history-toolbar .small-details{margin-top:12px}@media(max-width:620px){.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.metric-grid .metric{padding:10px 8px;min-height:104px}.metric-grid .value{font-size:clamp(16px,4.7vw,25px);white-space:normal}.metric-grid .value .unit{font-size:11px}.metric-grid .metric-label{font-size:10px;line-height:1.2}.metric-grid .hint{font-size:9px}.metric-grid .metric-spark{height:18px}.metric-grid .track{margin-top:5px}.open-compact{padding:12px}.compact-compare th,.compact-compare td{font-size:11px;padding:8px 4px}.open-wind>div{padding:8px}.forecast .main-trends{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.forecast .trend strong{font-size:17px}.forecast .trend span{font-size:10px}.charts .chart{height:218px}.chart-tabs button{min-width:65px;padding:8px 6px}.advanced-fold{padding:11px}}
 
 .main-trends{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:620px){.chart-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast .main-trends{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.network-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.network-metric{padding:17px;min-height:145px}.network-metric .network-label{font-size:12px;color:var(--muted);font-weight:650}.network-metric strong{display:block;font-size:25px;line-height:1.2;letter-spacing:-.5px;margin:12px 0 6px;overflow-wrap:anywhere}.network-metric small{display:block;color:var(--muted);font-size:12px}.network-metric[data-state="online"]{border-color:#426f58}.network-metric[data-state="online"] strong{color:var(--mint)}.network-metric[data-state="waiting"] strong{color:var(--amber)}.network-metric[data-state="offline"] strong{color:var(--red)}.network-path{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0 13px;color:var(--muted)}.network-path span{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:12px}.network-path i{font-style:normal;color:var(--mint)}.network-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.network-summary>div{padding:12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;min-width:0}.network-summary strong{display:block;margin:6px 0 2px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.network-summary small{font-size:11px}.net-gap-table{min-width:550px}.net-gap-table th,.net-gap-table td{padding:10px 12px}.network-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.network-controls select{min-width:120px}.network-current-gap{padding:11px;margin:12px 0;border:1px solid #785047;border-radius:10px;background:#352a23;color:#f5c397;font-size:13px}.network-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}@media(max-width:620px){.network-grid{grid-template-columns:1fr 1fr;gap:8px}.network-metric{min-height:120px;padding:13px}.network-metric:last-child{grid-column:1/-1;min-height:0}.network-metric strong{font-size:22px}.network-summary{grid-template-columns:1fr 1fr}.network-summary>div:last-child{grid-column:1/-1}.network-controls{width:100%}.network-controls select{flex:1}}
+
 </style>
 </head>
 <body>
@@ -55,6 +58,7 @@ export const painel = String.raw`<!doctype html>
 <nav class="sidebar" aria-label="Navegação do painel">
 <div class="nav-label">Monitoramento</div>
 <a class="nav-item active" href="#overview"><span class="nav-icon" aria-hidden="true">⊞</span>Visão geral</a>
+<a class="nav-item" id="networkNav" href="#network"><span class="nav-icon" aria-hidden="true">⇄</span>Rede</a>
 <a class="nav-item" href="#history"><span class="nav-icon" aria-hidden="true">⌁</span>Histórico</a>
 <a class="nav-item" href="#diagnostics"><span class="nav-icon" aria-hidden="true">◉</span>Diagnóstico</a>
 <hr class="nav-rule">
@@ -111,6 +115,24 @@ export const painel = String.raw`<!doctype html>
 
 
 </section>
+
+<section id="network" class="section">
+<div class="section-head"><div><h2>Sentinela Network</h2><p>Conexão da estação com a nuvem · dados reais do ESP32</p></div><div class="network-controls"><label for="networkPeriod" class="muted">Período</label><select id="networkPeriod"><option value="24">24 horas</option><option value="168">7 dias</option></select><button id="networkRefresh" type="button">Atualizar rede</button></div></div>
+<div class="network-grid">
+<article id="netEspCard" class="card network-metric" data-state="waiting"><div class="network-label">ESP32 · conexão</div><strong id="netEspState">Aguardando</strong><small id="netLastSeen">Última transmissão —</small><small id="netStationName">—</small></article>
+<article class="card network-metric"><div class="network-label">Sinal Wi-Fi do ESP32</div><strong id="netRssi">—</strong><small id="netRssiLabel">Sem leitura</small><small id="netRssiStats">—</small></article>
+<article class="card network-metric" data-state="waiting"><div class="network-label">Computador de casa</div><strong>Não monitorado</strong><small>O firmware atual não consulta o PC nem envia Wake-on-LAN. A situação do AnyDesk não é conhecida por este painel.</small></article>
+</div>
+<article class="card"><h3>Comunicação da estação</h3><div class="network-path" aria-label="Caminho da transmissão"><span>ESP32</span><i>→</i><span>Wi-Fi / roteador</span><i>→</i><span>Internet</span><i>→</i><span>Sentinela Cloud</span></div><p class="network-note" id="netInterpretation">Aguardando transmissão para analisar a conexão.</p>
+<div id="netCurrentGap" class="network-current-gap" hidden></div>
+<div class="network-summary"><div><small>Registros recebidos</small><strong id="netSamples">—</strong><small id="netSampleSpan">No período selecionado</small></div><div><small>Intervalos de 10 min ou mais</small><strong id="netGapCount">—</strong><small>Entre envios registrados</small></div><div><small>Último retorno de sinal</small><strong id="netLastRecovery">—</strong><small id="netLastGapLength">Sem intervalo confirmado</small></div></div>
+<p class="network-note" id="netHistoryStatus" role="status">Carregando registros de conexão…</p>
+<details class="small-details" open><summary>Histórico de interrupções de transmissão</summary>
+<div class="table-scroll"><table class="net-gap-table"><thead><tr><th>Último envio antes da pausa</th><th>Primeiro envio depois</th><th>Intervalo</th></tr></thead><tbody id="netGapRows"><tr><td colspan="3">Aguardando registros.</td></tr></tbody></table></div>
+</details><p class="network-note">Um intervalo sem transmissão pode resultar de falta de energia, falha de Wi-Fi, internet, reinício do ESP32 ou falha no envio. Não comprova falta de luz nem que o computador esteja desligado. A API recebe apenas telemetria; IPs, dispositivos da LAN e o estado do PC ainda não são enviados.</p>
+</article>
+</section>
+
 <section id="history" class="section">
 <div class="section-head"><div><h2>Histórico de medições</h2><p>Veja os registros armazenados e compare a evolução no tempo.</p></div></div>
 <div class="card history-toolbar"><label class="muted" for="days">Período a analisar</label><select id="days" hidden aria-hidden="true" tabindex="-1"><option value="0.041666666666666664">1 h</option><option value="0.125">3 h</option><option value="0.25" selected>6 h</option><option value="0.5">12 h</option><option value="1">24 h</option><option value="7">7 dias</option><option value="30">30 dias</option></select>
@@ -305,6 +327,7 @@ function showWeather(fresh,suspect,r){
  for(const k of ['trend1','trend3','trend6','trend12','trend24'])trend(k,p?.[k],!fresh||suspect);
 }
 function updateClock(){
+ renderNetworkStatus();
  const r=current,d=currentDevice;
  if(!r){status(connectionError?'Indisponível':!d?'Sem estação':d.enabled?'Aguardando':'Desativada',connectionError||d&&!d.enabled?'offline':'waiting');set('lastSeen','Aguardando dados');set('updated','Última transmissão —');return;}
  const age=Date.now()-r.ts,fresh=age<600000&&d?.enabled&&!connectionError;
@@ -430,10 +453,10 @@ function renderHistory(){
  updatePressureLabel();renderTable();graphs(true);
 }
 function clearHistory(){history=[];selectedPeriod=null;windowStart=null;windowEnd=null;tablePage=0;for(const k in hover)delete hover[k];renderHistory();}
-function clearStation(){clearRain();weatherSnapshot=null;weatherRequest=null;weatherLastAttempt=0;current=null;pressureSummary=null;currentDevice=devices.find(d=>d.id===$('device').value)||null;renderRain();anchorEnd=null;endMode='now';$('historyDate').value='';renderLatest();clearHistory();}
+function clearStation(){clearNetwork();clearRain();weatherSnapshot=null;weatherRequest=null;weatherLastAttempt=0;current=null;pressureSummary=null;currentDevice=devices.find(d=>d.id===$('device').value)||null;renderRain();anchorEnd=null;endMode='now';$('historyDate').value='';renderLatest();clearHistory();}
 function endParam(){return endMode==='now'?'':endMode==='last'?String(anchorEnd||''):endMode==='date'&&$('historyDate').value?String(new Date($('historyDate').value+'T23:59:59.999').getTime()):'';}
 function selectStation(){connectionError=false;clearStation();renderStations();refresh(false);}
-async function refresh(relist=true,live=false){if(loading){if(!live)pending=true;return;}loading=true;$('refresh').disabled=true;try{if(relist||!listReady)await list();const selected=$('device').value,days=$('days').value;if(selected!==currentDevice?.id)clearStation();const end=endParam();if(selected){const result=await api('readings?device='+encodeURIComponent(selected)+'&days='+encodeURIComponent(days)+(end?'&end='+encodeURIComponent(end):'')+(live?'&live=1':''));if(selected===$('device').value&&days===$('days').value&&end===endParam()){const oldTs=current?.ts;connectionError=false;currentDevice=result.device;current=result.latest||null;if(Array.isArray(result.history)){history=result.history.slice().sort((a,b)=>a.ts-b.ts);pressureSummary=result.pressureSummary||null;interval=result.interval;selectedPeriod=days;windowStart=result.windowStart;windowEnd=result.windowEnd;}renderLatest();if(!live||oldTs==null)renderHistory();refreshWeather();refreshRain();}}else clearStation();connectionError=false;alertMsg('');updateClock();}catch(e){connectionError=true;alertMsg(e.message);updateClock();}finally{loading=false;$('refresh').disabled=false;if(pending){pending=false;refresh(false);}}}
+async function refresh(relist=true,live=false){if(loading){if(!live)pending=true;return;}loading=true;$('refresh').disabled=true;try{if(relist||!listReady)await list();const selected=$('device').value,days=$('days').value;if(selected!==currentDevice?.id)clearStation();const end=endParam();if(selected){const result=await api('readings?device='+encodeURIComponent(selected)+'&days='+encodeURIComponent(days)+(end?'&end='+encodeURIComponent(end):'')+(live?'&live=1':''));if(selected===$('device').value&&days===$('days').value&&end===endParam()){const oldTs=current?.ts;connectionError=false;currentDevice=result.device;current=result.latest||null;if(Array.isArray(result.history)){history=result.history.slice().sort((a,b)=>a.ts-b.ts);pressureSummary=result.pressureSummary||null;interval=result.interval;selectedPeriod=days;windowStart=result.windowStart;windowEnd=result.windowEnd;}renderLatest();if(!live||oldTs==null)renderHistory();refreshWeather();refreshRain();refreshNetwork();}}else clearStation();connectionError=false;alertMsg('');updateClock();}catch(e){connectionError=true;alertMsg(e.message);updateClock();}finally{loading=false;$('refresh').disabled=false;if(pending){pending=false;refresh(false);}}}
 let drawRequest=0;
 for(const id of ['chartTemp','chartHum','chartPress','chartMotion']){const c=$(id),redraw=()=>{if(drawRequest)cancelAnimationFrame(drawRequest);drawRequest=requestAnimationFrame(()=>{drawRequest=0;const s=specs().find(s=>s[0]===id);if(s)draw(...s);});},move=e=>{const r=c.getBoundingClientRect();hover[id]=(e.clientX-r.left)/r.width;redraw();};c.addEventListener('pointermove',move);c.addEventListener('pointerdown',move);c.addEventListener('pointerleave',()=>{delete hover[id];redraw();});c.addEventListener('pointercancel',()=>{delete hover[id];redraw();});}
 $('setup').onclick=async()=>{try{$('setup').disabled=true;await api('setup','POST',{});await refresh();}catch(e){alertMsg(e.message);}finally{$('setup').disabled=false;}};
@@ -703,10 +726,63 @@ async function refreshOpenMeteo(force=false){
 }
 $('omRefresh').onclick=()=>refreshOpenMeteo(true);
 
+
+let networkData=null,networkRequest=null,networkLast=0,networkError=null;
+const netDate=t=>finite(t)?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(t)):'—';
+function renderNetworkStatus(){
+ const d=currentDevice,r=current,age=finite(r?.ts)?Date.now()-r.ts:null;
+ const fresh=!!(d?.enabled&&age!==null&&age>=-30000&&age<600000&&!connectionError);
+ const state=!d?'Sem estação':connectionError?'Consulta indisponível':!d.enabled?'Desativada':age===null?'Sem transmissão':fresh?'Online':'Sem envio recente';
+ $('netEspCard').dataset.state=fresh?'online':state==='Sem envio recente'?'offline':'waiting';
+ set('netEspState',state);set('netStationName',d?.name||'—');
+ set('netLastSeen',age===null?'Última transmissão —':netDate(r.ts)+' · '+ageText(age));
+ set('netRssi',unit(r?.rssi,'dBm',0));
+ set('netRssiLabel',finite(r?.rssi)?['Sem leitura','Fraco','Regular','Bom','Excelente'][signal(r.rssi)]+(fresh?'':' · última leitura recebida'):'Sinal não informado');
+ set('netInterpretation',fresh?'O ESP32 conseguiu comunicar-se com o servidor recentemente. Isso confirma conectividade de saída da estação naquele horário, não verifica a conexão cabeada do computador.':connectionError?'O navegador não conseguiu atualizar o estado da estação. Confira a última transmissão salva.':age===null?'Não há transmissão confirmada para esta estação.':'Não chegou um envio recente. O motivo não pode ser identificado apenas pelos registros do ESP32.');
+ const gap=$('netCurrentGap');gap.hidden=!(age!==null&&age>=600000&&d?.enabled);
+ if(!gap.hidden)gap.textContent='Sem envio confirmado há '+spanLabel(age)+' · último envio em '+netDate(r.ts)+'.';
+}
+function renderNetworkHistory(){
+ const data=networkData;
+ set('netSamples',data?String(data.stats.samples.toLocaleString('pt-BR')):'—');
+ set('netSampleSpan',data?.stats.first?'De '+netDate(data.stats.first)+' a '+netDate(data.stats.last):'Sem amostras no período');
+ set('netGapCount',data?String(data.gapCount):'—');
+ set('netRssiStats',finite(data?.stats.meanRssi)?'Média: '+unit(data.stats.meanRssi,'dBm',0)+' · mín. '+unit(data.stats.minRssi,'dBm',0):'Sem média no período');
+ const recent=data?.gaps?.[0];
+ set('netLastRecovery',recent?netDate(recent.nextTransmission):'—');
+ set('netLastGapLength',recent?'Após intervalo de '+spanLabel(recent.durationMs):'Sem intervalo confirmado');
+ const rows=$('netGapRows');rows.replaceChildren();
+ if(!data?.gaps?.length){const tr=rows.insertRow(),td=tr.insertCell();td.colSpan=3;td.textContent=!data?'Aguardando registros.':data.stats.samples?'Nenhum intervalo entre registros atingiu 10 minutos no período.':'Sem registros no período para comparar.';}
+ else for(const gap of data.gaps){const tr=rows.insertRow();[netDate(gap.lastTransmission),netDate(gap.nextTransmission),spanLabel(gap.durationMs)].forEach(v=>tr.insertCell().textContent=v);}
+ let status=data?'Consulta realizada em '+netDate(data.checkedAt)+'. '+(data.gapCount>data.gaps.length?'Exibindo as '+data.gaps.length+' interrupções mais recentes.':'Histórico atualizado.'):'Aguardando histórico da estação.';
+ if(networkError)status='Falha ao consultar histórico. '+(data?'Exibindo última consulta.':'Tente atualizar novamente.');
+ else if(networkRequest)status='Consultando histórico de conexão…';
+ set('netHistoryStatus',status);
+}
+function clearNetwork(){networkData=null;networkRequest=null;networkLast=0;networkError=null;$('networkRefresh').disabled=false;renderNetworkHistory();}
+function networkVisible(){const r=$('network').getBoundingClientRect();return location.hash==='#network'||(r.top<window.innerHeight&&r.bottom>0);}
+async function refreshNetwork(force=false){
+ const id=currentDevice?.id,hours=Number($('networkPeriod').value);
+ if(!id||!currentDevice.enabled||![24,168].includes(hours))return;
+ if(!force&&(!auto||document.hidden||!networkVisible()||Date.now()-networkLast<60000))return;
+ if(networkRequest?.id===id&&networkRequest?.hours===hours)return;
+ if(networkData&&(networkData.device.id!==id||networkData.hours!==hours))networkData=null;
+ const request={id,hours};networkRequest=request;networkLast=Date.now();networkError=null;$('networkRefresh').disabled=true;renderNetworkHistory();
+ try{const data=await api('network?device='+encodeURIComponent(id)+'&hours='+hours);if(networkRequest!==request||currentDevice?.id!==id||Number($('networkPeriod').value)!==hours)return;networkData=data;}
+ catch(e){if(networkRequest===request)networkError=e.message;}
+ finally{if(networkRequest===request){networkRequest=null;$('networkRefresh').disabled=false;renderNetworkHistory();}}
+}
+$('networkRefresh').onclick=()=>refreshNetwork(true);
+$('networkPeriod').onchange=()=>{clearNetwork();refreshNetwork(true);};
+$('networkNav').addEventListener('click',()=>refreshNetwork(true));
+window.addEventListener('hashchange',()=>{if(location.hash==='#network')refreshNetwork(true);});
+setInterval(()=>refreshNetwork(),60000);
+
 refreshOpenMeteo(true);setInterval(()=>{if(auto&&!document.hidden)refreshOpenMeteo();},60000);
 refresh();setInterval(()=>{if(auto&&!document.hidden)refresh(true,true);},60000);setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);
 setInterval(()=>{if(auto&&!document.hidden&&endMode==='now'&&Number($('days').value)<=1)refresh(false);},30000);setInterval(()=>{if(auto&&!document.hidden&&(endMode!=='now'||Number($('days').value)>1))refresh(false);},300000);
 </script></body></html>`;
+
 
 
 
