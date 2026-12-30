@@ -34,7 +34,7 @@
 #define SENTINELA_PC_IP ""       // opcional, ex.: "192.168.1.10": informa se o PC respondeu
 #endif
 #ifndef SENTINELA_PC_PORT
-#define SENTINELA_PC_PORT 7070   // porta de conexão direta do AnyDesk
+#define SENTINELA_PC_PORT 21118  // acesso direto por IP do RustDesk (o instalador ativa)
 #endif
 #ifndef SENTINELA_WAKE_URL
 #define SENTINELA_WAKE_URL "https://graficatreevo.com.br/sentinela-cloud/api/wake"

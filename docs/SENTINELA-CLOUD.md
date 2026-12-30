@@ -103,7 +103,7 @@ A rota privada `GET /api/network?device=<id>&hours=24|168` exige a autenticaçã
 
 ## Ligar e acessar o PC (Wake-on-LAN)
 
-A aba **Rede** tem **Ligar PC** e **Acessar no AnyDesk**. O painel grava o pedido, o ESP32 consulta `POST /api/wake` com a chave da estação a cada 30 segundos e envia o pacote mágico na rede local. O pedido vence em 5 minutos. O PC precisa estar na mesma rede do ESP32.
+A aba **Rede** tem **Ligar PC** e **Acessar PC**. O painel grava o pedido, o ESP32 consulta `POST /api/wake` com a chave da estação a cada 30 segundos e envia o pacote mágico na rede local. O pedido vence em 5 minutos. O PC precisa estar na mesma rede do ESP32.
 
 No sketch, antes do `#include "sentinela-esp32.h"` (não publique esses valores no GitHub):
 
@@ -112,8 +112,8 @@ No sketch, antes do `#include "sentinela-esp32.h"` (não publique esses valores 
 #define SENTINELA_PC_IP  "192.168.1.10"       // opcional: mostra se o PC respondeu
 ```
 
-O MAC e o IP ficam somente no ESP32. "Ligado" significa que a porta 7070 (AnyDesk) respondeu; "Sem resposta" pode ser PC desligado, dormindo, com outro IP ou com a porta bloqueada. Reserve o IP do PC no roteador.
+O MAC e o IP ficam somente no ESP32. "Ligado" significa que a porta 21118 (RustDesk, acesso direto por IP) respondeu; "Sem resposta" pode ser PC desligado, dormindo, com outro IP ou com a porta bloqueada. Reserve o IP do PC no roteador.
 
-No PC: ative Wake-on-LAN (PME / Power On by PCI-E) na BIOS; no Windows, Gerenciador de Dispositivos → placa de rede → permitir que o Magic Packet reative o computador; desative a Inicialização Rápida. No AnyDesk, instale o programa, ative iniciar com o Windows e defina uma senha forte de acesso não supervisionado.
+No PC, `tools/instalar-acesso-remoto.bat` instala o RustDesk como serviço, pede a senha, ativa o acesso direto e o Wake-on-LAN da placa Ethernet, desliga a Inicialização Rápida e mostra MAC, IP e ID. A BIOS (Wake on LAN / Power On by PCI-E) precisa ser ativada à mão. No celular, instale o RustDesk e informe o ID em **Configurar acesso**.
 
 Teste: `node test/sentinela-wake.test.mjs`.
