@@ -24,5 +24,5 @@ export async function networkOverview(db,device,latest,hours,now=Date.now()){
   stats:{samples:stats?.samples||0,first:stats?.first??null,last:stats?.last??null,meanRssi:stats?.meanRssi??null,minRssi:stats?.minRssi??null,maxRssi:stats?.maxRssi??null},
   gapCount:results[0]?.total||0,gaps,
   ongoing:latestTs!==null&&now-latestTs>=NETWORK_GAP_MS?{lastTransmission:latestTs,durationMs:now-latestTs}:null,
-  capabilities:{espTelemetry:true,computerStatus:false,lanInventory:false,wakeOnLan:false}};
+  capabilities:{espTelemetry:true,computerStatus:true,lanInventory:false,wakeOnLan:true}};
 }

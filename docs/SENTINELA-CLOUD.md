@@ -98,4 +98,22 @@ Teste da interface (DOM/canvas simulados): `node test/sentinela-compare-ui.test.
 
 A nova aba privada **Rede** (`/sentinela-cloud/#network`) usa exclusivamente as transmissões já recebidas do ESP32. Exibe a última transmissão (horário de Brasília), o sinal Wi-Fi informado no payload, a média do sinal, a quantidade de registros e os intervalos entre transmissões de pelo menos dez minutos, com filtro de 24 horas ou 7 dias. O registro imediatamente anterior ao período é usado para identificar recuperações dentro da janela. O estado corrente é atualizado pelo mesmo endpoint de leitura ao vivo. O histórico de comunicação é consultado quando a área está visível, com atualização manual. Não modifica nem apaga dados meteorológicos.
 
-A rota privada `GET /api/network?device=<id>&hours=24|168` exige a autenticação administrativa existente e uma estação ativa; nenhuma informação de rede é incluída no widget público. Os intervalos representam ausência de transmissões gravadas, não uma medição de falta de energia, perda de pacotes ou indisponibilidade do computador. O firmware atual não envia IPs da LAN nem estado do PC e não recebe comandos Wake-on-LAN. Esses recursos exigem atualização futura do firmware e configuração autorizada dos equipamentos monitorados. Não há novo comando remoto nesta versão. Teste: `node test/sentinela-network.test.mjs`.
+A rota privada `GET /api/network?device=<id>&hours=24|168` exige a autenticação administrativa existente e uma estação ativa; nenhuma informação de rede é incluída no widget público. Os intervalos representam ausência de transmissões gravadas, não uma medição de falta de energia, perda de pacotes ou indisponibilidade do computador. Teste: `node test/sentinela-network.test.mjs`.
+
+
+## Ligar e acessar o PC (Wake-on-LAN)
+
+A aba **Rede** tem **Ligar PC** e **Acessar no AnyDesk**. O painel grava o pedido, o ESP32 consulta `POST /api/wake` com a chave da estação a cada 30 segundos e envia o pacote mágico na rede local. O pedido vence em 5 minutos. O PC precisa estar na mesma rede do ESP32.
+
+No sketch, antes do `#include "sentinela-esp32.h"` (não publique esses valores no GitHub):
+
+```cpp
+#define SENTINELA_PC_MAC "AA:BB:CC:DD:EE:FF"  // placa de rede com cabo
+#define SENTINELA_PC_IP  "192.168.1.10"       // opcional: mostra se o PC respondeu
+```
+
+O MAC e o IP ficam somente no ESP32. "Ligado" significa que a porta 7070 (AnyDesk) respondeu; "Sem resposta" pode ser PC desligado, dormindo, com outro IP ou com a porta bloqueada. Reserve o IP do PC no roteador.
+
+No PC: ative Wake-on-LAN (PME / Power On by PCI-E) na BIOS; no Windows, Gerenciador de Dispositivos → placa de rede → permitir que o Magic Packet reative o computador; desative a Inicialização Rápida. No AnyDesk, instale o programa, ative iniciar com o Windows e defina uma senha forte de acesso não supervisionado.
+
+Teste: `node test/sentinela-wake.test.mjs`.

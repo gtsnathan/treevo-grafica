@@ -48,7 +48,7 @@ export const painel = String.raw`<!doctype html>
 
 .main-trends{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:620px){.chart-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast .main-trends{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.network-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.network-metric{padding:17px;min-height:145px}.network-metric .network-label{font-size:12px;color:var(--muted);font-weight:650}.network-metric strong{display:block;font-size:25px;line-height:1.2;letter-spacing:-.5px;margin:12px 0 6px;overflow-wrap:anywhere}.network-metric small{display:block;color:var(--muted);font-size:12px}.network-metric[data-state="online"]{border-color:#426f58}.network-metric[data-state="online"] strong{color:var(--mint)}.network-metric[data-state="waiting"] strong{color:var(--amber)}.network-metric[data-state="offline"] strong{color:var(--red)}.network-path{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0 13px;color:var(--muted)}.network-path span{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:12px}.network-path i{font-style:normal;color:var(--mint)}.network-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.network-summary>div{padding:12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;min-width:0}.network-summary strong{display:block;margin:6px 0 2px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.network-summary small{font-size:11px}.net-gap-table{min-width:550px}.net-gap-table th,.net-gap-table td{padding:10px 12px}.network-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.network-controls select{min-width:120px}.network-current-gap{padding:11px;margin:12px 0;border:1px solid #785047;border-radius:10px;background:#352a23;color:#f5c397;font-size:13px}.network-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}@media(max-width:620px){.network-grid{grid-template-columns:1fr 1fr;gap:8px}.network-metric{min-height:120px;padding:13px}.network-metric:last-child{grid-column:1/-1;min-height:0}.network-metric strong{font-size:22px}.network-summary{grid-template-columns:1fr 1fr}.network-summary>div:last-child{grid-column:1/-1}.network-controls{width:100%}.network-controls select{flex:1}}
+.network-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.network-metric{padding:17px;min-height:145px}.network-metric .network-label{font-size:12px;color:var(--muted);font-weight:650}.network-metric strong{display:block;font-size:25px;line-height:1.2;letter-spacing:-.5px;margin:12px 0 6px;overflow-wrap:anywhere}.network-metric small{display:block;color:var(--muted);font-size:12px}.network-metric[data-state="online"]{border-color:#426f58}.network-metric[data-state="online"] strong{color:var(--mint)}.network-metric[data-state="waiting"] strong{color:var(--amber)}.network-metric[data-state="offline"] strong{color:var(--red)}.pc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pc-actions button{flex:1 1 120px;min-height:42px}#pcAnydesk{width:100%;margin:8px 0;box-sizing:border-box}.network-path{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0 13px;color:var(--muted)}.network-path span{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:12px}.network-path i{font-style:normal;color:var(--mint)}.network-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.network-summary>div{padding:12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;min-width:0}.network-summary strong{display:block;margin:6px 0 2px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.network-summary small{font-size:11px}.net-gap-table{min-width:550px}.net-gap-table th,.net-gap-table td{padding:10px 12px}.network-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.network-controls select{min-width:120px}.network-current-gap{padding:11px;margin:12px 0;border:1px solid #785047;border-radius:10px;background:#352a23;color:#f5c397;font-size:13px}.network-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}@media(max-width:620px){.network-grid{grid-template-columns:1fr 1fr;gap:8px}.network-metric{min-height:120px;padding:13px}.network-metric:last-child{grid-column:1/-1;min-height:0}.network-metric strong{font-size:22px}.network-summary{grid-template-columns:1fr 1fr}.network-summary>div:last-child{grid-column:1/-1}.network-controls{width:100%}.network-controls select{flex:1}}
 
 </style>
 </head>
@@ -121,7 +121,7 @@ export const painel = String.raw`<!doctype html>
 <div class="network-grid">
 <article id="netEspCard" class="card network-metric" data-state="waiting"><div class="network-label">ESP32 · conexão</div><strong id="netEspState">Aguardando</strong><small id="netLastSeen">Última transmissão —</small><small id="netStationName">—</small></article>
 <article class="card network-metric"><div class="network-label">Sinal Wi-Fi do ESP32</div><strong id="netRssi">—</strong><small id="netRssiLabel">Sem leitura</small><small id="netRssiStats">—</small></article>
-<article class="card network-metric" data-state="waiting"><div class="network-label">Computador de casa</div><strong>Não monitorado</strong><small>O firmware atual não consulta o PC nem envia Wake-on-LAN. A situação do AnyDesk não é conhecida por este painel.</small></article>
+<article id="pcCard" class="card network-metric" data-state="waiting"><div class="network-label">Computador de casa</div><strong id="pcState">Aguardando</strong><small id="pcDetail" role="status">Consultando o ESP32…</small><div class="pc-actions"><button id="pcWake" type="button" disabled>Ligar PC</button><button id="pcOpen" type="button">Acessar no AnyDesk</button></div><details class="small-details"><summary>Configurar acesso</summary><label class="muted" for="pcAnydesk">ID do AnyDesk do PC</label><input id="pcAnydesk" inputmode="text" autocomplete="off" maxlength="60" placeholder="Ex.: 123 456 789"><small>Fica salvo só neste aparelho. A senha continua sendo pedida pelo AnyDesk.</small></details></article>
 </div>
 <article class="card"><h3>Comunicação da estação</h3><div class="network-path" aria-label="Caminho da transmissão"><span>ESP32</span><i>→</i><span>Wi-Fi / roteador</span><i>→</i><span>Internet</span><i>→</i><span>Sentinela Cloud</span></div><p class="network-note" id="netInterpretation">Aguardando transmissão para analisar a conexão.</p>
 <div id="netCurrentGap" class="network-current-gap" hidden></div>
@@ -129,7 +129,7 @@ export const painel = String.raw`<!doctype html>
 <p class="network-note" id="netHistoryStatus" role="status">Carregando registros de conexão…</p>
 <details class="small-details" open><summary>Histórico de interrupções de transmissão</summary>
 <div class="table-scroll"><table class="net-gap-table"><thead><tr><th>Último envio antes da pausa</th><th>Primeiro envio depois</th><th>Intervalo</th></tr></thead><tbody id="netGapRows"><tr><td colspan="3">Aguardando registros.</td></tr></tbody></table></div>
-</details><p class="network-note">Um intervalo sem transmissão pode resultar de falta de energia, falha de Wi-Fi, internet, reinício do ESP32 ou falha no envio. Não comprova falta de luz nem que o computador esteja desligado. A API recebe apenas telemetria; IPs, dispositivos da LAN e o estado do PC ainda não são enviados.</p>
+</details><p class="network-note">Um intervalo sem transmissão pode resultar de falta de energia, falha de Wi-Fi, internet, reinício do ESP32 ou falha no envio. Não comprova falta de luz nem que o computador esteja desligado. O ESP32 informa apenas se o PC respondeu na rede; o IP e o MAC do computador não são enviados ao servidor.</p>
 </article>
 </section>
 
@@ -777,6 +777,46 @@ $('networkPeriod').onchange=()=>{clearNetwork();refreshNetwork(true);};
 $('networkNav').addEventListener('click',()=>refreshNetwork(true));
 window.addEventListener('hashchange',()=>{if(location.hash==='#network')refreshNetwork(true);});
 setInterval(()=>refreshNetwork(),60000);
+
+let pcData=null,pcDevice=null,pcBusy=false,pcError=null,pcLast=0;
+function pcView(d,error){
+ if(error)return ['waiting','Consulta indisponível',error,false];
+ if(!d)return ['waiting','Aguardando','Consultando o ESP32…',false];
+ const c=d.command,age=c?d.checkedAt-(c.sentAt||c.requestedAt):0;
+ if(!d.ready)return ['waiting','Ainda não disponível',d.polledAt?'O ESP32 parou de responder em '+netDate(d.polledAt)+'.':'Falta gravar no ESP32 a versão que liga o PC.',false];
+ if(d.pcOnline===true)return ['online','Ligado','Respondeu ao ESP32 na rede de casa.',false];
+ if(c?.state==='pending')return ['waiting','Ligando…','Pedido enviado. O ESP32 busca em até 30 segundos.',false];
+ if(c?.state==='sent'&&age<180000)return ['waiting','Ligando…','Sinal enviado ao PC em '+netDate(c.sentAt)+'. Aguardando o Windows iniciar.',true];
+ const last=c?.state==='sent'?' Último sinal em '+netDate(c.sentAt)+', sem resposta.':c?.state==='expired'?' O último pedido venceu sem o ESP32 buscar.':'';
+ return d.pcOnline===false?['offline','Sem resposta','Desligado, dormindo ou fora da rede.'+last,true]:['waiting','Pronto para ligar','O ESP32 não está configurado para verificar o PC.'+last,true];
+}
+function renderComputer(){
+ const [state,title,detail,canWake]=pcView(pcData,pcError);
+ $('pcCard').dataset.state=state;set('pcState',title);set('pcDetail',detail);$('pcWake').disabled=pcBusy||!canWake;
+}
+async function refreshComputer(force=false,wake=false){
+ const id=currentDevice?.id;
+ if(id!==pcDevice){pcDevice=id;pcData=null;pcError=null;pcLast=0;renderComputer();}
+ if(!id||pcBusy)return;
+ const active=pcData?.command&&pcData.pcOnline!==true&&pcData.checkedAt-pcData.command.requestedAt<300000;
+ if(!force&&(document.hidden||!networkVisible()||Date.now()-pcLast<(active?5000:30000)))return;
+ pcBusy=true;pcLast=Date.now();if(wake)renderComputer();
+ try{const data=wake?await api('computer','POST',{device:id}):await api('computer?device='+encodeURIComponent(id));if(currentDevice?.id===id){pcData=data;pcError=null;}}
+ catch(e){if(currentDevice?.id===id)pcError=e.message;}
+ finally{pcBusy=false;renderComputer();}
+}
+const anydeskId=v=>{const s=String(v||'').trim(),n=s.replace(/[ .-]/g,'');return /^[0-9]{9,10}$/.test(n)?n:/^[a-z0-9][a-z0-9._-]*@[a-z0-9-]+$/i.test(s)?s:'';};
+try{$('pcAnydesk').value=localStorage.getItem('sentinela-anydesk')||'';}catch{}
+$('pcAnydesk').onchange=()=>{try{localStorage.setItem('sentinela-anydesk',$('pcAnydesk').value.trim());}catch{}};
+$('pcOpen').onclick=()=>{
+ const target=anydeskId($('pcAnydesk').value);
+ if(!target){$('pcAnydesk').closest('details').open=true;$('pcAnydesk').focus();set('pcDetail','Informe o ID que aparece no AnyDesk do PC (9 ou 10 números).');return;}
+ location.href='anydesk:'+target;
+};
+$('pcWake').onclick=()=>{if(confirm('Ligar o computador de casa agora?'))refreshComputer(true,true);};
+$('networkRefresh').addEventListener('click',()=>refreshComputer(true));
+$('networkNav').addEventListener('click',()=>refreshComputer(true));
+setInterval(()=>refreshComputer(),5000);
 
 refreshOpenMeteo(true);setInterval(()=>{if(auto&&!document.hidden)refreshOpenMeteo();},60000);
 refresh();setInterval(()=>{if(auto&&!document.hidden)refresh(true,true);},60000);setInterval(updateClock,1000);setInterval(()=>{if(auto&&!document.hidden)refresh(false,true);},5000);

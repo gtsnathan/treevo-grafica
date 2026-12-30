@@ -1,5 +1,6 @@
 import { painel } from './sentinela-ui.js';
 import { networkOverview } from './sentinela-network.js';
+import { wakeStatus, requestWake, pollWake } from './sentinela-wake.js';
 import { rainAPI } from './sentinela-rain.js';
 import { DEFAULT_WEATHER_LOCATION, weatherURL, validateWeatherLocation, geocodingURL, normalizeLocations, normalizeOpenMeteo } from './sentinela-openmeteo.js';
 
@@ -133,6 +134,18 @@ async function body(req) {
 }
 const sameOrigin = req => req.headers.get('Origin')===new URL(req.url).origin;
 const short = (v,n) => typeof v==='string'?v.trim().slice(0,n):null;
+// Rota do ESP32: mesma chave da estação usada no envio das leituras.
+async function wakePoll(req, db) {
+  if(req.method!=='POST') return erro('Use POST.',405);
+  const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
+  if(!tokenOk(token))return erro('Chave inválida.',401);
+  const device=await db.prepare('SELECT id FROM sentinela_devices WHERE token_hash=? AND enabled=1').bind(await hash(token)).first();
+  if(!device)return erro('Chave inválida ou dispositivo inativo.',401);
+  let d;try{d=await body(req);}catch{return erro('JSON inválido.');}
+  if(d.ack!=null&&!idOk(d.ack))return erro('Confirmação inválida.');
+  if(d.pcOnline!=null&&typeof d.pcOnline!=='boolean')return erro('pcOnline deve ser booleano.');
+  return json(await pollWake(db,device.id,d));
+}
 async function ingest(req, db) {
   if(req.method!=='POST') return erro('Use POST.',405);
   const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
@@ -265,6 +278,10 @@ export async function sentinelaCloud(req,env,autorizado) {
     if(!env.SENTINELA_DB)return erro('Serviço ainda não configurado.',503);
     try{return await ingest(req,env.SENTINELA_DB);}catch{return erro('Armazenamento indisponível.',503);}
   }
+  if(path===BASE+'/api/wake'){
+    if(!env.SENTINELA_DB)return erro('Serviço ainda não configurado.',503);
+    try{return await wakePoll(req,env.SENTINELA_DB);}catch{return erro('Armazenamento indisponível.',503);}
+  }
   if(path===BASE+'/public-weather'){
     if(!env.SENTINELA_DB)return erro('Estação indisponível.',503);
     try{return await publicWeather(req,env.SENTINELA_DB);}catch{return erro('Estação indisponível.',503);}
@@ -327,6 +344,15 @@ export async function sentinelaCloud(req,env,autorizado) {
       let d;try{d=await body(req);}catch{return erro('JSON inválido.');}
       if(!idOk(d.id))return erro('Dispositivo inválido.');
       await db.prepare('UPDATE sentinela_devices SET enabled=0 WHERE id=?').bind(d.id).run();return json({ok:true});
+    }
+    if(path===BASE+'/api/computer'&&['GET','POST'].includes(method)){
+      let d={};if(method==='POST'){try{d=await body(req);}catch{return erro('JSON inválido.');}}
+      const id=method==='GET'?url.searchParams.get('device'):d.device;
+      if(!idOk(id))return erro('Estação inválida.');
+      if(!await db.prepare('SELECT id FROM sentinela_devices WHERE id=? AND enabled=1').bind(id).first())return erro('Estação ativa não encontrada.',404);
+      if(method==='GET')return json(await wakeStatus(db,id));
+      if(!(await wakeStatus(db,id)).ready)return erro('O ESP32 não está pronto para ligar o PC. Confira o firmware e a conexão.',409);
+      return json(await requestWake(db,id,random(12)),202);
     }
     if(path===BASE+'/api/network'&&method==='GET'){
       const id=url.searchParams.get('device'),hours=Number(url.searchParams.get('hours')||24);
