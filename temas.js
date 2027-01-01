@@ -14,6 +14,9 @@ const ate = (fim, antes) => a => [mais(fim(a), -antes), fim(a)];
 
 // ===== Desenhos (48x48) =====
 const I = {
+  enxaimel:'<path d="M8 22h32v22H8z" fill="#fff7e6"/><path d="M3 23L24 4l21 19z" fill="#c8452f"/><path d="M8 24h32M8 43h32M10 23v20M38 23v20M24 23v20M10 42l13-18M38 42L25 24" stroke="#6b3a1e" stroke-width="3" fill="none"/>',
+  pretzel:'<path d="M15 40C30 32 38 24 38 16c0-7-10-9-14 0-4-9-14-7-14 0 0 8 8 16 23 24" stroke="#c77a2c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M12 14l1 1M35 13l1 1M24 30l1 1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  pomba:'<path d="M5 15c9-1 14 3 17 8 1-9 7-16 18-18-1 8-3 12-7 16 3-1 6 0 9 3-4 1-6 3-8 7-4 7-13 9-21 6l-7 5 2-9C6 29 4 22 5 15z" fill="#fff"/><circle cx="36" cy="24" r="1.600" fill="#15171a"/>',
   chapeu:'<path d="M24 6 40 42H8z" fill="#ec008c"/><path d="M19 17l11 3M15 27l18 5" stroke="#ffe600" stroke-width="4"/><circle cx="24" cy="7" r="5" fill="#ffe600"/><path d="M7 42h34" stroke="#00aeef" stroke-width="5" stroke-linecap="round"/>',
   estrela:'<path d="M24 4l6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 19l14-2z" fill="#ffd34d"/>',
   mascara:'<path d="M4 15c8-4 15-2 20 2 5-4 12-6 20-2 1 12-3 20-11 20-5 0-7-4-9-7-2 3-4 7-9 7C7 35 3 27 4 15z" fill="#b14be0"/><path d="M10 22q5-4 9 2-5 3-9-2zM38 22q-5-4-9 2 5 3 9-2z" fill="#fff"/><path d="M24 15c-2-5-1-9 0-12 1 3 2 7 0 12z" fill="#ffe600"/>',
@@ -50,10 +53,15 @@ const TEMAS = [
   {id:'carnaval', nome:'Carnaval', quando:a=>[mais(pascoa(a),-51),mais(pascoa(a),-46)], frase:'Bom Carnaval!', titulo:['Imprima','a sua','folia.'], fundo:'#3a0f52', cor:'#ffe600', logo:'mascara', cai:['mascara','estrela'], fx:'confete'},
   {id:'volta-as-aulas', nome:'Volta às aulas', quando:fixo(1,15,2,10), frase:'Boa volta às aulas!', titulo:['Imprima','o seu','caderno.'], fundo:'#123f5c', cor:'#ffe600', logo:'mochila', cai:['lapis','caderno','mochila']},
   {id:'mulher', nome:'Dia da Mulher', quando:fixo(3,5,3,8), frase:'Feliz Dia da Mulher!', titulo:['Imprima','a sua','força.'], fundo:'#4a1040', cor:'#ffa6d3', logo:'flor', cai:['flor']},
+  // Novo Hamburgo: emancipação em 5/4/1927; no centenário, em 2027, o tema fica mais tempo.
+  {id:'novo-hamburgo', nome:'Aniversário de Novo Hamburgo', quando:a=>a===2027?[dia(a,3,29),dia(a,4,11)]:[dia(a,4,3),dia(a,4,5)], frase:a=>`Novo Hamburgo, ${a-1927} anos!`, titulo:['Imprima','a nossa','história.'], fundo:'#0d3b2a', cor:'#ffe600', logo:'enxaimel', cai:['enxaimel','estrela'], fx:'confete'},
+  {id:'ascensao', nome:'Ascensão do Senhor (feriado municipal)', quando:ate(a=>mais(pascoa(a),39),0), frase:'Ascensão do Senhor', titulo:['Imprima','a sua','paz.'], fundo:'#1d3f63', cor:'#ffe9a8', logo:'pomba', cai:['pomba']},
+  {id:'corpus-christi', nome:'Corpus Christi (feriado municipal)', quando:ate(a=>mais(pascoa(a),60),1), frase:'Corpus Christi', titulo:['Imprima','a sua','fé.'], fundo:'#4a2a12', cor:'#ffe08a', logo:'pomba', cai:['flor']},
   {id:'pascoa', nome:'Páscoa', quando:ate(pascoa,7), frase:'Feliz Páscoa!', titulo:['Imprima','a sua','Páscoa.'], fundo:'#3d2014', cor:'#ffe08a', logo:'coelho', cai:['ovo','flor']},
   {id:'maes', nome:'Dia das Mães', quando:ate(a=>segundoDomingo(a,5),10), frase:'Feliz Dia das Mães!', titulo:['Imprima','o seu','carinho.'], fundo:'#541030', cor:'#ffb3cf', logo:'coracao', cai:['coracao','flor']},
   {id:'namorados', nome:'Dia dos Namorados', quando:fixo(6,3,6,12), frase:'Feliz Dia dos Namorados!', titulo:['Imprima','o seu','amor.'], fundo:'#560d1e', cor:'#ff9fb2', logo:'coracao', cai:['coracao']},
   {id:'festa-junina', nome:'Festa Junina', quando:fixo(6,13,6,30), frase:'Viva São João!', titulo:['Imprima','o seu','arraiá.'], fundo:'#182a5c', cor:'#ffe600', logo:'fogueira', cai:['bandA','bandB','bandC']},
+  {id:'imigracao', nome:'Imigração Alemã', quando:fixo(7,19,7,25), frase:'25 de Julho, Dia da Imigração Alemã', titulo:['Imprima','a sua','raiz.'], fundo:'#3a2412', cor:'#ffd34d', logo:'enxaimel', cai:['pretzel','enxaimel']},
   {id:'pais', nome:'Dia dos Pais', quando:ate(a=>segundoDomingo(a,8),10), frase:'Feliz Dia dos Pais!', titulo:['Imprima','o seu','herói.'], fundo:'#0b3047', cor:'#8fdcff', logo:'gravata', cai:['gravata','bigode']},
   {id:'independencia', nome:'Independência', quando:fixo(9,4,9,7), frase:'7 de Setembro', titulo:['Imprima','o seu','Brasil.'], fundo:'#0b3d1e', cor:'#ffe600', logo:'brasil', cai:['brasil','estrela']},
   {id:'farroupilha', nome:'Semana Farroupilha', quando:fixo(9,13,9,20), frase:'Viva o 20 de Setembro, tchê!', titulo:['Imprima','o seu','orgulho.'], fundo:'#3f1414', cor:'#ffe08a', logo:'cuia', cai:['lencoA','lencoB','cuia']},
