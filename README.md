@@ -11,6 +11,7 @@ Site da Treevo Gráfica: serviços, trabalhos, dúvidas e orçamento pelo WhatsA
 | `dados.json` | Contatos, redes sociais, serviços e fotos. **É aqui que você atualiza o site** |
 | `admin.html` | Página de ajuda para editar o `dados.json` por formulário |
 | `cobranca.html` | Gera links de pagamento do Mercado Pago (protegida por senha) |
+| `temas.js` | Temas das datas comemorativas, que trocam sozinhos |
 | `img/` | Logo e foto do caderno |
 | `fotos/` | Fotos dos trabalhos |
 | `src/worker.js`, `src/email-ia.js`, `src/mercadopago.js` e `wrangler.jsonc` | Senha da área do admin e envio de pedidos por e-mail no Cloudflare |
@@ -119,6 +120,14 @@ Mesmo quem passar da senha só consegue **gerar** o arquivo. Para publicar, é p
 
 - não adicione colaboradores ao repositório;
 - ative a verificação em duas etapas no GitHub e no Cloudflare.
+
+## Temas das datas comemorativas
+
+O `temas.js` muda a abertura do site (título, cores, enfeite no logo e animação) conforme a data, todo ano, sem precisar mexer. Datas móveis, como Carnaval, Páscoa, Dia das Mães e Dia dos Pais, são calculadas sozinhas. Fora dessas épocas, o site fica no visual normal.
+
+- **Ver um tema antes da hora:** abra o site com `?tema=` e o id, por exemplo `/?tema=natal`. Ids: `ano-novo`, `carnaval`, `mulher`, `pascoa`, `maes`, `namorados`, `festa-junina`, `pais`, `independencia`, `farroupilha`, `criancas`, `professores`, `halloween`, `natal`.
+- **Mudar frases, cores ou períodos:** edite a lista `TEMAS` no `temas.js`.
+- **Desligar:** troque `LIGADO = true` para `false`.
 
 ## Ícones disponíveis para os serviços
 
