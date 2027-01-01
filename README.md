@@ -66,7 +66,7 @@ Na ficha de orçamento, o cliente pode escolher **"Não tenho WhatsApp, quero po
 
 ## Atendimento automático (arte + prazo)
 
-A ficha de orçamento pergunta **"Você já tem a arte?"** e mostra a **previsão de produção de 10 dias úteis**, com a data estimada. O cálculo pula sábados, domingos, feriados nacionais e a Sexta-feira Santa. Para mudar o prazo, troque `PRAZO_DIAS = 10` no `index.html` e no `src/worker.js`.
+A ficha de orçamento pergunta **"Você já tem a arte?"** e mostra a **previsão de produção de 10 dias úteis**, com a data estimada. O cálculo pula sábados, domingos, feriados nacionais, o 20 de Setembro e os feriados de Novo Hamburgo (5 de abril, Sexta-feira Santa, Ascensão e Corpus Christi). Para mudar o prazo, troque `PRAZO_DIAS = 10` no `index.html` e no `src/worker.js`.
 
 - **WhatsApp:** a mensagem já vai com a resposta sobre a arte e com a previsão. Se o cliente tem a arte, o site lembra de anexar o arquivo na conversa.
 - **E-mail:** o cliente pode anexar a arte (até 10 MB), que chega junto no seu e-mail. Ele também recebe na hora uma **resposta automática** que confirma o pedido, pede o arquivo da arte (ou referências, se ainda não tiver) e informa a previsão.

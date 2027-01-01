@@ -10,13 +10,13 @@
 // Respostas automáticas, newsletters e e-mails do próprio domínio não recebem resposta (evita loop).
 
 export const PRAZO_DIAS = 10;
-const FERIADOS = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'];
-function sextaSanta(y) {
+// Nacionais, estadual (20/9) e municipais de Novo Hamburgo (5/4, Sexta-feira Santa, Ascensão e Corpus Christi: Lei 3.250/2020)
+const FERIADOS = ['01-01', '04-05', '04-21', '05-01', '09-07', '09-20', '10-12', '11-02', '11-15', '11-20', '12-25'];
+function feriadosMoveis(y) {
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
     h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
     mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
-  const p = new Date(Date.UTC(y, mes - 1, dia - 2));
-  return String(p.getUTCMonth() + 1).padStart(2, '0') + '-' + String(p.getUTCDate()).padStart(2, '0');
+  return [-2, 39, 60].map(n => new Date(Date.UTC(y, mes - 1, dia + n)).toISOString().slice(5, 10));
 }
 export function prazoTexto() {
   const d = new Date(Date.now() - 3 * 3600e3); // horário de Brasília
@@ -24,7 +24,7 @@ export function prazoTexto() {
   while (k < PRAZO_DIAS) {
     d.setUTCDate(d.getUTCDate() + 1);
     const w = d.getUTCDay(), md = String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-    if (w !== 0 && w !== 6 && !FERIADOS.includes(md) && md !== sextaSanta(d.getUTCFullYear())) k++;
+    if (w !== 0 && w !== 6 && !FERIADOS.includes(md) && !feriadosMoveis(d.getUTCFullYear()).includes(md)) k++;
   }
   return `${PRAZO_DIAS} dias úteis (por volta de ${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')})`;
 }
