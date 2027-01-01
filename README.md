@@ -125,7 +125,7 @@ Mesmo quem passar da senha só consegue **gerar** o arquivo. Para publicar, é p
 
 O `temas.js` muda a abertura do site (título, cores, enfeite no logo e animação) conforme a data, todo ano, sem precisar mexer. Datas móveis, como Carnaval, Páscoa, Dia das Mães e Dia dos Pais, são calculadas sozinhas. Fora dessas épocas, o site fica no visual normal.
 
-- **Ver um tema antes da hora:** abra o site com `?tema=` e o id, por exemplo `/?tema=natal`. Ids: `ano-novo`, `carnaval`, `mulher`, `pascoa`, `maes`, `namorados`, `festa-junina`, `pais`, `independencia`, `farroupilha`, `criancas`, `professores`, `halloween`, `natal`.
+- **Ver um tema antes da hora:** abra o site com `?tema=` e o id, por exemplo `/?tema=natal`. Ids: `ano-novo`, `volta-as-aulas`, `carnaval`, `mulher`, `pascoa`, `maes`, `namorados`, `festa-junina`, `pais`, `independencia`, `farroupilha`, `criancas`, `professores`, `halloween`, `natal`.
 - **Mudar frases, cores ou períodos:** edite a lista `TEMAS` no `temas.js`.
 - **Desligar:** troque `LIGADO = true` para `false`.
 

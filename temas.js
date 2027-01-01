@@ -32,6 +32,8 @@ const I = {
   balao:'<path d="M24 4c9 0 14 7 14 15S31 35 24 35 10 27 10 19 15 4 24 4z" fill="#00aeef"/><path d="M20 39l4-5 4 5z" fill="#00aeef"/><path d="M24 39v7" stroke="#fff" stroke-width="2"/><path d="M16 17q1-6 6-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
   maca:'<path d="M24 14c6-5 17-2 17 10 0 10-7 20-12 20-2 0-3-1-5-1s-3 1-5 1C14 44 7 34 7 24 7 12 18 9 24 14z" fill="#e8313a"/><path d="M24 14c0-4 1-7 4-10" stroke="#8a5a2b" stroke-width="3" fill="none"/><path d="M27 9c4-5 9-4 11-3-2 5-7 6-11 3z" fill="#8fd14f"/>',
   lapis:'<path d="M33 5l10 10-25 25L5 43l3-13z" fill="#ffe600"/><path d="M33 5l10 10-5 5-10-10z" fill="#ff8ac4"/><path d="M5 43l1.500-6.500 5 5z" fill="#0a2414"/>',
+  mochila:'<path d="M17 11q0-7 7-7t7 7" stroke="#ffd34d" stroke-width="3.500" fill="none"/><path d="M9 22c0-8 6-12 15-12s15 4 15 12v22H9z" fill="#ec008c"/><rect x="14" y="27" width="20" height="13" rx="3" fill="#ff8ac4"/><path d="M14 32h20M17 19h14" stroke="#ffe600" stroke-width="3"/>',
+  caderno:'<rect x="11" y="5" width="29" height="38" rx="3" fill="#00aeef"/><rect x="18" y="12" width="17" height="10" rx="2" fill="#fff"/><path d="M7 11h9M7 19h9M7 27h9M7 35h9" stroke="#dfe6ea" stroke-width="3" stroke-linecap="round"/>',
   abobora:'<g fill="#ff7a1a"><ellipse cx="15" cy="28" rx="11" ry="14"/><ellipse cx="33" cy="28" rx="11" ry="14"/><ellipse cx="24" cy="28" rx="10" ry="15"/></g><path d="M24 13q0-6 5-8" stroke="#67a83a" stroke-width="4" fill="none"/><path d="M13 24l5-5 3 6zM35 24l-5-5-3 6zM12 31l5 2 3-2 4 3 4-3 3 2 5-2q-4 8-12 8t-12-8z" fill="#241033"/>',
   morcego:'<path d="M24 18l3-4 1 5c6-5 12-6 18-4-4 3-5 7-5 11-4-2-7-1-9 2-3-1-6 1-8 5-2-4-5-6-8-5-2-3-5-4-9-2 0-4-1-8-5-11 6-2 12-1 18 4l1-5z" fill="#b99be0"/>',
   gorro:'<path d="M8 36C8 18 20 7 31 9c6 1 9 6 10 13l-6-3c3 6 4 11 4 17z" fill="#e8313a"/><rect x="4" y="33" width="39" height="10" rx="5" fill="#fff"/><circle cx="41" cy="24" r="5" fill="#fff"/>',
@@ -46,6 +48,7 @@ const I = {
 const TEMAS = [
   {id:'ano-novo', nome:'Ano Novo', quando:a=>[dia(a-1,12,27),dia(a,1,6)], frase:a=>`Feliz ${a}!`, titulo:a=>['Imprima','o seu',`${a}.`], fundo:'#0b1a3f', cor:'#ffd34d', logo:'chapeu', cai:[], fx:'fogos'},
   {id:'carnaval', nome:'Carnaval', quando:a=>[mais(pascoa(a),-51),mais(pascoa(a),-46)], frase:'Bom Carnaval!', titulo:['Imprima','a sua','folia.'], fundo:'#3a0f52', cor:'#ffe600', logo:'mascara', cai:['mascara','estrela'], fx:'confete'},
+  {id:'volta-as-aulas', nome:'Volta às aulas', quando:fixo(1,15,2,10), frase:'Boa volta às aulas!', titulo:['Imprima','o seu','caderno.'], fundo:'#123f5c', cor:'#ffe600', logo:'mochila', cai:['lapis','caderno','mochila']},
   {id:'mulher', nome:'Dia da Mulher', quando:fixo(3,5,3,8), frase:'Feliz Dia da Mulher!', titulo:['Imprima','a sua','força.'], fundo:'#4a1040', cor:'#ffa6d3', logo:'flor', cai:['flor']},
   {id:'pascoa', nome:'Páscoa', quando:ate(pascoa,7), frase:'Feliz Páscoa!', titulo:['Imprima','a sua','Páscoa.'], fundo:'#3d2014', cor:'#ffe08a', logo:'coelho', cai:['ovo','flor']},
   {id:'maes', nome:'Dia das Mães', quando:ate(a=>segundoDomingo(a,5),10), frase:'Feliz Dia das Mães!', titulo:['Imprima','o seu','carinho.'], fundo:'#541030', cor:'#ffb3cf', logo:'coracao', cai:['coracao','flor']},
